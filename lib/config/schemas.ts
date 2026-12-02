@@ -138,7 +138,10 @@ export const CviComponentSchema = z
     }
   });
 
-/** Five-level vulnerability classes (brief §6). Labels and boundaries only from the methodology. */
+/**
+ * Five-level vulnerability classes. The count of five is fixed by brief §6 ("five-level
+ * classification"); the labels and every boundary come only from the methodology file.
+ */
 export const CviClassificationSchema = z
   .strictObject({
     status: VerificationStatusSchema,

@@ -2,7 +2,7 @@
 // both server and client without file-system reads (§13: static data ships with the build).
 //
 // Adding a version: put the file in data/<dir>/, add one import and one entry below, then
-// point data/active.json at it. tests/config/files.test.ts fails if a file in data/ is
+// point data/active.json at it. tests/config/data-files.test.ts fails if a file in data/ is
 // missing here, so a new file can never skip validation.
 
 import active from '@/data/active.json';
