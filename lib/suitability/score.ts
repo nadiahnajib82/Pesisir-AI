@@ -169,6 +169,7 @@ export function scoreDsi(config: DsiScoringConfig, evaluations: readonly Criteri
     // Nothing applies (all not applicable, or no criteria configured): no DSI, no coverage.
     value = { kind: 'no_applicable_criteria' };
   } else if (scoredWeight === 0) {
+    // Zero scored weight: nothing could be scored, or every scored criterion weighs 0.
     // Covers both zero denominators: DSI's Σ(Wi | scored) and, when every applicable weight
     // is zero, coverage's Σ(Wi | applicable). Never reported as 0%.
     value = { kind: 'insufficient_information' };
