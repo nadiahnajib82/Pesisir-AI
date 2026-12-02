@@ -1,0 +1,13 @@
+{
+  "id": "issue-actions",
+  "version": "0.0.0",
+  "status": "draft",
+  "title": {
+    "en": "Decision matrix — empty draft placeholder",
+    "ms": "Matriks keputusan — pemegang tempat draf kosong"
+  },
+  "notes": [
+    "Placeholder only. Brief §9 lists illustrative pathways; they are added as draft rows in a later version."
+  ],
+  "rows": []
+}
