@@ -1,7 +1,7 @@
 # PesisirAI — Project Brief and MVP Development Specification
 
 **Tagline:** Plan Smart. Protect Better.  
-**Version:** 1.0 — consolidated 2 December 2026  
+**Version:** 1.1 — 2 December 2026 (data layer updated by [decision 0001](docs/decisions/0001-neon-server-side-engines.md))  
 **Scope:** Minimum Viable Product (MVP)  
 **Language:** TypeScript · **Repository:** GitHub · **Deployment:** Vercel
 
@@ -19,7 +19,7 @@ This document consolidates the agreed two-module MVP and the latest percentage-b
 
 - **Agreed functional scope:** two assessment modules, maps, dashboards, technical scorecards, suitability percentage, submission checklists and printable A4 reports.
 - **Confirmed delivery choices:** TypeScript, GitHub and Vercel.
-- **Proposed implementation configuration:** Next.js, React, Tailwind CSS, MapLibre, Turf.js, GeoJSON and JSON.
+- **Proposed implementation configuration:** Next.js, React, Tailwind CSS, MapLibre, Neon Postgres with PostGIS, Turf.js (in-browser previews), GeoJSON and JSON.
 - **Validation required:** complete official CVI/NCVI methodology, DSI criterion weights and classification thresholds, spatial datasets, and jurisdiction-specific planning and submission rules.
 
 The retrieved discussion does not supply a recoverable numeric DSI weight table or percentage classification boundaries. Do not invent these or present them as agreed standards. The 65% and 70% examples in the discussion were illustrative assessments, not fixed scoring parameters.
@@ -49,9 +49,14 @@ The retrieved discussion does not supply a recoverable numeric DSI weight table 
 - Dashboards, detailed technical scorecards and A4 print/PDF-saving layouts.
 - AI-assisted explanation of structured results, with a non-AI fallback.
 
+- Place-name and lot-number search within the pilot area.
+- Optional saving of an assessment result, with automatic expiry.
+
 ### Deferred or excluded
 
-User accounts, live inter-agency connections, a complex spatial database, nationwide operational coverage and full MUO integration are deferred. Actual application submission and automated statutory approval are excluded. Do not expand the MVP into a full production platform or include the separate feasibility report.
+User accounts, live inter-agency connections, nationwide operational coverage and full MUO integration are deferred.
+
+A spatial database is **no longer deferred**, but it is scoped to the MVP: one Neon Postgres + PostGIS database holding the pilot-area map layers, administrative areas, places, lots and optional saved assessments ([decision 0001](docs/decisions/0001-neon-server-side-engines.md)). Methodology and rules stay as versioned files in git. No admin interface, data editing in the app, multi-tenant data or live agency feeds. Actual application submission and automated statutory approval are excluded. Do not expand the MVP into a full production platform or include the separate feasibility report.
 
 ## 5. User journey
 
@@ -203,21 +208,23 @@ Each versioned rule must store: ID, title, jurisdiction, development types, trig
 
 ## 11. Data requirements
 
-Start with static GeoJSON and JSON; use CSV for source tabular inputs when appropriate.
+Spatial datasets are prepared from source files (GeoJSON, Shapefile or CSV), reprojected to EPSG:4326 and imported into the database as sealed, versioned datasets. Methodology, criteria and rules stay as versioned JSON in git. Use CSV for source tabular inputs when appropriate.
 
-| Dataset | Proposed source/custodian | MVP format |
-| --- | --- | --- |
-| UPZP boundaries and published NCVI | PLANMalaysia | GeoJSON / JSON / CSV |
-| CVI parameters | PLANMalaysia and technical agencies | JSON / CSV |
-| Erosion and coastal management zones | JPS / PLANMalaysia | GeoJSON |
-| Geology | JMG | GeoJSON |
-| Sea-level rise | NAHRIM / relevant agencies | JSON / GeoJSON |
-| Land use and zoning | PLANMalaysia / PBT | GeoJSON |
-| Sensitive areas and ecosystems | Relevant custodians | GeoJSON |
-| Administrative boundaries | Authorised providers | GeoJSON |
-| Planning and submission criteria | Official documents, agencies and PBT | JSON |
+| Dataset | Proposed source/custodian | Source format | Stored in |
+| --- | --- | --- | --- |
+| UPZP boundaries and published NCVI | PLANMalaysia | GeoJSON / JSON / CSV | Database |
+| CVI parameters | PLANMalaysia and technical agencies | JSON / CSV | Git (versioned JSON) |
+| Erosion and coastal management zones | JPS / PLANMalaysia | GeoJSON | Database |
+| Geology | JMG | GeoJSON | Database |
+| Sea-level rise | NAHRIM / relevant agencies | JSON / GeoJSON | Database |
+| Land use and zoning | PLANMalaysia / PBT | GeoJSON | Database |
+| Sensitive areas and ecosystems | Relevant custodians | GeoJSON | Database |
+| Administrative boundaries | Authorised providers | GeoJSON | Database |
+| Cadastral lot boundaries (lot search) | State land offices (PTG) / JUPEM — to confirm | GeoJSON / Shapefile | Database (served per query, not downloadable in full) |
+| Place names (search) | Authorised providers — to confirm | GeoJSON / CSV | Database |
+| Planning and submission criteria | Official documents, agencies and PBT | JSON | Git (versioned JSON) |
 
-Availability, licensing, permissions, accuracy and coverage are not assumed. Each dataset must include source, publication/update date, version, geographic coverage, coordinate reference system, spatial resolution/scale, licensing/access conditions and limitations. Limit the pilot geography to available verified datasets; do not invent a pilot location or nationwide coverage.
+Availability, licensing, permissions, accuracy and coverage are not assumed. Cadastral data in particular may be licensed for use in the tool but not for redistribution, so it is queried on the server and never shipped whole to the browser. Each dataset must include source, publication/update date, version, geographic coverage, coordinate reference system, spatial resolution/scale, licensing/access conditions and limitations. Limit the pilot geography to available verified datasets; do not invent a pilot location or nationwide coverage.
 
 Demo data must be labelled in maps, results and printed reports and must never be mistaken for an official site assessment.
 
@@ -228,9 +235,9 @@ Demo data must be labelled in maps, results and printed reports and must never b
 | Application | Next.js, React and strict TypeScript |
 | Styling | Tailwind CSS |
 | Mapping | MapLibre |
-| Spatial analysis | Turf.js for supported overlay, proximity and polygon operations |
-| Data | Static GeoJSON and JSON initially |
-| Assessment | Separate deterministic CVI/NCVI, DSI and compliance modules |
+| Spatial analysis | PostGIS on the server for overlay, proximity, area and search; Turf.js only for instant in-browser previews (e.g. area while drawing) |
+| Data | Neon Postgres + PostGIS for map layers, administrative areas, places, lots and saved assessments; methodology and rules as versioned JSON in git |
+| Assessment | Separate deterministic CVI/NCVI, DSI and compliance modules, run on the server in route handlers; data access kept separate from the pure modules |
 | AI | Optional server-side explanation endpoint |
 | Reporting | A4 print styles and browser PDF saving |
 | Version control and hosting | GitHub and Vercel |
@@ -239,17 +246,18 @@ Suggested repository structure:
 
 ```text
 pesisir-ai/
-├── app/                 # Dashboard, vulnerability, suitability, results, report
-│   └── api/explain/     # Optional server-side AI endpoint
+├── app/                 # Dashboard, vulnerability, suitability, results, report, data
+│   └── api/             # Assessment, search, layers, data and optional AI endpoints
 ├── components/          # Map, dashboard, assessment, scorecard, report
 ├── lib/
-│   ├── geo/
+│   ├── geo/             # Site context (pure) + queries/ (server-only database access)
 │   ├── cvi/
 │   ├── ncvi/
 │   ├── suitability/
 │   ├── compliance/
 │   └── ai/
-├── data/                # Spatial data, parameters, rules and metadata
+├── data/                # Methodology, criteria, rules, active version pins, open items
+├── drizzle/             # Database migrations
 ├── types/
 ├── tests/
 ├── public/
@@ -258,7 +266,7 @@ pesisir-ai/
 └── README.md
 ```
 
-Separate assessment logic from presentation. Preserve inputs, data/rule/methodology versions and calculation breakdowns in each assessment result so screen and report outputs remain consistent. Avoid databases, authentication and paid infrastructure unless a demonstrated MVP need requires them.
+Separate assessment logic from presentation. Preserve inputs, data/rule/methodology versions and calculation breakdowns in each assessment result so screen and report outputs remain consistent. Avoid authentication and paid infrastructure unless a demonstrated MVP need requires them. The database meets such a need (layer size, lot search, saved assessments and data that should not ship to every browser) and runs on Neon's free plan; see [decision 0001](docs/decisions/0001-neon-server-side-engines.md). Saved assessments store no free-text notes and are deleted automatically 100 days after saving.
 
 ## 13. AI behaviour
 
@@ -325,6 +333,7 @@ Before operational assessment, resolve:
 - Complete official CVI/NCVI equations, parameter scores and classification thresholds.
 - DSI criterion definitions, weights, numeric bands, coverage policy and expert validation.
 - Pilot geography, authorised spatial datasets and their limitations.
+- Cadastral (lot boundary) data for lot search: custodian (PTG / JUPEM, to confirm), licence and permitted use.
 - Applicable jurisdictional rules, statutory restrictions and local submission requirements.
 - Representative reference scenarios and technical reviewers.
 

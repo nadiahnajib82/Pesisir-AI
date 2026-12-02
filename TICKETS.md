@@ -426,7 +426,7 @@ Assemble everything into one `AssessmentResult`, served by an API, with sharing.
 - `/api/assess` route handler: load config → T-6 data access → `runAssessment()`
 - **Sharing:**
   - Default, as in ADR-08: the shareable link encodes the inputs in the URL; opening it recomputes the result. Nothing is stored
-  - Optional "save" writes to `assessments` with an expiry (`expires_at`, retention period to be agreed in T-19; proposed 90 days), size caps, and **without** the free-text notes field
+  - Optional "save" writes to `assessments` with an expiry (`expires_at`, retention period 100 days, agreed in T-19), size caps, and **without** the free-text notes field
   - Scheduled clean-up deletes expired rows
 - Rate limited and size-limited (T-20)
 - Results page and report receive the **same** result object

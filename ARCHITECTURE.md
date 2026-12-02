@@ -1,7 +1,9 @@
 # PesisirAI — Architecture
 
 **Plan Smart. Protect Better.**
-**Status:** Draft v0.1 — 2 December 2026 · **Scope:** MVP · **Companion to:** [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md)
+**Status:** Draft v0.2 — 2 December 2026 · **Scope:** MVP · **Companion to:** [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md)
+
+v0.2 moves map layers and saved assessments into Neon Postgres + PostGIS and runs the engines on the server. The reasons, the cost and what stays in git are in [decision 0001](docs/decisions/0001-neon-server-side-engines.md).
 
 This document describes how the PesisirAI MVP is built: its layers, modules, data model, assessment pipeline and the rules that keep its results traceable. It implements the brief; where the two disagree, the brief wins and this file is updated.
 
@@ -13,14 +15,14 @@ This document describes how the PesisirAI MVP is built: its layers, modules, dat
 
 | # | Principle | Consequence in the design |
 |---|-----------|---------------------------|
-| P1 | **Deterministic and reproducible** | Assessment engines are pure TypeScript functions: same inputs + same config versions → same output. No randomness, no clock reads, no network calls inside engines. |
+| P1 | **Deterministic and reproducible** | Assessment engines are pure TypeScript functions: same inputs + same config versions + same pinned dataset versions → same output. No randomness, no clock reads, no network or database calls inside engines. **Data access is separate:** server-only queries in `lib/geo/queries/` load the data first and hand engines a plain `SiteContext`. |
 | P2 | **Traceable** | Every result carries its inputs, dataset/methodology/rule versions and a step-by-step calculation breakdown. Screen and report render the *same* result object. |
 | P3 | **Missing stays missing** | `unknown` is a first-class value throughout. A missing layer never becomes "no conflict" or a 0 multiplier. |
 | P4 | **Three independent outputs** | CVI/NCVI, DSI and statutory compliance are computed by separate engines and shown separately. Only the overall screening outcome combines them, by an explicit precedence rule. |
 | P5 | **Configuration over code** | Parameters, weights, thresholds and rules live in versioned JSON under `data/`, validated by schemas. UI components never hold methodology values. |
 | P6 | **Logic separate from presentation** | `lib/` has no React imports; `components/` has no scoring logic. |
 | P7 | **AI explains, never decides** | AI receives finished, structured results and writes plain-language text. Every feature works with AI off. |
-| P8 | **Minimal infrastructure** | Static data, no database, no auth, no paid services unless a demonstrated MVP need appears. |
+| P8 | **Minimal infrastructure** | One database (Neon Postgres + PostGIS, free plan) because the MVP demonstrated the need ([decision 0001](docs/decisions/0001-neon-server-side-engines.md)); methodology and rules stay as files in git. No auth, no paid geocoding, no other paid services unless a demonstrated MVP need appears. |
 | P9 | **Demo is always labelled** | Draft data and draft rules carry a `demo`/`draft` flag that propagates to the map, scorecard and printed report. |
 
 ---
@@ -32,19 +34,25 @@ flowchart LR
     U[Planners · Decision-makers · Agencies<br/>Developers/Consultants · Public] -->|browser| APP
 
     subgraph Vercel
+        FW[Vercel Firewall<br/>rate limits on /api/*]
         APP[Next.js app<br/>pages + client map]
-        API[/api/explain<br/>server-side route/]
+        API[Route handlers<br/>/api/assess · search · upload<br/>layers · data · explain]
+        ENG[Pure engines<br/>lib/cvi · suitability · compliance …]
+        Q[lib/geo/queries<br/>server-only]
+        CFG[Versioned JSON in git<br/>data/ + data/active.json]
     end
 
-    APP -->|static fetch| DATA[(Static GeoJSON / JSON<br/>in repo: data/ → public/)]
-    APP -->|structured result| API
+    APP --> FW --> API
+    API --> Q -->|pinned dataset versions| DB[(Neon Postgres + PostGIS<br/>Singapore · layers · admin areas<br/>places · lots · saved assessments)]
+    API --> CFG
+    API -->|SiteContext + config| ENG
     API -->|optional| LLM[AI provider<br/>key held server-side]
     APP -->|window.print| PDF[A4 report / PDF]
 
     MUO[Malaysia Urban Observatory] -. future phase .- APP
 ```
 
-**Out of scope for the MVP:** user accounts, live agency APIs, spatial database, nationwide coverage, MUO integration, application submission, automated approval (brief §4).
+**Out of scope for the MVP:** user accounts, live agency APIs, nationwide coverage, MUO integration, application submission, automated approval (brief §4). The database is in scope but limited to the MVP: pilot-area layers, admin areas, places, lots and optional saved assessments.
 
 ---
 
@@ -52,16 +60,20 @@ flowchart LR
 
 | Layer | Choice | Notes |
 |-------|--------|-------|
-| Framework | Next.js (App Router), React | Static pages where possible; one server route for AI |
+| Framework | Next.js 16 (App Router), React | Pages render on the server where possible; route handlers for assess, search, upload, layers, data and AI |
 | Language | TypeScript, `strict: true` | No `any` in `lib/` |
 | Styling | Tailwind CSS | Blue / teal / white theme tokens; separate `print` styles |
 | Map | MapLibre GL JS | Client-only component (dynamic import, `ssr: false`) |
 | Drawing | MapLibre-compatible draw control | Produces GeoJSON `Polygon` |
-| Spatial analysis | Turf.js | Area, intersection, buffer/distance, point-in-polygon |
+| Database | Neon Postgres 18 (`aws-ap-southeast-1`, Singapore) | Free plan; one database branch per Vercel preview via the Neon-managed Vercel integration |
+| Spatial analysis | PostGIS (+ `pg_trgm` for search) | Area, intersection, distance, point-in-polygon and fuzzy search on the server; GiST index on every geometry |
+| Database access | Drizzle ORM + drizzle-kit migrations; Neon serverless driver | SQL migrations in `drizzle/`, rollbacks in `drizzle/down/`; scripts and tests use node-postgres (`pg`) |
+| In-browser previews | Turf.js | Instant area while drawing only; the server value is the one used in results |
 | Schema validation | Zod (proposed) | Validates every config/data file at build and load time |
 | i18n | Message catalogues (`en`, `ms`) | Bahasa Melayu-ready from day one |
 | Tests | Vitest (proposed) + Playwright for the core journey | |
-| CI / hosting | GitHub Actions → Vercel previews | |
+| CI / hosting | GitHub Actions → Vercel previews | CI also migrates, rolls back and tests against a PostGIS container |
+| API protection | Vercel Firewall rate-limit rules (ADR-10; plan allowance checked in T-20) | Plus Zod validation and size limits in each route (T-20) |
 
 ---
 
@@ -91,12 +103,12 @@ flowchart TB
         A[Optional AI explainer]
     end
 
-    subgraph Data["Data & config — data/ (versioned, schema-validated)"]
-        D1[Spatial layers]
-        D2[CVI parameters + classes]
-        D3[DSI criteria + weights]
-        D4[Rules]
-        D5[Dataset metadata]
+    subgraph Data["Data access + config"]
+        D1[lib/geo/queries — server only<br/>layers · admin areas · places · lots<br/>+ dataset metadata in Neon]
+        D2[data/ in git — CVI parameters + classes]
+        D3[data/ in git — DSI criteria + weights]
+        D4[data/ in git — rules · matrix · open items]
+        D5[data/active.json — config + dataset pins]
     end
 
     Presentation --> Application --> Domain --> Data
@@ -104,7 +116,7 @@ flowchart TB
     Explain -.reads results only.-> Application
 ```
 
-Dependency direction is strictly downward. Engines never import from `components/` or `app/`.
+Dependency direction is strictly downward. Engines never import from `components/` or `app/`, and never import a database client: only `lib/geo/queries/` talks to the database, and the route handler passes its plain results to the pure context builder in `lib/geo/` and then to the engines.
 
 ---
 
@@ -120,8 +132,15 @@ pesisir-ai/
 │   │   ├── vulnerability/page.tsx    # Module 1
 │   │   ├── suitability/page.tsx      # Module 2
 │   │   ├── results/page.tsx          # Scorecards, matrix, checklist
-│   │   └── report/page.tsx           # A4 print layout
-│   └── api/explain/route.ts          # Optional server-side AI
+│   │   ├── report/page.tsx           # A4 print layout
+│   │   └── data/page.tsx             # Data & methodology: pinned datasets, versions, open items
+│   └── api/                          # assess + explain are fixed; other names indicative (T-6, T-7, T-8, T-15 settle them)
+│       ├── assess/route.ts           # Load config + site context → runAssessment(); optional save
+│       ├── search/route.ts           # Place and lot search
+│       ├── upload/route.ts           # Site boundary upload
+│       ├── layers/route.ts           # Simplified layers for the map
+│       ├── data/route.ts             # Data & methodology endpoint
+│       └── explain/route.ts          # Optional server-side AI
 ├── components/
 │   ├── map/                          # MapView, LayerPanel, DrawControl, Legend
 │   ├── location/                     # StateDistrictPicker, CoordinateInput, Search
@@ -133,7 +152,8 @@ pesisir-ai/
 │   └── ui/                           # Badges, StatusLabel, DemoBanner, CoverageMeter
 ├── lib/
 │   ├── assessment/                   # Orchestrator, result assembly, overall outcome
-│   ├── geo/                          # Polygon validation, area, overlays, unit lookup
+│   ├── geo/                          # Pure: SiteContext builder, LayerFinding mapping
+│   │   └── queries/                  # Server only: Neon connection, schema, pinned PostGIS queries
 │   ├── cvi/                          # CVIp / CVIb / CVIs engines (per verified method)
 │   ├── ncvi/                         # Published NCVI lookup + combined index (when verified)
 │   ├── suitability/                  # DSI, coverage, criterion evaluators
@@ -143,24 +163,27 @@ pesisir-ai/
 │   ├── config/                       # Loaders + Zod schemas for data/
 │   ├── i18n/
 │   └── ai/                           # Prompt builder, deterministic fallback text
-├── data/
-│   ├── layers/                       # *.geojson spatial layers
+├── data/                             # Versioned JSON in git (no spatial layers: those are in Neon)
+│   ├── active.json                   # Pins: live config versions + live version of each dataset id
+│   ├── open-items.json               # Validation register shown on /data
 │   ├── cvi/                          # methodology-<version>.json
 │   ├── dsi/                          # criteria-<version>.json
 │   ├── rules/                        # rules-<version>.json
-│   ├── matrix/                       # issue-actions-<version>.json
-│   ├── metadata/                     # datasets.json (one record per dataset)
-│   └── admin/                        # states, districts, supported-area mask
+│   └── matrix/                       # issue-actions-<version>.json
+├── drizzle/                          # SQL migrations (+ down/ rollbacks)
+├── scripts/                          # Migrate, seed, import, bundle check
 ├── types/                            # Shared domain types (see §7)
 ├── messages/                         # en.json, ms.json
 ├── tests/
 │   ├── unit/                         # Engines, edge cases
 │   ├── reference/                    # Verified CVI/NCVI + DSI reference scenarios
 │   ├── config/                       # Schema validation of every data file
+│   ├── db/                           # Integration tests against a disposable database
 │   └── e2e/                          # Core user journey
 ├── public/
 ├── PROJECT_BRIEF.md
 ├── ARCHITECTURE.md
+├── docs/                             # decisions/, database.md, tickets/, REVIEW.md
 ├── AGENTS.md
 └── README.md
 ```
@@ -175,6 +198,8 @@ pesisir-ai/
 sequenceDiagram
     actor User
     participant UI as UI (client)
+    participant RH as /api/assess (server)
+    participant Q as lib/geo/queries
     participant Geo as lib/geo
     participant CVI as lib/cvi + ncvi
     participant DSI as lib/suitability
@@ -183,17 +208,21 @@ sequenceDiagram
     participant AI as /api/explain
 
     User->>UI: Location + module (+ polygon, dev type, activities)
-    UI->>Geo: validate polygon, compute area, overlay layers
-    Geo-->>UI: SiteContext (layer hits, unknowns, spatial unit)
-    UI->>CVI: SiteContext + methodology config
+    UI->>RH: AssessmentInput
+    RH->>Q: validate polygon, area, overlays, unit lookup (pinned versions)
+    Q-->>RH: plain query results
+    RH->>Geo: build SiteContext (pure)
+    Geo-->>RH: SiteContext (layer hits, unknowns, spatial unit)
+    RH->>CVI: SiteContext + methodology config
     CVI-->>OUT: VulnerabilityResult
     alt Development suitability
-        UI->>DSI: SiteContext + VulnerabilityResult + DSI config
+        RH->>DSI: SiteContext + VulnerabilityResult + DSI config
         DSI-->>OUT: DsiResult
-        UI->>CMP: SiteContext + development inputs + rules
+        RH->>CMP: SiteContext + development inputs + rules
         CMP-->>OUT: ComplianceResult
     end
-    OUT-->>UI: AssessmentResult (+ checklist, matrix, overall outcome)
+    OUT-->>RH: AssessmentResult (+ checklist, matrix, overall outcome)
+    RH-->>UI: AssessmentResult
     UI-)AI: AssessmentResult (optional)
     AI-->>UI: Explanation text (or deterministic fallback)
     User->>UI: Print → A4 report from the same AssessmentResult
@@ -203,9 +232,17 @@ Module 2 **reuses** the Module 1 `VulnerabilityResult`; the user never re-runs v
 
 ### 6.2 Where it runs
 
-All engines run **client-side** in the browser on static data. This keeps the MVP free of servers and databases, makes results instant, and guarantees the same code produces screen and report output. Only `/api/explain` runs on the server, so the AI key never reaches the client.
+All engines run **on the server**, in the `/api/assess` route handler, next to the data (ADR-01). The handler:
 
-If layer sizes later make client-side overlays too slow, the engines can move unchanged into a Next.js route handler, because they are pure functions.
+1. loads the versioned config and `data/active.json` (`lib/config`);
+2. runs the PostGIS queries for the pinned dataset versions (`lib/geo/queries`, server only);
+3. turns their plain results into a `SiteContext` (`lib/geo`, pure);
+4. calls `runAssessment()` and the pure engines;
+5. returns one `AssessmentResult`, which both the results page and the A4 report render.
+
+Layers never ship to the browser in full: the map receives simplified layers from a layer endpoint (T-6), and licensed data such as lot boundaries is returned only per query. The browser may use Turf.js for instant previews (for example the area while drawing), but results always use the server values. `/api/explain` also runs on the server, so the AI key never reaches the client.
+
+Because the engines are pure, they are unit-tested with fixtures and no database.
 
 ---
 
@@ -240,7 +277,7 @@ interface AssessmentInput {
   site?: GeoJSON.Polygon;
   developmentType?: DevelopmentType;
   activities?: string[];
-  notes?: string;
+  notes?: string;                                      // never stored in saved assessments (ADR-08)
 }
 
 // ---------- geo ----------
@@ -353,8 +390,9 @@ interface CalcStep { label: string; expression: string; value: number | string |
 ### 8.1 `lib/geo` — site geometry and overlays
 
 - **Polygon validation:** closed ring, no self-intersection, minimum vertex count, inside the supported-area mask. Invalid → explicit error message, no assessment.
-- **Area:** `turf.area` on the WGS84 polygon; displayed in m² and hectares.
-- **Overlays:** for each configured layer, run the operation declared in its metadata (`intersect`, `within`, `distance`, `contains`). A layer that is not loaded or does not cover the site returns `status: 'unavailable'`.
+- **Area:** PostGIS on the polygon cast to `geography`; displayed in m² and hectares. Turf.js may show a preview while drawing; the server value is used in results.
+- **Overlays:** for each configured layer, run the PostGIS operation declared in its `datasets.overlay_op` (`intersects`, `within`, `distance`, `contains`) against its **pinned** version. A layer that is not loaded, not pinned or does not cover the site returns `status: 'unavailable'`.
+- **Split:** the queries live in `lib/geo/queries/` (server only); turning their results into `SiteContext` and `LayerFinding[]` is pure code in `lib/geo/`.
 - **Spatial unit lookup:** finds the UPZP containing (or overlapping) the site and records it, so later steps know a score is inherited from UPZP scale.
 - **Coverage check:** if the site lies outside the pilot extent, `inSupportedArea = 'no'` and the UI shows a coverage limitation instead of results.
 
@@ -427,29 +465,28 @@ flowchart TD
 
 ## 9. Data and configuration
 
-### 9.1 Dataset metadata (`data/metadata/datasets.json`)
+### 9.1 Dataset metadata (`datasets` table in Neon)
 
-Every spatial or tabular dataset must have a record; the loader refuses to load a layer without one.
+Every spatial dataset **version** has one row in the `datasets` table (schema in `lib/geo/queries/schema.ts`, see [`docs/database.md`](docs/database.md); both added by T-2). Its features live in `layer_features`, `admin_areas`, `places` or `lots`, each tied to `(dataset_id, dataset_version)`.
 
-```json
-{
-  "id": "upzp-boundaries",
-  "title": "UPZP boundaries",
-  "custodian": "PLANMalaysia",
-  "file": "layers/upzp.geojson",
-  "version": "0.0.0",
-  "published": null,
-  "coverage": "TBC",
-  "crs": "EPSG:4326",
-  "scale": "TBC",
-  "licence": "TBC",
-  "limitations": [],
-  "status": "draft",
-  "isDemo": true
-}
-```
+| Field | Meaning |
+|-------|---------|
+| `id`, `version` | Primary key. A dataset id keeps its id across versions |
+| `title`, `custodian`, `published`, `coverage`, `scale`, `licence`, `limitations` | Brief §11 metadata |
+| `source_crs` | CRS of the source before reprojection; all stored geometry is **EPSG:4326** |
+| `status` | `draft` or `verified` |
+| `is_demo` | Demo data, labelled everywhere it appears |
+| `layer_id` | Stable id engines refer to (e.g. `setback-zone`); one dataset id per layer id |
+| `overlay_op` | `intersects` / `within` / `distance` / `contains` (§8.1) |
+| `used_by` | Which CVI parameters, DSI criteria and rule triggers read this layer |
+| `attribute_map` | Which feature attributes engines read and what they mean |
+| `imported_at`, `sealed_at` | Set by the import; once `sealed_at` is set the version is immutable |
 
-GeoJSON is stored in **EPSG:4326**. Source data in other CRSs (e.g. national grids) is reprojected during preparation, and the original CRS is recorded in `limitations` or a `sourceCrs` field.
+A version is **sealed** when its import completes; database triggers then reject any change to its rows or metadata (only `status` may move from `draft` to `verified`). A correction is a new version.
+
+### 9.1a Active dataset pins
+
+`data/active.json` pins the live version of each config file **and of each dataset id** (ADR-09). Every query on spatial rows filters by the pinned, sealed version (`pinnedRowsFilter` in `lib/geo/queries/features.ts`); an unpinned dataset reads as `unavailable`, never `clear`. Importing a new version changes no result until a reviewed pull request moves the pin, so the same inputs + the same pins always read the same features. Each result's `Provenance` records the pins it used.
 
 ### 9.2 Versioned config files
 
@@ -460,7 +497,7 @@ GeoJSON is stored in **EPSG:4326**. Source data in other CRSs (e.g. national gri
 | `data/rules/rules-<v>.json` | Rule records (brief §10): id, title, jurisdiction, dev types, triggers, documents, agencies, severity, source doc/section/URL, version, effective dates, status | `RuleSchema` |
 | `data/matrix/issue-actions-<v>.json` | Issue → action → referral | `MatrixSchema` |
 
-A single `data/active.json` pins which version of each is live. Changing a methodology is a reviewed pull request that adds a new versioned file and updates `active.json`; old versions stay so past results remain reproducible.
+`data/active.json` pins which version of each is live (and, per §9.1a, which dataset versions). `data/open-items.json` holds the validation register shown on `/data`. Changing a methodology is a reviewed pull request that adds a new versioned file and updates `active.json`; old versions stay so past results remain reproducible.
 
 ### 9.3 Draft vs verified
 
@@ -500,8 +537,9 @@ flowchart LR
 | `/[locale]/suitability` | Polygon drawing, development form, run assessment |
 | `/[locale]/results` | Vulnerability, DSI, coverage, compliance, matrix, checklist, explanation |
 | `/[locale]/report` | A4 print layout of the same result |
+| `/[locale]/data` | Data & methodology: every pinned dataset with its metadata and demo flag, active methodology/DSI/rules versions with status, open validation items (T-15) |
 
-**State:** the current `AssessmentInput` is encoded in the URL (compressed query or hash) so a result is shareable and reproducible; the `AssessmentResult` is recomputed from it and held in a React context. No server storage.
+**State:** the current `AssessmentInput` is encoded in the URL (compressed query or hash) so a result is shareable and reproducible. Opening the URL sends the inputs to `/api/assess`, which recomputes the `AssessmentResult` on the server against the pinned versions; the client holds it in a React context for the results and report pages. Nothing is stored by default. A user may **save** a result (ADR-08): the server stores it in `assessments` with an expiry and returns a link by its id.
 
 ### 11.2 Design rules
 
@@ -534,7 +572,7 @@ flowchart LR
 | AI | Works with the endpoint down; fallback text complete |
 | E2E | Playwright: select site → draw polygon → run → view results → open report |
 
-**CI (GitHub Actions):** `typecheck` → `lint` → `test` → `next build`. Vercel builds a preview for every pull request; the core journey is checked on the preview.
+**CI (GitHub Actions):** `typecheck` → `lint` → `test` → `next build`, plus a database job that migrates, seeds, rolls back and re-applies every migration and runs `test:db` on a fresh PostGIS container. Vercel builds a preview, with its own Neon branch, for every pull request; the core journey is checked on the preview.
 
 ---
 
@@ -549,9 +587,27 @@ flowchart LR
     Main --> Prod[Vercel production]
 ```
 
-- Environment variables: `AI_PROVIDER_API_KEY` (optional), `NEXT_PUBLIC_DEFAULT_LOCALE`.
-- Static data ships with the build; no external data calls at runtime.
-- Large GeoJSON is simplified for display and, if needed, split per state and lazy-loaded.
+Every Vercel build runs `npm run vercel-build`: migrate → demo seed (not on production) → `next build` → bundle check.
+
+| Vercel environment | Neon branch | Notes |
+|--------------------|-------------|-------|
+| Production | `production` (project default) | Production deploys apply new migrations to `production` |
+| Preview (every PR) | `preview/<git-branch>`, copied from `production` | Created by the Neon-managed Vercel integration; migrated and seeded with demo data; deleted when obsolete |
+| Local development | your own Neon branch, never `production` | Set in `.env.local` |
+
+Environment variables (server only; never `NEXT_PUBLIC_` for anything secret):
+
+| Variable | Set by | Used for |
+|----------|--------|----------|
+| `DATABASE_URL` | Neon–Vercel integration (per deployment) | Pooled connection used by the app |
+| `DATABASE_URL_UNPOOLED` | Neon–Vercel integration | Direct connection for migrations and seeding |
+| `PRODUCTION_DATABASE_HOST` | Project owner, **Preview only** | Guard: a preview refuses to connect to the production host, and the seed refuses to write demo data there |
+| `AI_PROVIDER_API_KEY` | Project owner (optional) | `/api/explain` |
+| `NEXT_PUBLIC_DEFAULT_LOCALE` | Project owner | Default UI language |
+
+- A build fails if a connection string appears in the browser bundle (`npm run check:bundle`).
+- Layers are served from the database, simplified for display; they are not part of the build.
+- Setup steps and rollback: [`docs/database.md`](docs/database.md) (added by T-2).
 
 ---
 
@@ -559,14 +615,16 @@ flowchart LR
 
 | ID | Decision | Rationale |
 |----|----------|-----------|
-| ADR-01 | Run assessment engines client-side | No server/database needed; instant results; same code for screen and report |
-| ADR-02 | Static GeoJSON/JSON in the repo | Brief §11–12; versioned with code; reviewable in PRs |
+| ADR-01 | Run assessment engines on the server, in route handlers; engines stay pure and data access is separate (`lib/geo/queries`) | Layers are too large and some data too sensitive to ship to the browser; the server loads data next to the database and returns one result for screen and report ([decision 0001](docs/decisions/0001-neon-server-side-engines.md)) |
+| ADR-02 | Map layers, admin areas, places and lots in Neon Postgres + PostGIS; methodology, criteria, rules, matrix and open items as versioned JSON in git | PostGIS handles large overlays and lot search with indexes; config stays reviewable line by line in PRs (brief §11–12) |
 | ADR-03 | Three-valued logic (`yes`/`no`/`unknown`) everywhere | Missing data must never read as a pass |
 | ADR-04 | Formula registry gated by `verified` status | Draft methods can be demonstrated but are always labelled |
 | ADR-05 | No hardcoded weights, bands or thresholds | Brief §2, §8: none have been agreed |
 | ADR-06 | Overall outcome by explicit precedence, DSI kept visible | Verified prohibition must win without hiding the numeric result |
 | ADR-07 | AI behind one server route with deterministic fallback | Keeps keys server-side; core works with AI off |
-| ADR-08 | URL-encoded inputs, no accounts | Shareable, reproducible results without auth |
+| ADR-08 | URL-encoded inputs by default, no accounts; optional saved results with retention | Shareable, reproducible results without auth. A save stores inputs, versions and result in `assessments`, never free-text notes, with `expires_at` (default **100 days**, agreed by the project owner on 2 December 2026); a scheduled clean-up deletes expired rows |
+| ADR-09 | Active dataset pins: sealed, immutable dataset versions; `data/active.json` pins the live version of each dataset id and every query filters by it | Same inputs + same pins → same features; a new import changes nothing until a reviewed PR moves the pin |
+| ADR-10 | Rate limiting with Vercel Firewall rate-limit rules per IP on `/api/*` (plus `checkRateLimit` from `@vercel/firewall` where a route needs its own limit), not an in-app limiter in `proxy.ts` | Stops abuse at the edge before a function or the database wakes up; serverless functions share no memory, so an in-app limiter would need an extra store. Plan allowance checked in T-20 |
 
 ---
 
@@ -575,10 +633,9 @@ flowchart LR
 | Future need | Where it plugs in |
 |-------------|-------------------|
 | MUO integration | Replace static loaders in `lib/config` with an adapter; engines unchanged |
-| Spatial database / vector tiles | Swap `data/layers` loader for a tile or API source; keep `LayerFinding` contract |
+| Vector tiles | Serve layers as tiles from PostGIS instead of simplified GeoJSON; keep `LayerFinding` contract |
 | More jurisdictions | Add rule files per jurisdiction; matcher already filters by jurisdiction |
-| Saved assessments / accounts | Persist `AssessmentInput` + `Provenance`; recompute or store `AssessmentResult` |
-| Server-side engines | Move pure engines into a route handler without changes |
+| Accounts | Tie saved assessments to a user; today they are reached only by an unguessable id |
 
 ---
 
@@ -590,7 +647,7 @@ These block **operational** use, not development. Each maps to the config file t
 |-----------|-----------------|--------|
 | Official CVI/NCVI equations, parameter scores, 5-class boundaries | `data/cvi/methodology-<v>.json` | Calculated vulnerability, classification |
 | DSI criteria, weights, numeric bands, minimum coverage policy | `data/dsi/criteria-<v>.json` | DSI class labels |
-| Pilot geography and authorised datasets | `data/metadata/datasets.json`, `data/admin/` | Non-demo results |
+| Pilot geography and authorised datasets (incl. cadastral lots) | `datasets` table in Neon, pins in `data/active.json` | Non-demo results, lot search |
 | Jurisdictional rules, prohibitions, OSC checklists | `data/rules/rules-<v>.json` | Verified prohibitions, mandatory checklist items |
 | Reference scenarios and technical reviewers | `tests/reference/` | Validation phase sign-off |
 
