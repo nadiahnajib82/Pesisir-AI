@@ -30,7 +30,7 @@ Create the Neon database, turn on PostGIS and define the schema for spatial data
 - [ ] No database credentials appear in client bundles
 
 ## Review
-Deliver as one PR titled `[T-2] Database setup: Neon + PostGIS` with `Closes #2` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+Work on branch `t2-…`. Before merging, run `/review-ticket 2` in Claude Code: the local Sonnet reviewer checks the work against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Fix every Blocking finding and rerun until the verdict is **Ready for human review**, then open the PR titled `[T-2] Database setup: Neon + PostGIS` with `Closes #2` (`/review-ticket 2 post` adds the review to it). Done when a person has approved and merged it.
 
 ## Depends on
 [T-1](T-01-foundations-domain-types-test-setup-ci.md), [T-19](T-19-decision-record-neon-server-side-engines.md)

@@ -23,6 +23,12 @@ Closes #
 - [ ] Demo and draft inputs stay labelled
 - [ ] No secrets in code, logs or client bundles
 
+## Sonnet review
+
+- [ ] Ran `/review-ticket` in Claude Code on the latest commit
+- [ ] Verdict: **Ready for human review** (or Blocking findings disputed below)
+- [ ] Review posted to this PR (`/review-ticket <n> post`)
+
 ## Tests
 
 <!-- What you added, and how to run them. -->

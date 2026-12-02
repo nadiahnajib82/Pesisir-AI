@@ -27,7 +27,7 @@ Behaviour:
 - [ ] Map toggles and the overview map load layers from the endpoint
 
 ## Review
-Deliver as one PR titled `[T-6] Geo: site context and map layers` with `Closes #6` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+Work on branch `t6-…`. Before merging, run `/review-ticket 6` in Claude Code: the local Sonnet reviewer checks the work against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Fix every Blocking finding and rerun until the verdict is **Ready for human review**, then open the PR titled `[T-6] Geo: site context and map layers` with `Closes #6` (`/review-ticket 6 post` adds the review to it). Done when a person has approved and merged it.
 
 ## Depends on
 [T-2](T-02-database-setup-neon-postgis.md), [T-3](T-03-config-layer-methodology-rules-and-active.md), [T-5](T-05-demo-seed-data.md)

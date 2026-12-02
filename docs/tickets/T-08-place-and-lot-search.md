@@ -21,7 +21,7 @@ Lot search needs a cadastral (lot boundary) dataset. Likely custodians are the s
 - [ ] Selecting a lot fills the site polygon; selecting a place sets the point
 
 ## Review
-Deliver as one PR titled `[T-8] Place and lot search` with `Closes #8` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+Work on branch `t8-…`. Before merging, run `/review-ticket 8` in Claude Code: the local Sonnet reviewer checks the work against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Fix every Blocking finding and rerun until the verdict is **Ready for human review**, then open the PR titled `[T-8] Place and lot search` with `Closes #8` (`/review-ticket 8 post` adds the review to it). Done when a person has approved and merged it.
 
 ## Depends on
 [T-2](T-02-database-setup-neon-postgis.md), [T-5](T-05-demo-seed-data.md)

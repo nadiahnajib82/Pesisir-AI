@@ -19,7 +19,7 @@ A repeatable way to bring agency datasets into Neon.
 - [ ] Old dataset versions remain queryable after a new import
 
 ## Review
-Deliver as one PR titled `[T-4] Data import pipeline` with `Closes #4` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+Work on branch `t4-…`. Before merging, run `/review-ticket 4` in Claude Code: the local Sonnet reviewer checks the work against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Fix every Blocking finding and rerun until the verdict is **Ready for human review**, then open the PR titled `[T-4] Data import pipeline` with `Closes #4` (`/review-ticket 4 post` adds the review to it). Done when a person has approved and merged it.
 
 ## Depends on
 [T-2](T-02-database-setup-neon-postgis.md), [T-3](T-03-config-layer-methodology-rules-and-active.md)

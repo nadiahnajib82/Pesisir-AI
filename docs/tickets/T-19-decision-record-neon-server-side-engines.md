@@ -19,7 +19,7 @@ The tickets move from the documented static, browser-only design to Neon + PostG
 - [ ] Decision record merged before [T-2](T-02-database-setup-neon-postgis.md) work is merged
 
 ## Review
-Deliver as one PR titled `[T-19] Decision record: Neon, server-side engines and sharing — update brief and architecture` with `Closes #19` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+Work on branch `t19-…`. Before merging, run `/review-ticket 19` in Claude Code: the local Sonnet reviewer checks the work against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Fix every Blocking finding and rerun until the verdict is **Ready for human review**, then open the PR titled `[T-19] Decision record: Neon, server-side engines and sharing — update brief and architecture` with `Closes #19` (`/review-ticket 19 post` adds the review to it). Done when a person has approved and merged it.
 
 ## Depends on
 None

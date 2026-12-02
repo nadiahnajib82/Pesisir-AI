@@ -21,7 +21,7 @@ The Development Suitability Index and coverage calculation (§8.3, brief §8). P
 - [ ] Reference-scenario harness runs in CI
 
 ## Review
-Deliver as one PR titled `[T-10] Module 2: DSI scoring core` with `Closes #10` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+Work on branch `t10-…`. Before merging, run `/review-ticket 10` in Claude Code: the local Sonnet reviewer checks the work against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Fix every Blocking finding and rerun until the verdict is **Ready for human review**, then open the PR titled `[T-10] Module 2: DSI scoring core` with `Closes #10` (`/review-ticket 10 post` adds the review to it). Done when a person has approved and merged it.
 
 ## Depends on
 [T-3](T-03-config-layer-methodology-rules-and-active.md)

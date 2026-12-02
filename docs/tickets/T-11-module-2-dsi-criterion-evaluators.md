@@ -17,7 +17,7 @@ Small pure functions, one per criterion, named by evaluator id in the DSI config
 - [ ] Demo Site A produces the 9 rows shown in the mockup scorecard
 
 ## Review
-Deliver as one PR titled `[T-11] Module 2: DSI criterion evaluators` with `Closes #11` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+Work on branch `t11-…`. Before merging, run `/review-ticket 11` in Claude Code: the local Sonnet reviewer checks the work against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Fix every Blocking finding and rerun until the verdict is **Ready for human review**, then open the PR titled `[T-11] Module 2: DSI criterion evaluators` with `Closes #11` (`/review-ticket 11 post` adds the review to it). Done when a person has approved and merged it.
 
 ## Depends on
 [T-6](T-06-geo-site-context-and-map-layers.md), [T-9](T-09-module-1-coastal-vulnerability.md), [T-10](T-10-module-2-dsi-scoring-core.md)

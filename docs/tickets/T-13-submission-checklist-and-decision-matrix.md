@@ -17,7 +17,7 @@ Turn findings into studies, documents, referrals and actions (§8.6, brief §9�
 - [ ] Demo Site A gives Required 0 · Conditional 4 · To confirm 3, matching the mockup (needs the extra demo rules in [T-5](T-05-demo-seed-data.md))
 
 ## Review
-Deliver as one PR titled `[T-13] Submission checklist and decision matrix` with `Closes #13` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+Work on branch `t13-…`. Before merging, run `/review-ticket 13` in Claude Code: the local Sonnet reviewer checks the work against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Fix every Blocking finding and rerun until the verdict is **Ready for human review**, then open the PR titled `[T-13] Submission checklist and decision matrix` with `Closes #13` (`/review-ticket 13 post` adds the review to it). Done when a person has approved and merged it.
 
 ## Depends on
 [T-5](T-05-demo-seed-data.md), [T-11](T-11-module-2-dsi-criterion-evaluators.md), [T-12](T-12-compliance-screening.md)

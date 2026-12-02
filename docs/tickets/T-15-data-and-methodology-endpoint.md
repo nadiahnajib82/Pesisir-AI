@@ -16,7 +16,7 @@ Feed the `/data` screen from live data instead of hardcoded rows.
 - [ ] Editing `open-items.json` changes the page with no code change
 
 ## Review
-Deliver as one PR titled `[T-15] Data & methodology endpoint` with `Closes #15` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+Work on branch `t15-…`. Before merging, run `/review-ticket 15` in Claude Code: the local Sonnet reviewer checks the work against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Fix every Blocking finding and rerun until the verdict is **Ready for human review**, then open the PR titled `[T-15] Data & methodology endpoint` with `Closes #15` (`/review-ticket 15 post` adds the review to it). Done when a person has approved and merged it.
 
 ## Depends on
 [T-2](T-02-database-setup-neon-postgis.md), [T-3](T-03-config-layer-methodology-rules-and-active.md)
