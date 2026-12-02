@@ -40,6 +40,20 @@ const IMPURE_IMPORT_PATTERNS = [
   },
 ];
 
+// Database clients and query modules are server only (T-2). Interface components never
+// import them, so DATABASE_URL cannot be pulled into a browser bundle; route handlers and
+// Server Components under app/ call lib/geo/queries instead.
+const DB_IMPORT_PATTERNS = [
+  {
+    group: [
+      "pg", "pg-*", "postgres", "@neondatabase/*", "drizzle-orm", "drizzle-orm/*",
+      "@vercel/postgres", "@prisma/*", "kysely",
+      "@/lib/geo/queries", "@/lib/geo/queries/*", "**/geo/queries", "**/geo/queries/*",
+    ],
+    message: "Database access is server only: call it from a route handler or Server Component, never from components/ (T-2).",
+  },
+];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -82,6 +96,12 @@ const eslintConfig = defineConfig([
         { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: "Engines never read the clock; the orchestrator passes assessedAt (principle P1)." },
         { selector: "CallExpression[callee.name='Date']", message: "Engines never read the clock (principle P1)." },
       ],
+    },
+  },
+  {
+    files: ["components/**"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: DB_IMPORT_PATTERNS }],
     },
   },
   // Override default ignores of eslint-config-next.

@@ -1,0 +1,71 @@
+# Database: Neon + PostGIS (T-2)
+
+PesisirAI keeps map layers, admin areas, places/lots and saved assessments in **Neon
+Postgres with PostGIS**. Methodology and rules stay as versioned JSON in git (`data/`).
+
+| Piece | Where |
+|---|---|
+| Table definitions | [`lib/geo/queries/schema.ts`](../lib/geo/queries/schema.ts) |
+| Migrations (SQL, reviewed in PRs) | [`drizzle/`](../drizzle) · rollbacks in [`drizzle/down/`](../drizzle/down) |
+| Server-only connection | [`lib/geo/queries/db.ts`](../lib/geo/queries/db.ts) |
+| Preview-vs-production guard | [`lib/geo/queries/target.ts`](../lib/geo/queries/target.ts) |
+| Active-version filter | [`lib/geo/queries/pins.ts`](../lib/geo/queries/pins.ts), [`features.ts`](../lib/geo/queries/features.ts) |
+| Demo seed for previews | [`scripts/db-seed-demo.ts`](../scripts/db-seed-demo.ts) (replaced by T-5) |
+
+## Rules
+
+- **Server only.** Only `lib/geo/queries/` creates a database client. Its modules start
+  with `import 'server-only'`, ESLint blocks database imports in engines and `components/`,
+  and `npm run check:bundle` fails the build if a connection string appears in the browser
+  bundle. Never prefix a database variable with `NEXT_PUBLIC_`.
+- **EPSG:4326 everywhere**, with a GiST index on every geometry column.
+- **Dataset versions are immutable.** An import adds a `datasets` row, loads its rows, then
+  sets `sealed_at`. Database triggers then reject any change to that version's rows or
+  metadata (only `status` draft → verified may change). A correction is a new version.
+- **Every spatial query filters by the pinned version** from `data/active.json` (T-3) using
+  `pinnedRowsFilter`. Unsealed or unpinned versions are never read. Importing a new
+  version changes no results until a reviewed PR updates `active.json`.
+- **Saved assessments** never contain free-text notes (a database check rejects `notes`)
+  and expire after 90 days by default (`expires_at`).
+
+## Environments
+
+| Vercel environment | Neon branch | Who sets `DATABASE_URL` |
+|---|---|---|
+| Production | `production` (project default) | Neon–Vercel integration |
+| Preview (every PR) | `preview/<git-branch>`, created from `production` | Neon–Vercel integration, per deployment |
+| Local development | your own Neon branch (never `production`) | you, in `.env.local` |
+
+Every Vercel build runs `npm run vercel-build`: migrate → demo seed (not on production) →
+`next build` → bundle check. So each preview migrates and seeds **its own** branch.
+
+As a second line of defence, a preview refuses to connect if its `DATABASE_URL` points at
+the production endpoint (`PRODUCTION_DATABASE_HOST`, set for Preview in Vercel). If that
+variable is missing, previews refuse to connect at all.
+
+### One-time setup (project owner)
+
+1. **Neon Console → Integrations → Vercel → Add → Install from Vercel Marketplace.**
+   In Vercel choose **Link Existing Neon Account**, then select the `pesisir-ai` Vercel
+   project and the `PesisirAI` Neon project, production branch `production`, database
+   `neondb`, role `neondb_owner`. Tick **Automatically delete obsolete Neon branches**.
+2. In Vercel → `pesisir-ai` → **Settings → Environment Variables**, add
+   `PRODUCTION_DATABASE_HOST` for **Preview** only: the host part of the production
+   connection string (e.g. `ep-…​.ap-southeast-1.aws.neon.tech`, no password).
+3. Redeploy production once so it picks up `DATABASE_URL` and runs the migrations.
+
+## Commands
+
+```bash
+npm run db:generate   # after editing schema.ts: writes a new migration in drizzle/
+npm run db:migrate    # apply pending migrations to DATABASE_URL
+npm run db:seed       # load the placeholder demo dataset (skipped on production)
+npm run test:db       # integration tests — DATABASE_URL must be a disposable branch
+```
+
+## Rolling back a migration
+
+Prefer Neon's branch restore (Console → Branches → Restore to a time before the
+migration). Otherwise run the matching files in `drizzle/down/` in reverse order and
+delete their rows from `drizzle.__drizzle_migrations` — see
+[`drizzle/down/README.md`](../drizzle/down/README.md).
