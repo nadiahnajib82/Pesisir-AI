@@ -46,8 +46,14 @@ As a second line of defence, a preview refuses to connect if its `DATABASE_URL` 
 the production endpoint (`PRODUCTION_DATABASE_HOST`, set for Preview in Vercel). If that
 variable is missing, previews refuse to connect at all.
 
+**Production deploys migrate production.** Each production build applies any new
+migrations to the `production` branch before the new version goes live; that is
+intended. Running `npm run db:migrate` locally with the production `DATABASE_URL` would
+do the same, so keep production credentials out of `.env.local`.
+
 Locally, also set `PRODUCTION_DATABASE_HOST` in `.env.local`: `npm run db:seed` then
 refuses to put demo data into production even if `DATABASE_URL` points there by mistake.
+Without that variable the seed cannot recognise production.
 
 ### One-time setup (project owner)
 
