@@ -31,6 +31,13 @@ describe('engine purity lint rules', () => {
     expect(await ruleIds('lib/assessment/run.ts', 'export const t = new Date();\n')).toContain('no-restricted-syntax');
     expect(await ruleIds('lib/matrix/run.ts', 'export const r = Math.random();\n')).toContain('no-restricted-properties');
     expect(await ruleIds('lib/geo/context.ts', "export const p = fetch('https://example.com');\n")).toContain('no-restricted-globals');
+    expect(await ruleIds('lib/geo/context.ts', "export const p = globalThis.fetch('https://example.com');\n")).toContain('no-restricted-properties');
+    expect(await ruleIds('lib/cvi/run.ts', 'export const r = crypto.getRandomValues(new Uint8Array(4));\n')).toContain('no-restricted-properties');
+  });
+
+  it('rejects spawning processes or threads in an engine folder', async () => {
+    expect(await ruleIds('lib/ncvi/run.ts', "import { exec } from 'node:child_process';\nexport const x = exec;\n")).toContain('no-restricted-imports');
+    expect(await ruleIds('lib/ncvi/run.ts', "import { Worker } from 'node:worker_threads';\nexport const x = Worker;\n")).toContain('no-restricted-imports');
   });
 
   it('rejects React anywhere in lib/ and types/', async () => {

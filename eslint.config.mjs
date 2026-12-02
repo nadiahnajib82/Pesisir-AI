@@ -33,6 +33,7 @@ const IMPURE_IMPORT_PATTERNS = [
       "axios", "node-fetch", "undici", "ky",
       "node:http", "node:https", "node:net", "node:dns", "http", "https", "net", "dns",
       "node:fs", "node:fs/*", "fs", "fs/*",
+      "node:child_process", "child_process", "node:worker_threads", "worker_threads",
       "@/lib/geo/queries", "@/lib/geo/queries/*", "**/queries", "**/queries/*",
     ],
     message: "Engines stay pure: no database, network or file access (principle P1). Load data before calling the engine.",
@@ -72,6 +73,9 @@ const eslintConfig = defineConfig([
         { object: "Date", property: "now", message: "Engines never read the clock; the orchestrator passes assessedAt (principle P1)." },
         { object: "Math", property: "random", message: "Engines are deterministic (principle P1)." },
         { object: "crypto", property: "randomUUID", message: "Engines are deterministic (principle P1)." },
+        { object: "crypto", property: "getRandomValues", message: "Engines are deterministic (principle P1)." },
+        { object: "globalThis", property: "fetch", message: "Engines make no network calls (principle P1)." },
+        { object: "window", property: "fetch", message: "Engines make no network calls (principle P1)." },
       ],
       "no-restricted-syntax": [
         "error",
