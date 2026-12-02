@@ -32,10 +32,16 @@ export function databaseHost(url: string): string {
   return parsed.hostname.toLowerCase();
 }
 
-/** Neon's pooled host adds `-pooler` to the endpoint id; compare endpoints, not URLs. */
-function endpointOf(host: string): string {
-  const [first, ...rest] = host.split('.');
-  return [first.replace(/-pooler$/, ''), ...rest].join('.');
+/**
+ * True if `host` reaches the same Neon endpoint as `prodHost`. Neon serves one endpoint
+ * under several names (`ep-x`, `ep-x-pooler`, `ep-x-dsr`, `ep-x-dsr-pooler`, …), so compare
+ * the endpoint id (`ep-x`) and the rest of the domain, not the full host.
+ */
+export function isSameEndpoint(host: string, prodHost: string): boolean {
+  const [label, ...domain] = host.toLowerCase().split('.');
+  const [prodLabel, ...prodDomain] = prodHost.toLowerCase().split('.');
+  const prodId = prodLabel.replace(/(-dsr)?(-pooler)?$/, '');
+  return domain.join('.') === prodDomain.join('.') && (label === prodId || label.startsWith(`${prodId}-`));
 }
 
 /**
@@ -56,9 +62,15 @@ export function resolveDatabaseUrl(env: DatabaseEnv): string {
         'PRODUCTION_DATABASE_HOST must be set for preview deployments so they can prove they are not using production.',
       );
     }
-    if (endpointOf(host) === endpointOf(prodHost)) {
+    if (isSameEndpoint(host, prodHost)) {
       throw new DatabaseConfigError('Refusing to connect: this preview deployment points at the production database.');
     }
   }
   return url;
+}
+
+/** True if this URL points at the production endpoint (used by scripts that must never write there). */
+export function pointsAtProduction(url: string, env: DatabaseEnv): boolean {
+  const prodHost = env.PRODUCTION_DATABASE_HOST?.trim();
+  return Boolean(prodHost) && isSameEndpoint(databaseHost(url), prodHost!);
 }

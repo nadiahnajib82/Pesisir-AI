@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DatabaseConfigError, databaseHost, resolveDatabaseUrl } from '@/lib/geo/queries/target';
+import { DatabaseConfigError, databaseHost, isSameEndpoint, pointsAtProduction, resolveDatabaseUrl } from '@/lib/geo/queries/target';
 
 const PROD = 'postgresql://u:secret@ep-prod-123-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require';
 const PREVIEW = 'postgresql://u:secret@ep-preview-456-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require';
@@ -48,5 +48,26 @@ describe('resolveDatabaseUrl', () => {
 
   it('extracts the host', () => {
     expect(databaseHost(PREVIEW)).toBe('ep-preview-456-pooler.ap-southeast-1.aws.neon.tech');
+  });
+});
+
+describe('production endpoint matching', () => {
+  it('treats every Neon host form of the production endpoint as production', () => {
+    for (const label of ['ep-prod-123', 'ep-prod-123-pooler', 'ep-prod-123-dsr', 'ep-prod-123-dsr-pooler']) {
+      expect(isSameEndpoint(`${label}.ap-southeast-1.aws.neon.tech`, PROD_HOST), label).toBe(true);
+    }
+    expect(isSameEndpoint('ep-prod-123.ap-southeast-1.aws.neon.tech', 'ep-prod-123-pooler.ap-southeast-1.aws.neon.tech')).toBe(true);
+  });
+
+  it('does not confuse other endpoints or regions with production', () => {
+    expect(isSameEndpoint('ep-prod-1234.ap-southeast-1.aws.neon.tech', PROD_HOST)).toBe(false);
+    expect(isSameEndpoint('ep-preview-456-pooler.ap-southeast-1.aws.neon.tech', PROD_HOST)).toBe(false);
+    expect(isSameEndpoint('ep-prod-123.us-east-1.aws.neon.tech', PROD_HOST)).toBe(false);
+  });
+
+  it('lets scripts detect a production URL whatever VERCEL_ENV says', () => {
+    expect(pointsAtProduction(PROD, { PRODUCTION_DATABASE_HOST: PROD_HOST })).toBe(true);
+    expect(pointsAtProduction(PREVIEW, { PRODUCTION_DATABASE_HOST: PROD_HOST })).toBe(false);
+    expect(pointsAtProduction(PROD, {})).toBe(false);
   });
 });

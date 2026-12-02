@@ -25,8 +25,9 @@ Postgres with PostGIS**. Methodology and rules stay as versioned JSON in git (`d
 - **Every spatial query filters by the pinned version** from `data/active.json` (T-3) using
   `pinnedRowsFilter`. Unsealed or unpinned versions are never read. Importing a new
   version changes no results until a reviewed PR updates `active.json`.
-- **Saved assessments** never contain free-text notes (a database check rejects `notes`)
-  and expire after 90 days by default (`expires_at`).
+- **Saved assessments** never contain free-text notes and expire after 90 days by default
+  (`expires_at`). The database check rejects a top-level `notes` key only; the save route
+  (T-14) must strip notes before writing, and should set `expires_at` from config.
 
 ## Environments
 
@@ -42,6 +43,9 @@ Every Vercel build runs `npm run vercel-build`: migrate → demo seed (not on pr
 As a second line of defence, a preview refuses to connect if its `DATABASE_URL` points at
 the production endpoint (`PRODUCTION_DATABASE_HOST`, set for Preview in Vercel). If that
 variable is missing, previews refuse to connect at all.
+
+Locally, also set `PRODUCTION_DATABASE_HOST` in `.env.local`: `npm run db:seed` then
+refuses to put demo data into production even if `DATABASE_URL` points there by mistake.
 
 ### One-time setup (project owner)
 

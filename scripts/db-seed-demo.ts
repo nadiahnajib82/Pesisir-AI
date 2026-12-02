@@ -1,13 +1,15 @@
 // Seeds a minimal, clearly labelled demo dataset (T-2) so every preview branch has data to
 // read. The real demo data set comes with T-5 through the import pipeline (T-4).
 //
-// - Never runs on production (VERCEL_ENV=production).
+// - Never runs on production: skipped when VERCEL_ENV=production or when DATABASE_URL is
+//   the PRODUCTION_DATABASE_HOST endpoint (e.g. a local run pointed at production).
 // - Idempotent: does nothing if the demo dataset version already exists.
 // - The dataset is sealed after loading, like any import.
 //   npm run db:seed
 import { Pool } from '@neondatabase/serverless';
 
 import { DEMO_DATASETS } from './seed/demo';
+import { pointsAtProduction } from '../lib/geo/queries/target';
 import { requireOrSkip } from './db-env';
 
 async function main() {
@@ -17,6 +19,10 @@ async function main() {
   }
   const url = requireOrSkip('db:seed');
   if (!url) return;
+  if (pointsAtProduction(url, { PRODUCTION_DATABASE_HOST: process.env.PRODUCTION_DATABASE_HOST })) {
+    console.log('db:seed: DATABASE_URL is the production database — demo seed skipped.');
+    return;
+  }
 
   const pool = new Pool({ connectionString: url });
   const client = await pool.connect();
