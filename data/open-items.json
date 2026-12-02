@@ -1,0 +1,85 @@
+{
+  "id": "open-items",
+  "status": "draft",
+  "updated": "2026-12-02",
+  "items": [
+    {
+      "id": "cvi-methodology",
+      "title": {
+        "en": "Official CVI/NCVI equations, parameter scores and 5-class boundaries (RFZPPN-2)",
+        "ms": "Persamaan rasmi CVI/NCVI, skor parameter dan sempadan 5 kelas (RFZPPN-2)"
+      },
+      "holds": "data/cvi/",
+      "state": "open",
+      "owner": null,
+      "agency": null,
+      "targetDate": null,
+      "resolvedBy": null
+    },
+    {
+      "id": "dsi-criteria",
+      "title": {
+        "en": "DSI criteria, weights, numeric bands and minimum coverage policy",
+        "ms": "Kriteria DSI, pemberat, julat berangka dan dasar liputan minimum"
+      },
+      "holds": "data/dsi/",
+      "state": "open",
+      "owner": null,
+      "agency": null,
+      "targetDate": null,
+      "resolvedBy": null
+    },
+    {
+      "id": "pilot-datasets",
+      "title": {
+        "en": "Pilot geography and authorised datasets, with licence, coverage and limitations",
+        "ms": "Kawasan perintis dan set data yang dibenarkan, berserta lesen, liputan dan batasan"
+      },
+      "holds": "datasets table + data/active.json",
+      "state": "open",
+      "owner": null,
+      "agency": null,
+      "targetDate": null,
+      "resolvedBy": null
+    },
+    {
+      "id": "planning-rules",
+      "title": {
+        "en": "Jurisdictional rules, statutory restrictions and local OSC checklists",
+        "ms": "Peraturan bidang kuasa, sekatan statutori dan senarai semak OSC tempatan"
+      },
+      "holds": "data/rules/",
+      "state": "open",
+      "owner": null,
+      "agency": null,
+      "targetDate": null,
+      "resolvedBy": null
+    },
+    {
+      "id": "cadastral-dataset",
+      "title": {
+        "en": "Cadastral (lot boundary) dataset for lot search; custodian to confirm (PTG / JUPEM)",
+        "ms": "Set data kadaster (sempadan lot) untuk carian lot; penjaga data untuk disahkan (PTG / JUPEM)"
+      },
+      "holds": "datasets table (T-8)",
+      "state": "open",
+      "owner": null,
+      "agency": null,
+      "targetDate": null,
+      "resolvedBy": null
+    },
+    {
+      "id": "reference-scenarios",
+      "title": {
+        "en": "Representative reference scenarios (CVI/NCVI and DSI) and named technical reviewers",
+        "ms": "Senario rujukan yang mewakili (CVI/NCVI dan DSI) dan penyemak teknikal yang dinamakan"
+      },
+      "holds": "tests/reference/",
+      "state": "open",
+      "owner": null,
+      "agency": null,
+      "targetDate": null,
+      "resolvedBy": null
+    }
+  ]
+}

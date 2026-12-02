@@ -1,0 +1,13 @@
+{
+  "id": "rules",
+  "version": "0.0.0",
+  "status": "draft",
+  "title": {
+    "en": "Planning rules — empty draft placeholder",
+    "ms": "Peraturan perancangan — pemegang tempat draf kosong"
+  },
+  "notes": [
+    "Placeholder only. No jurisdictional rule, prohibition or OSC checklist item has been verified (brief §10, §17)."
+  ],
+  "rules": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "cvi-methodology",
+  "version": "0.0.0",
+  "status": "draft",
+  "title": {
+    "en": "CVI/NCVI methodology — empty draft placeholder",
+    "ms": "Metodologi CVI/NCVI — pemegang tempat draf kosong"
+  },
+  "notes": [
+    "Placeholder only. No parameter, scoring table, formula or class boundary has been agreed (brief §17).",
+    "RFZPPN-2 is the reference framework; values arrive in a later version once checked (T-5 demo, T-21 verified)."
+  ],
+  "references": [
+    {
+      "document": "Rancangan Fizikal Zon Persisiran Pantai Negara 2 (RFZPPN-2), Jilid 2",
+      "url": "https://myplan.planmalaysia.gov.my/portal-main/publication-details?id=9"
+    }
+  ],
+  "publishedNcvi": null,
+  "components": [],
+  "classification": null
+}

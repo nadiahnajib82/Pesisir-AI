@@ -1,0 +1,15 @@
+{
+  "id": "dsi-criteria",
+  "version": "0.0.0",
+  "status": "draft",
+  "title": {
+    "en": "DSI criteria — empty draft placeholder",
+    "ms": "Kriteria DSI — pemegang tempat draf kosong"
+  },
+  "notes": [
+    "Placeholder only. No criterion, weight, band or minimum coverage has been agreed (brief §8, §17).",
+    "The loader warns that weights do not total 100 until real criteria are added."
+  ],
+  "criteria": [],
+  "bands": null
+}
