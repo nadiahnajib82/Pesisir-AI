@@ -1,8 +1,10 @@
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
 
+import { loadActiveConfig, type DatasetPins as ConfigPins } from '@/lib/config';
 import { pinnedLayerFeaturesQuery, pinnedRowsFilter } from '@/lib/geo/queries/features';
-import { pinList, pinnedVersion } from '@/lib/geo/queries/pins';
+import { pinList, pinnedVersion, type DatasetPins } from '@/lib/geo/queries/pins';
+import { DEMO_DATASETS } from '@/scripts/seed/demo';
 
 const dialect = new PgDialect();
 
@@ -33,5 +35,19 @@ describe('pinned queries', () => {
 
   it('matches nothing when nothing is pinned (missing stays missing)', () => {
     expect(dialect.sqlToQuery(pinnedRowsFilter('f', {})).sql).toBe('false');
+  });
+});
+
+describe('data/active.json (T-3) feeds the spatial queries (T-2)', () => {
+  it('uses the same pin shape on both sides', () => {
+    const fromConfig: ConfigPins = loadActiveConfig().datasets;
+    const forQueries: DatasetPins = fromConfig;
+    const back: ConfigPins = forQueries;
+    expect(back).toBe(fromConfig);
+  });
+
+  it('pins the demo dataset that preview branches are seeded with', () => {
+    const pins = loadActiveConfig().datasets;
+    for (const ds of DEMO_DATASETS) expect(pinnedVersion(pins, ds.id)).toBe(ds.version);
   });
 });
