@@ -25,9 +25,11 @@ Postgres with PostGIS**. Methodology and rules stay as versioned JSON in git (`d
 - **Every spatial query filters by the pinned version** from `data/active.json` (T-3) using
   `pinnedRowsFilter`. Unsealed or unpinned versions are never read. Importing a new
   version changes no results until a reviewed PR updates `active.json`.
-- **Saved assessments** never contain free-text notes and expire after 90 days by default
-  (`expires_at`). The database check rejects a top-level `notes` key only; the save route
-  (T-14) must strip notes before writing, and should set `expires_at` from config.
+- **Saved assessments** never contain free-text notes: the database rejects a `notes` key at
+  any depth of `inputs`. They expire after 90 days by default (`expires_at`); the save
+  route (T-14) should still strip notes first and set `expires_at` from config.
+- **One dataset per layer id.** A layer id (e.g. `setback-zone`) belongs to a single dataset
+  id across all its versions, so a pinned layer never mixes two datasets' features.
 
 ## Environments
 
@@ -65,7 +67,14 @@ npm run db:generate   # after editing schema.ts: writes a new migration in drizz
 npm run db:migrate    # apply pending migrations to DATABASE_URL
 npm run db:seed       # load the placeholder demo dataset (skipped on production)
 npm run test:db       # integration tests — DATABASE_URL must be a disposable branch
+ALLOW_DB_ROLLBACK=yes npm run db:rollback-check   # undo every migration, re-apply (throwaway DB only)
 ```
+
+CI (`.github/workflows/ci.yml`, job *migrations · database tests*) runs migrate, seed (twice),
+rollback-check and `test:db` on a fresh PostGIS container for every pull request, so a
+broken or irreversible migration fails the PR. The container runs PostGIS 3.5 on Postgres 17;
+Neon runs Postgres 18. The migrate/seed scripts use node-postgres (`pg`) so they work with
+both; the app itself uses Neon's serverless driver.
 
 ## Rolling back a migration
 

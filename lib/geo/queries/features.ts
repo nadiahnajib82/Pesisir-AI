@@ -5,8 +5,15 @@ import 'server-only';
 
 import { sql, type SQL } from 'drizzle-orm';
 
-import type { Db } from './db';
 import { pinList, type DatasetPins } from './pins';
+
+/**
+ * Anything that can run a drizzle `sql` query and return rows: the app's Neon connection
+ * (`getDb()`), or a node-postgres connection in scripts and integration tests.
+ */
+export interface SqlExecutor {
+  execute(query: SQL): PromiseLike<{ rows: Record<string, unknown>[] }>;
+}
 
 export interface PinnedFeature {
   id: number;
@@ -48,7 +55,7 @@ export function pinnedLayerFeaturesQuery(layerId: string, pins: DatasetPins): SQ
     ORDER BY f.id`;
 }
 
-export async function listPinnedLayerFeatures(db: Db, layerId: string, pins: DatasetPins): Promise<PinnedFeature[]> {
+export async function listPinnedLayerFeatures(db: SqlExecutor, layerId: string, pins: DatasetPins): Promise<PinnedFeature[]> {
   const { rows } = await db.execute(pinnedLayerFeaturesQuery(layerId, pins));
   return rows.map((r) => ({
     id: Number(r.id),

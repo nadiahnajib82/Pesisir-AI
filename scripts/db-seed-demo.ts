@@ -6,7 +6,7 @@
 // - Idempotent: does nothing if the demo dataset version already exists.
 // - The dataset is sealed after loading, like any import.
 //   npm run db:seed
-import { Pool } from '@neondatabase/serverless';
+import { Pool } from 'pg';
 
 import { DEMO_DATASETS } from './seed/demo';
 import { pointsAtProduction } from '../lib/geo/queries/target';

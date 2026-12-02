@@ -1,17 +1,18 @@
-// Database integration tests (T-2). Need DATABASE_URL for a disposable Neon branch with
-// migrations applied (npm run db:migrate). Never point this at production.
+// Database integration tests (T-2). Need DATABASE_URL for a disposable database with
+// migrations applied (npm run db:migrate): a throwaway Neon branch, or the PostGIS
+// container CI starts. Never point this at production.
 //   DATABASE_URL=... npm run test:db
-import { Pool } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { createDb } from '@/lib/geo/queries/db';
 import { listPinnedLayerFeatures } from '@/lib/geo/queries/features';
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error('tests/db needs DATABASE_URL for a disposable Neon branch.');
 
 const pool = new Pool({ connectionString: url });
-const db = createDb(url);
+const db = drizzle({ client: pool });
 const RUN = `t${process.pid}`;
 const DS = `${RUN}-coast`;
 const LAYER = `${RUN}-coast-layer`;
@@ -94,6 +95,16 @@ describe('sealed versions are immutable', () => {
 });
 
 describe('schema rules', () => {
+  it('keeps each layer id to one dataset', async () => {
+    await expect(
+      pool.query(
+        `INSERT INTO datasets (id, version, title, custodian, coverage, source_crs, scale, licence, is_demo, layer_id, overlay_op)
+         VALUES ($1, '1', 'test', 'test', 'test', 'EPSG:4326', 'test', 'test', true, $2, 'intersects')`,
+        [`${DS}-other`, LAYER],
+      ),
+    ).rejects.toThrow(/already belongs to another dataset/);
+  });
+
   it('rejects geometries in another SRID', async () => {
     await expect(
       pool.query(
@@ -108,6 +119,12 @@ describe('schema rules', () => {
       pool.query(
         `INSERT INTO assessments (inputs, config_versions, dataset_versions, result, is_demo)
          VALUES ('{"state":"x","notes":"free text"}', '{}', '{}', '{}', true)`,
+      ),
+    ).rejects.toThrow(/assessments_no_notes/);
+    await expect(
+      pool.query(
+        `INSERT INTO assessments (inputs, config_versions, dataset_versions, result, is_demo)
+         VALUES ('{"state":"x","site":{"type":"Polygon","notes":"nested"}}', '{}', '{}', '{}', true)`,
       ),
     ).rejects.toThrow(/assessments_no_notes/);
     const { rows } = await pool.query(

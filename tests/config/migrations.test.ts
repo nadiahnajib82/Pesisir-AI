@@ -37,10 +37,12 @@ describe('migrations', () => {
       expect(allSql, `${table} sealed trigger`).toMatch(new RegExp(`CREATE TRIGGER ${table}_sealed BEFORE INSERT OR UPDATE OR DELETE ON ${table}`));
     }
     expect(allSql).toMatch(/CREATE TRIGGER datasets_sealed BEFORE UPDATE OR DELETE ON datasets/);
+    expect(allSql).toMatch(/CREATE TRIGGER datasets_one_dataset_per_layer BEFORE INSERT OR UPDATE OF layer_id, id ON datasets/);
   });
 
   it('never store free-text notes and always expire saved assessments', () => {
-    expect(allSql).toContain(`CHECK (NOT ("assessments"."inputs" ? 'notes'))`);
+    const latestNotesCheck = [...allSql.matchAll(/ADD CONSTRAINT "assessments_no_notes" CHECK \((.*)\);/g)].at(-1)?.[1];
+    expect(latestNotesCheck).toContain(`jsonb_path_exists("assessments"."inputs", 'strict $.**.notes')`);
     expect(allSql).toMatch(/"expires_at" timestamp with time zone DEFAULT now\(\) \+ interval '90 days' NOT NULL/);
   });
 });

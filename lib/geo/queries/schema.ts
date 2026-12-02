@@ -86,7 +86,11 @@ export const datasets = pgTable(
     limitations: jsonb('limitations').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
     status: verificationStatus('status').notNull().default('draft'),
     isDemo: boolean('is_demo').notNull(),
-    /** Stable id engines refer to, e.g. `setback-zone`. Null for non-overlay datasets (admin areas, places, lots). */
+    /**
+     * Stable id engines refer to, e.g. `setback-zone`. Null for non-overlay datasets (admin
+     * areas, places, lots). A layer id belongs to one dataset id across all its versions
+     * (trigger in drizzle/0003), so a pinned layer never mixes features from two datasets.
+     */
     layerId: text('layer_id'),
     overlayOp: overlayOp('overlay_op'),
     usedBy: jsonb('used_by')
@@ -210,7 +214,8 @@ export const assessments = pgTable(
       .default(sql`now() + interval '90 days'`),
   },
   (t) => [
-    check('assessments_no_notes', sql`NOT (${t.inputs} ? 'notes')`),
+    // No `notes` key anywhere in the inputs, however deeply nested.
+    check('assessments_no_notes', sql`NOT jsonb_path_exists(${t.inputs}, 'strict $.**.notes')`),
     check('assessments_expiry_after_creation', sql`${t.expiresAt} > ${t.createdAt}`),
     index('assessments_expires_at_idx').on(t.expiresAt),
   ],

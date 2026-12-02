@@ -1,9 +1,11 @@
 // Applies pending migrations in drizzle/ (T-2). Runs in every Vercel build, so each preview
 // deployment migrates its own Neon branch before the app is built.
 //   npm run db:migrate
-import { Pool } from '@neondatabase/serverless';
-import { drizzle } from 'drizzle-orm/neon-serverless';
-import { migrate } from 'drizzle-orm/neon-serverless/migrator';
+// Uses node-postgres over a direct TCP connection, which works with Neon and with the plain
+// PostGIS database CI starts for the integration tests.
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import { Pool } from 'pg';
 
 import { requireOrSkip } from './db-env';
 
