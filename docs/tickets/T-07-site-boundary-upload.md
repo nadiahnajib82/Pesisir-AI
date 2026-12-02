@@ -19,5 +19,8 @@ Let users upload a site boundary instead of drawing it ("Upload boundary" on the
 - [ ] Invalid, oversized or multi-part files give a clear, translatable error
 - [ ] Uploaded site behaves exactly like a drawn one downstream
 
+## Review
+Deliver as one PR titled `[T-7] Site boundary upload` with `Closes #7` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+
 ## Depends on
 [T-6](T-06-geo-site-context-and-map-layers.md)

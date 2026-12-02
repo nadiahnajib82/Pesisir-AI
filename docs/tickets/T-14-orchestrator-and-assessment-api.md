@@ -24,5 +24,8 @@ Assemble everything into one `AssessmentResult`, served by an API, with sharing.
 - [ ] A URL-encoded link reproduces the result with no database row
 - [ ] Saved results expire and are removed after the retention period
 
+## Review
+Deliver as one PR titled `[T-14] Orchestrator and assessment API` with `Closes #14` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+
 ## Depends on
 [T-6](T-06-geo-site-context-and-map-layers.md), [T-9](T-09-module-1-coastal-vulnerability.md), [T-10](T-10-module-2-dsi-scoring-core.md), [T-11](T-11-module-2-dsi-criterion-evaluators.md), [T-12](T-12-compliance-screening.md), [T-13](T-13-submission-checklist-and-decision-matrix.md)

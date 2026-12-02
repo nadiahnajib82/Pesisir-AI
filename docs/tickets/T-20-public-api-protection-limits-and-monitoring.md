@@ -19,5 +19,8 @@ The site is public with no login, and `/api/assess`, upload, search and `/api/ex
 - [ ] AI spend cannot exceed the configured daily cap
 - [ ] Route errors are visible in monitoring
 
+## Review
+Deliver as one PR titled `[T-20] Public API protection, limits and monitoring` with `Closes #20` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+
 ## Depends on
 [T-1](T-01-foundations-domain-types-test-setup-ci.md); applies to [T-7](T-07-site-boundary-upload.md), [T-8](T-08-place-and-lot-search.md), [T-14](T-14-orchestrator-and-assessment-api.md), [T-16](T-16-ai-explanation.md) as they land

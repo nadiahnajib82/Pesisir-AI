@@ -35,5 +35,8 @@ Can start right after [T-1](T-01-foundations-domain-types-test-setup-ci.md) agai
 - [ ] Full Bahasa Melayu and English text, including engine output
 - [ ] Switching EN ↔ BM keeps the current page and assessment, is remembered on the next visit, and the printed report follows it
 
+## Review
+Deliver as one PR titled `[T-17] Design and interface` with `Closes #17` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+
 ## Depends on
 [T-1](T-01-foundations-domain-types-test-setup-ci.md) (start) · [T-6](T-06-geo-site-context-and-map-layers.md), [T-7](T-07-site-boundary-upload.md), [T-8](T-08-place-and-lot-search.md), [T-14](T-14-orchestrator-and-assessment-api.md), [T-15](T-15-data-and-methodology-endpoint.md), [T-16](T-16-ai-explanation.md) (wiring)

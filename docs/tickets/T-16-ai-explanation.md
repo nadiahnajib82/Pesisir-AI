@@ -21,5 +21,8 @@ Optional plain-language explanation with a deterministic fallback (§10).
 - [ ] A Bahasa Melayu response using decimal commas is not wrongly rejected
 - [ ] With BM selected, both the AI explanation and the fallback text are in Bahasa Melayu
 
+## Review
+Deliver as one PR titled `[T-16] AI explanation` with `Closes #16` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+
 ## Depends on
 [T-1](T-01-foundations-domain-types-test-setup-ci.md) (fallback templates) · [T-14](T-14-orchestrator-and-assessment-api.md) (route wiring)

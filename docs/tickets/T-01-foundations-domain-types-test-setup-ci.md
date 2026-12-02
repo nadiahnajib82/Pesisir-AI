@@ -25,5 +25,8 @@ Set up the shared base every other ticket builds on.
 - [ ] Types (including `ChecklistItem`, `MatrixRow`, `Msg`) compile and are exported from one entry point
 - [ ] A PR that imports React or a database client inside an engine folder fails lint
 
+## Review
+Deliver as one PR titled `[T-1] Foundations: domain types, test setup, CI and Vercel` with `Closes #1` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+
 ## Depends on
 None ([T-19](T-19-decision-record-neon-server-side-engines.md) should be agreed in parallel)

@@ -20,5 +20,8 @@ Lot search needs a cadastral (lot boundary) dataset. Likely custodians are the s
 - [ ] Typing part of a place name or lot number returns ranked matches
 - [ ] Selecting a lot fills the site polygon; selecting a place sets the point
 
+## Review
+Deliver as one PR titled `[T-8] Place and lot search` with `Closes #8` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+
 ## Depends on
 [T-2](T-02-database-setup-neon-postgis.md), [T-5](T-05-demo-seed-data.md)

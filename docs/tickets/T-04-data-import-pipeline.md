@@ -18,5 +18,8 @@ A repeatable way to bring agency datasets into Neon.
 - [ ] Import without complete metadata fails with a clear message
 - [ ] Old dataset versions remain queryable after a new import
 
+## Review
+Deliver as one PR titled `[T-4] Data import pipeline` with `Closes #4` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+
 ## Depends on
 [T-2](T-02-database-setup-neon-postgis.md), [T-3](T-03-config-layer-methodology-rules-and-active.md)

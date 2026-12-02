@@ -1,0 +1,64 @@
+name: Sonnet ticket review
+
+# Reviews every pull request against the ticket it delivers (docs/tickets/T-*.md),
+# the shared rules, ARCHITECTURE.md and PROJECT_BRIEF.md. The reviewer comments only;
+# it never approves or merges. A human approves and merges.
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: sonnet-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          track_progress: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+            PR TITLE: ${{ github.event.pull_request.title }}
+
+            You are the reviewer for the PesisirAI MVP. The PR branch is already checked out.
+            Follow docs/REVIEW.md exactly. In short:
+
+            1. Find the ticket this PR delivers: the `[T-n]` prefix in the title, or `Closes #n`
+               in the description. Read docs/tickets/T-<n padded to 2 digits>-*.md and the
+               "Shared rules" in docs/tickets/README.md. If no ticket is named, say so as a
+               blocking finding and review against the shared rules only.
+            2. Read the diff (`gh pr diff`) and the files it touches. Read the parts of
+               ARCHITECTURE.md and PROJECT_BRIEF.md the ticket refers to (§ numbers).
+            3. Check every acceptance criterion in the ticket: met / not met / cannot tell
+               from this PR, with the file and line that shows it.
+            4. Check the review checklist in docs/REVIEW.md (purity of engines, unknown stays
+               unknown, no hardcoded weights/bands/thresholds, Msg keys for user text,
+               demo/draft labelling, secrets, tests, scope creep).
+            5. Post inline comments with `mcp__github_inline_comment__create_inline_comment`
+               (always pass `confirmed: true`) for specific code problems. Mark each as
+               **Blocking** or **Suggestion**.
+            6. Post exactly one summary with `gh pr comment`, in the format given in
+               docs/REVIEW.md, ending with the verdict line.
+
+            Only report problems you can point to in this PR. Do not restate the diff.
+            Do not approve, request changes through the review API, push commits or merge.
+            Only post GitHub comments - don't submit review text as messages.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh issue view:*)"

@@ -22,5 +22,8 @@ Demo data so every feature can be built and tested before real data is authorise
 - [ ] Every checklist item in the demo traces back to a rule id
 - [ ] Everything seeded is flagged demo/draft
 
+## Review
+Deliver as one PR titled `[T-5] Demo seed data` with `Closes #5` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+
 ## Depends on
 [T-3](T-03-config-layer-methodology-rules-and-active.md), [T-4](T-04-data-import-pipeline.md)

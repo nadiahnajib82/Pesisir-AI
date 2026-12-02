@@ -18,5 +18,8 @@ The tickets move from the documented static, browser-only design to Neon + PostG
 - [ ] Brief and architecture no longer contradict the tickets
 - [ ] Decision record merged before [T-2](T-02-database-setup-neon-postgis.md) work is merged
 
+## Review
+Deliver as one PR titled `[T-19] Decision record: Neon, server-side engines and sharing — update brief and architecture` with `Closes #19` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+
 ## Depends on
 None

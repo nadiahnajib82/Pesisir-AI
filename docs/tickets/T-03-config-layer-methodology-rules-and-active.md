@@ -20,5 +20,8 @@ Load and validate the versioned JSON kept in git, including the pins for dataset
 - [ ] Loaders return the version and status used, ready for `Provenance`
 - [ ] No weight, band or threshold is hardcoded anywhere in `lib/`
 
+## Review
+Deliver as one PR titled `[T-3] Config layer: methodology, rules and active versions` with `Closes #3` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+
 ## Depends on
 [T-1](T-01-foundations-domain-types-test-setup-ci.md)

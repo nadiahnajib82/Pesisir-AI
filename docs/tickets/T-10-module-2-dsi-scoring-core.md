@@ -20,5 +20,8 @@ The Development Suitability Index and coverage calculation (§8.3, brief §8). P
 - [ ] Mockup scenario: 42.5 ÷ 75 → DSI 56.7%; 75 ÷ 95 → coverage 78.9%
 - [ ] Reference-scenario harness runs in CI
 
+## Review
+Deliver as one PR titled `[T-10] Module 2: DSI scoring core` with `Closes #10` (draft until ready). Claude Sonnet 5.5 reviews it automatically against the acceptance criteria above and the shared rules ([`docs/REVIEW.md`](../REVIEW.md)). Done when every Blocking finding is fixed, the verdict is **Ready for human review**, and a person has approved and merged it.
+
 ## Depends on
 [T-3](T-03-config-layer-methodology-rules-and-active.md)
