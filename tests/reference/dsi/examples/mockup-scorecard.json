@@ -1,0 +1,41 @@
+{
+  "id": "example-mockup-scorecard",
+  "title": "Harness example: the illustrative Demo Site A mockup scorecard",
+  "status": "example",
+  "source": { "document": "PesisirAI screen mockup", "section": "app/results/scorecard/page.tsx" },
+  "reviewer": null,
+  "reviewedOn": null,
+  "notes": [
+    "Not a verified case. Weights are the mockup's illustrative values, not agreed methodology.",
+    "Used only to prove the harness runs; verified cases go in ../verified/ (T-21)."
+  ],
+  "criteria": [
+    { "id": "coastal-vulnerability", "name": { "en": "Coastal vulnerability", "ms": "Kerentanan pantai" }, "category": "pesisirai", "evaluator": "example.evaluator", "weight": 20 },
+    { "id": "coastal-setback", "name": { "en": "Coastal setback", "ms": "Anjakan pantai" }, "category": "statutory", "evaluator": "example.evaluator", "weight": 15 },
+    { "id": "land-use-compatibility", "name": { "en": "Land-use compatibility", "ms": "Keserasian guna tanah" }, "category": "policy", "evaluator": "example.evaluator", "weight": 15 },
+    { "id": "environmental-sensitivity", "name": { "en": "Environmental sensitivity", "ms": "Sensitiviti alam sekitar" }, "category": "guideline", "evaluator": "example.evaluator", "weight": 10 },
+    { "id": "hazard-exposure", "name": { "en": "Hazard exposure", "ms": "Pendedahan bahaya" }, "category": "guideline", "evaluator": "example.evaluator", "weight": 10 },
+    { "id": "biodiversity", "name": { "en": "Biodiversity", "ms": "Biodiversiti" }, "category": "pesisirai", "evaluator": "example.evaluator", "weight": 10 },
+    { "id": "development-activities", "name": { "en": "Development activities", "ms": "Aktiviti pembangunan" }, "category": "professional", "evaluator": "example.evaluator", "weight": 5 },
+    { "id": "geological-stability", "name": { "en": "Geological stability", "ms": "Kestabilan geologi" }, "category": "guideline", "evaluator": "example.evaluator", "weight": 10 },
+    { "id": "aquaculture-zone-fit", "name": { "en": "Aquaculture zone fit", "ms": "Kesesuaian zon akuakultur" }, "category": "policy", "evaluator": "example.evaluator", "weight": 5 }
+  ],
+  "bands": null,
+  "evaluations": [
+    { "criterionId": "coastal-vulnerability", "applicability": "yes", "outcome": "conditional" },
+    { "criterionId": "coastal-setback", "applicability": "yes", "outcome": "does_not_meet" },
+    { "criterionId": "land-use-compatibility", "applicability": "yes", "outcome": "meets" },
+    { "criterionId": "environmental-sensitivity", "applicability": "yes", "outcome": "conditional" },
+    { "criterionId": "hazard-exposure", "applicability": "yes", "outcome": "insufficient_information" },
+    { "criterionId": "biodiversity", "applicability": "yes", "outcome": "meets" },
+    { "criterionId": "development-activities", "applicability": "yes", "outcome": "conditional" },
+    { "criterionId": "geological-stability", "applicability": "yes", "outcome": "insufficient_information" },
+    { "criterionId": "aquaculture-zone-fit", "applicability": "no", "outcome": "not_applicable" }
+  ],
+  "expected": {
+    "value": { "kind": "score", "dsiPct": 56.7, "coveragePct": 78.9, "preliminary": true },
+    "decimals": 1,
+    "counts": { "assessed": 6, "unknown": 2, "notApplicable": 1, "unknownApplicability": 0 },
+    "classOutcome": null
+  }
+}
