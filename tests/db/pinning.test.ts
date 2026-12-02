@@ -130,9 +130,9 @@ describe('schema rules', () => {
     const { rows } = await pool.query(
       `INSERT INTO assessments (inputs, config_versions, dataset_versions, result, is_demo)
        VALUES ('{"state":"x"}', '{}', '{}', '{}', true)
-       RETURNING (expires_at - created_at) = interval '90 days' AS ninety`,
+       RETURNING (expires_at - created_at) = interval '100 days' AS retention_ok`,
     );
-    expect(rows[0].ninety).toBe(true);
+    expect(rows[0].retention_ok).toBe(true);
   });
 
   it('keeps NCVI values to UPZPs, with a publication reference', async () => {

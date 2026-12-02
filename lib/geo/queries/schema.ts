@@ -208,10 +208,10 @@ export const assessments = pgTable(
     result: jsonb('result').$type<Record<string, unknown>>().notNull(),
     isDemo: boolean('is_demo').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-    /** Retention: 90 days by default (T-19 proposal); the app may set a shorter value. */
+    /** Retention: 100 days by default (agreed in T-19); the app may set a shorter value. */
     expiresAt: timestamp('expires_at', { withTimezone: true })
       .notNull()
-      .default(sql`now() + interval '90 days'`),
+      .default(sql`now() + interval '100 days'`),
   },
   (t) => [
     // No `notes` key anywhere in the inputs, however deeply nested.

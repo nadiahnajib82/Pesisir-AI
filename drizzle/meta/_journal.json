@@ -29,6 +29,13 @@
       "when": 1796207762417,
       "tag": "0003_notes_and_layer_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796210611592,
+      "tag": "0004_retention_100_days",
+      "breakpoints": true
     }
   ]
 }

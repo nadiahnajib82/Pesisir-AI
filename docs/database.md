@@ -26,7 +26,7 @@ Postgres with PostGIS**. Methodology and rules stay as versioned JSON in git (`d
   `pinnedRowsFilter`. Unsealed or unpinned versions are never read. Importing a new
   version changes no results until a reviewed PR updates `active.json`.
 - **Saved assessments** never contain free-text notes: the database rejects a `notes` key at
-  any depth of `inputs`. They expire after 90 days by default (`expires_at`); the save
+  any depth of `inputs`. They expire after 100 days by default (agreed in T-19) (`expires_at`); the save
   route (T-14) should still strip notes first and set `expires_at` from config.
 - **One dataset per layer id.** A layer id (e.g. `setback-zone`) belongs to a single dataset
   id across all its versions, so a pinned layer never mixes two datasets' features.

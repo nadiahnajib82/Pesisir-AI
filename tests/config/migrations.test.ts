@@ -43,6 +43,8 @@ describe('migrations', () => {
   it('never store free-text notes and always expire saved assessments', () => {
     const latestNotesCheck = [...allSql.matchAll(/ADD CONSTRAINT "assessments_no_notes" CHECK \((.*)\);/g)].at(-1)?.[1];
     expect(latestNotesCheck).toContain(`jsonb_path_exists("assessments"."inputs", 'strict $.**.notes')`);
-    expect(allSql).toMatch(/"expires_at" timestamp with time zone DEFAULT now\(\) \+ interval '90 days' NOT NULL/);
+    // Latest default wins: 100 days, agreed in T-19 (migration 0004).
+    const defaults = [...allSql.matchAll(/"expires_at"[^\n]*?DEFAULT now\(\) \+ interval '(\d+) days'/g)].map((m) => m[1]);
+    expect(defaults.at(-1)).toBe('100');
   });
 });
