@@ -622,7 +622,7 @@ Environment variables (server only; never `NEXT_PUBLIC_` for anything secret):
 | ADR-05 | No hardcoded weights, bands or thresholds | Brief §2, §8: none have been agreed |
 | ADR-06 | Overall outcome by explicit precedence, DSI kept visible | Verified prohibition must win without hiding the numeric result |
 | ADR-07 | AI behind one server route with deterministic fallback | Keeps keys server-side; core works with AI off |
-| ADR-08 | URL-encoded inputs by default, no accounts; optional saved results with retention | Shareable, reproducible results without auth. A save stores inputs, versions and result in `assessments`, never free-text notes, with `expires_at` (default **90 days — proposed, to confirm**); a scheduled clean-up deletes expired rows |
+| ADR-08 | URL-encoded inputs by default, no accounts; optional saved results with retention | Shareable, reproducible results without auth. A save stores inputs, versions and result in `assessments`, never free-text notes, with `expires_at` (default **100 days**, agreed by the project owner on 2 December 2026); a scheduled clean-up deletes expired rows |
 | ADR-09 | Active dataset pins: sealed, immutable dataset versions; `data/active.json` pins the live version of each dataset id and every query filters by it | Same inputs + same pins → same features; a new import changes nothing until a reviewed PR moves the pin |
 | ADR-10 | Rate limiting with Vercel Firewall rate-limit rules per IP on `/api/*` (plus `checkRateLimit` from `@vercel/firewall` where a route needs its own limit), not an in-app limiter in `proxy.ts` | Stops abuse at the edge before a function or the database wakes up; serverless functions share no memory, so an in-app limiter would need an extra store. Plan allowance checked in T-20 |
 
@@ -648,7 +648,6 @@ These block **operational** use, not development. Each maps to the config file t
 | Official CVI/NCVI equations, parameter scores, 5-class boundaries | `data/cvi/methodology-<v>.json` | Calculated vulnerability, classification |
 | DSI criteria, weights, numeric bands, minimum coverage policy | `data/dsi/criteria-<v>.json` | DSI class labels |
 | Pilot geography and authorised datasets (incl. cadastral lots) | `datasets` table in Neon, pins in `data/active.json` | Non-demo results, lot search |
-| Retention period for saved assessments (proposed 90 days) | `assessments.expires_at` default + config | Confirming the save feature |
 | Jurisdictional rules, prohibitions, OSC checklists | `data/rules/rules-<v>.json` | Verified prohibitions, mandatory checklist items |
 | Reference scenarios and technical reviewers | `tests/reference/` | Validation phase sign-off |
 

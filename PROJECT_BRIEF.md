@@ -266,7 +266,7 @@ pesisir-ai/
 └── README.md
 ```
 
-Separate assessment logic from presentation. Preserve inputs, data/rule/methodology versions and calculation breakdowns in each assessment result so screen and report outputs remain consistent. Avoid authentication and paid infrastructure unless a demonstrated MVP need requires them. The database meets such a need (layer size, lot search, saved assessments and data that should not ship to every browser) and runs on Neon's free plan; see [decision 0001](docs/decisions/0001-neon-server-side-engines.md). Saved assessments store no free-text notes and expire after a retention period (proposed 90 days, to confirm).
+Separate assessment logic from presentation. Preserve inputs, data/rule/methodology versions and calculation breakdowns in each assessment result so screen and report outputs remain consistent. Avoid authentication and paid infrastructure unless a demonstrated MVP need requires them. The database meets such a need (layer size, lot search, saved assessments and data that should not ship to every browser) and runs on Neon's free plan; see [decision 0001](docs/decisions/0001-neon-server-side-engines.md). Saved assessments store no free-text notes and are deleted automatically 100 days after saving.
 
 ## 13. AI behaviour
 
@@ -334,7 +334,6 @@ Before operational assessment, resolve:
 - DSI criterion definitions, weights, numeric bands, coverage policy and expert validation.
 - Pilot geography, authorised spatial datasets and their limitations.
 - Cadastral (lot boundary) data for lot search: custodian (PTG / JUPEM, to confirm), licence and permitted use.
-- Retention period for saved assessments (proposed 90 days).
 - Applicable jurisdictional rules, statutory restrictions and local submission requirements.
 - Representative reference scenarios and technical reviewers.
 

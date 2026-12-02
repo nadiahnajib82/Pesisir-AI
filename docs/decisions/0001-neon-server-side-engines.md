@@ -1,7 +1,7 @@
 # 0001 · Neon + PostGIS, server-side engines and sharing
 
 **Status:** Accepted, 2 December 2026 (ticket [T-19](../tickets/T-19-decision-record-neon-server-side-engines.md), GitHub issue #19)
-**One open point:** the retention period for saved assessments is **proposed at 90 days, to confirm** (see [Saved assessments](#saved-assessments)).
+**Retention:** saved assessments are kept for **100 days**, agreed by the project owner on 2 December 2026 (see [Saved assessments](#saved-assessments)).
 **Updates:** [`PROJECT_BRIEF.md`](../../PROJECT_BRIEF.md) §4, §11, §12, §17 and [`ARCHITECTURE.md`](../../ARCHITECTURE.md) P1, P8, §2, §3, §5, §6.2, §9, §11.1, §13 and ADR-01, ADR-02, ADR-08, ADR-09, ADR-10.
 
 ## In plain words
@@ -63,7 +63,7 @@ Details and setup steps are in `docs/database.md`, added by T-2.
 - **Default sharing is unchanged:** the link encodes the inputs, and opening it recomputes the result against the pinned versions. Nothing is stored.
 - **Saving is optional.** A saved row holds the inputs, the config and dataset versions used, the result, the demo flag, `created_at` and `expires_at`.
 - **No free-text notes are stored.** The database rejects a `notes` key anywhere in the saved inputs, and the save route strips it first. Notes can contain personal details; the tool has no need to keep them.
-- **Retention: 90 days, proposed, to confirm.** `expires_at` defaults to 90 days after saving. A scheduled clean-up deletes expired rows ([T-14](../tickets/T-14-orchestrator-and-assessment-api.md)). The period is a proposal: the project owner has not formally agreed it yet. Changing it later is a one-line default in the schema plus the value in config.
+- **Retention: 100 days, agreed** by the project owner on 2 December 2026 (90 days was proposed first). `expires_at` defaults to 100 days after saving, and a scheduled clean-up deletes expired rows ([T-14](../tickets/T-14-orchestrator-and-assessment-api.md)). T-2's first migration used the 90-day proposal; the default is changed to 100 days before T-2 merges. Changing it later is a one-line default in the schema plus the value in config.
 - **No accounts.** A saved assessment is reached by its unguessable id. There is no list of other people's assessments.
 
 ## Protecting the public routes
