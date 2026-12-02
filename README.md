@@ -2,10 +2,58 @@
 
 **Plan Smart. Protect Better.** A GeoAI coastal planning decision-support MVP.
 
-This repository currently holds **clickable screen mockups** of the MVP, built with Next.js, React, TypeScript and Tailwind CSS. Every value on screen is illustrative demo data. There is no backend, no real map and no calculation engine yet.
+This repository holds the PesisirAI MVP, built with Next.js 16, React, TypeScript and Tailwind CSS. The screens are still **clickable mockups**: every value on screen is illustrative demo data. The shared domain types, test setup and CI are in place (T-1); the database, engines and map arrive in later tickets.
 
 - Scope and rules: [PROJECT_BRIEF.md](PROJECT_BRIEF.md)
-- Planned architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Build tickets: [docs/tickets/](docs/tickets/README.md)
+- Review process: [docs/REVIEW.md](docs/REVIEW.md)
+
+## Before you write code
+
+**Read [AGENTS.md](AGENTS.md) first.** This project uses **Next.js 16**, whose APIs and conventions differ from older versions. Check the bundled docs in `node_modules/next/dist/docs/` before writing routes, route handlers or config.
+
+The shared rules every ticket follows are in [docs/tickets/README.md](docs/tickets/README.md). The ones enforced by lint:
+
+- Engine folders (`lib/cvi`, `lib/ncvi`, `lib/suitability`, `lib/compliance`, `lib/checklist`, `lib/matrix`, `lib/assessment`, `lib/geo` except `lib/geo/queries`) import no React, Next.js, database client, network or file access, and never read the clock or use randomness.
+- `lib/` and `types/` never import React or the interface.
+- No `any`.
+
+## Project layout
+
+| Path | Holds |
+| --- | --- |
+| `app/` | Pages and (later) route handlers |
+| `components/` | Interface components |
+| `types/` | Shared domain types — `import type { … } from '@/types'` |
+| `lib/` | Engines and helpers (`lib/i18n/msg.ts` builds translatable `Msg` values) |
+| `tests/unit`, `tests/config`, `tests/reference` | Vitest tests (`npm test`) |
+| `tests/e2e` | Playwright journey tests (T-17) |
+| `docs/` | Tickets and the review process |
+
+## Run locally
+
+Requires Node.js 22 or later (CI and Vercel use the version in `.nvmrc`).
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000. For environment variables, copy `.env.example` to `.env.local`.
+
+## Checks
+
+The same checks run in GitHub Actions on every pull request:
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+`npm run test:watch` runs the tests in watch mode.
 
 ## Screens
 
@@ -21,25 +69,6 @@ This repository currently holds **clickable screen mockups** of the MVP, built w
 | `/report` | A4 report preview (prints to PDF) |
 | `/data` | Data and methodology |
 
-## Run locally
-
-Requires Node.js 22 or later.
-
-```bash
-npm install
-npm run dev
-```
-
-Then open http://localhost:3000.
-
-## Checks
-
-```bash
-npm run typecheck
-npm run lint
-npm run build
-```
-
 ## Status
 
-Mockup only. Numbers, places, rule sources and dataset versions are placeholders and must not be read as an official assessment. PesisirAI provides preliminary decision support and does not grant planning approval.
+Mockup screens. Numbers, places, rule sources and dataset versions are placeholders and must not be read as an official assessment. PesisirAI provides preliminary decision support and does not grant planning approval.
