@@ -73,7 +73,7 @@ flowchart LR
 | i18n | Message catalogues (`en`, `ms`) | Bahasa Melayu-ready from day one |
 | Tests | Vitest (proposed) + Playwright for the core journey | |
 | CI / hosting | GitHub Actions → Vercel previews | CI also migrates, rolls back and tests against a PostGIS container |
-| API protection | Vercel Firewall rate-limit rules (ADR-10) | Plus Zod validation and size limits in each route (T-20) |
+| API protection | Vercel Firewall rate-limit rules (ADR-10; plan allowance checked in T-20) | Plus Zod validation and size limits in each route (T-20) |
 
 ---
 
@@ -467,7 +467,7 @@ flowchart TD
 
 ### 9.1 Dataset metadata (`datasets` table in Neon)
 
-Every spatial dataset **version** has one row in the `datasets` table (schema in `lib/geo/queries/schema.ts`, see [`docs/database.md`](docs/database.md)). Its features live in `layer_features`, `admin_areas`, `places` or `lots`, each tied to `(dataset_id, dataset_version)`.
+Every spatial dataset **version** has one row in the `datasets` table (schema in `lib/geo/queries/schema.ts`, see [`docs/database.md`](docs/database.md); both added by T-2). Its features live in `layer_features`, `admin_areas`, `places` or `lots`, each tied to `(dataset_id, dataset_version)`.
 
 | Field | Meaning |
 |-------|---------|
@@ -607,7 +607,7 @@ Environment variables (server only; never `NEXT_PUBLIC_` for anything secret):
 
 - A build fails if a connection string appears in the browser bundle (`npm run check:bundle`).
 - Layers are served from the database, simplified for display; they are not part of the build.
-- Setup steps and rollback: [`docs/database.md`](docs/database.md).
+- Setup steps and rollback: [`docs/database.md`](docs/database.md) (added by T-2).
 
 ---
 

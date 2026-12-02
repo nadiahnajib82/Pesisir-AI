@@ -46,7 +46,9 @@ Once the data sits on the server, running the engines there too is the natural s
 
 The methodology (CVI/NCVI parameters and classes), the DSI criteria and weights, the planning rules, the decision matrix and the validation register (`data/open-items.json`) stay as **versioned JSON in git**. Changing any of them is a reviewed pull request that adds a new versioned file and updates `data/active.json`. This keeps every methodology change visible in the history, reviewable line by line, and tied to the code that reads it. Putting them in the database would hide changes from review and add an admin screen the MVP does not need.
 
-## How it is built (T-2, PR #23)
+## How it is built (as built in T-2, PR #23; recheck when T-2 merges)
+
+Details and setup steps are in `docs/database.md`, added by T-2.
 
 - **Neon project** `PesisirAI` in **Singapore** (`aws-ap-southeast-1`), the closest Neon region to Malaysia. Postgres 18 with the `postgis` and `pg_trgm` extensions.
 - **Schema and migrations** with Drizzle. Migrations are SQL files in `drizzle/` with rollbacks in `drizzle/down/`, reviewed in pull requests. CI applies, rolls back and re-applies them on a fresh PostGIS database for every pull request.
@@ -76,7 +78,7 @@ The site is public with no login, and the API routes reach the database or a pai
 
 ## Cost
 
-- **Neon: Free plan** (permanent, no credit card). At the time of writing it gives each project 1 GB of storage per branch, up to 10 branches, 5 GB of network transfer a month and a monthly allowance of compute hours. The compute scales to zero when idle, so a demo with light traffic uses little of it. If an allowance runs out, the compute pauses until the next month (or storage stops accepting writes); nothing is charged.
+- **Neon: Free plan** (permanent, no credit card). At the time of writing it gives each project 1 GB of Postgres storage, up to 10 branches, 5 GB of network transfer a month and a monthly allowance of compute hours. The compute scales to zero when idle, so a demo with light traffic uses little of it. If an allowance runs out, the compute pauses until the next month (or storage stops accepting writes); nothing is charged.
 - **Watch points:** previews each take a branch, so "Automatically delete obsolete Neon branches" stays on to stay under 10. Full-resolution national layers could pass 1 GB; the pilot area and display simplification keep the MVP well under that.
 - **If the MVP outgrows Free:** Neon's paid plans are pay-as-you-go, metered hourly, with no monthly minimum. Moving up is a plan change, not a migration.
 - **Vercel:** no new paid product. Firewall rate-limit rules are part of the Vercel platform; the plan's allowance is checked in T-20.
