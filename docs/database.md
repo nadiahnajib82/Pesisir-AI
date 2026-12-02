@@ -35,8 +35,8 @@ Postgres with PostGIS**. Methodology and rules stay as versioned JSON in git (`d
 
 | Vercel environment | Neon branch | Who sets `DATABASE_URL` |
 |---|---|---|
-| Production | `production` (project default) | Neon–Vercel integration |
-| Preview (every PR) | `preview/<git-branch>`, created from `production` | Neon–Vercel integration, per deployment |
+| Production | `main` (project default) | Neon integration on Vercel |
+| Preview (every PR) | its own branch, created from `main` for each deployment | Neon integration on Vercel, per deployment |
 | Local development | your own Neon branch (never `production`) | you, in `.env.local` |
 
 Every Vercel build runs `npm run vercel-build`: migrate → demo seed (not on production) →
@@ -47,7 +47,7 @@ the production endpoint (`PRODUCTION_DATABASE_HOST`, set for Preview in Vercel).
 variable is missing, previews refuse to connect at all.
 
 **Production deploys migrate production.** Each production build applies any new
-migrations to the `production` branch before the new version goes live; that is
+migrations to the `main` branch before the new version goes live; that is
 intended. Running `npm run db:migrate` locally with the production `DATABASE_URL` would
 do the same, so keep production credentials out of `.env.local`.
 
@@ -55,16 +55,22 @@ Locally, also set `PRODUCTION_DATABASE_HOST` in `.env.local`: `npm run db:seed` 
 refuses to put demo data into production even if `DATABASE_URL` points there by mistake.
 Without that variable the seed cannot recognise production.
 
-### One-time setup (project owner)
+### One-time setup (project owner) — done 3 Dec 2026
 
-1. **Neon Console → Integrations → Vercel → Add → Install from Vercel Marketplace.**
-   In Vercel choose **Link Existing Neon Account**, then select the `pesisir-ai` Vercel
-   project and the `PesisirAI` Neon project, production branch `production`, database
-   `neondb`, role `neondb_owner`. Tick **Automatically delete obsolete Neon branches**.
-2. In Vercel → `pesisir-ai` → **Settings → Environment Variables**, add
-   `PRODUCTION_DATABASE_HOST` for **Preview** only: the host part of the production
-   connection string (e.g. `ep-…​.ap-southeast-1.aws.neon.tech`, no password).
-3. Redeploy production once so it picks up `DATABASE_URL` and runs the migrations.
+The database is the **Vercel-managed** Neon project `Pesisir-AI` (Free plan, Singapore
+`aws-ap-southeast-1`, Postgres 18), installed from the Vercel Marketplace on the
+`millenial-aunty` team. To recreate it:
+
+1. Vercel → **Storage → Create → Neon**: Free plan, region Singapore, Managed Better Auth
+   **off**, Realtime off.
+2. **Connect Project** → `pesisir-ai`, environments **Production and Preview** (not
+   Development: local work uses its own branch), **Create database branch for deployment:
+   Preview** ticked, environment variable prefix **`DATABASE`** (gives `DATABASE_URL` and
+   `DATABASE_URL_UNPOOLED`).
+3. In Vercel → `pesisir-ai` → **Settings → Environment Variables**, set
+   `PRODUCTION_DATABASE_HOST` for **Preview** only to the host of the `main` branch endpoint
+   (`ep-….ap-southeast-1.aws.neon.tech`, no password).
+4. Redeploy production once so it picks up `DATABASE_URL` and runs the migrations.
 
 ## Commands
 

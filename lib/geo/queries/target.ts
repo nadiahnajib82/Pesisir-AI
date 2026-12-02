@@ -2,7 +2,7 @@
 // an argument so it can be unit tested; ./db.ts passes `process.env`.
 //
 // Safety rule: a Vercel **preview** deployment must never reach the production database.
-// The Neon–Vercel integration gives every preview its own `preview/<git-branch>` branch;
+// The Neon integration on Vercel gives every preview deployment its own database branch;
 // this check is the second line of defence if that ever fails (for example a preview
 // that inherited the production DATABASE_URL by mistake).
 
