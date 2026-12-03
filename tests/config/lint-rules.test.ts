@@ -58,3 +58,22 @@ describe('engine purity lint rules', () => {
     expect(await ruleIds('lib/i18n/y.ts', 'export const v: any = 1;\n')).toContain('@typescript-eslint/no-explicit-any');
   });
 });
+
+describe('server-only database access (T-2)', () => {
+  it('rejects database clients and queries in interface components', async () => {
+    expect(await ruleIds('components/Map.tsx', "import { getDb } from '@/lib/geo/queries/db';\nexport const x = getDb;\n"))
+      .toContain('no-restricted-imports');
+    expect(await ruleIds('components/Map.tsx', "import { neon } from '@neondatabase/serverless';\nexport const x = neon;\n"))
+      .toContain('no-restricted-imports');
+  });
+
+  it('allows database clients in lib/geo/queries', async () => {
+    expect(await ruleIds('lib/geo/queries/extra.ts', "import { drizzle } from 'drizzle-orm/neon-http';\nexport const x = drizzle;\n"))
+      .not.toContain('no-restricted-imports');
+  });
+
+  it('still rejects queries inside pure lib/geo code', async () => {
+    expect(await ruleIds('lib/geo/context.ts', "import { getDb } from '@/lib/geo/queries/db';\nexport const x = getDb;\n"))
+      .toContain('no-restricted-imports');
+  });
+});

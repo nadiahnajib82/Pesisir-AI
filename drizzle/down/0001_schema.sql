@@ -1,0 +1,9 @@
+DROP TABLE IF EXISTS assessments;
+DROP TABLE IF EXISTS lots;
+DROP TABLE IF EXISTS places;
+DROP TABLE IF EXISTS admin_areas;
+DROP TABLE IF EXISTS layer_features;
+DROP TABLE IF EXISTS datasets;
+DROP TYPE IF EXISTS admin_level;
+DROP TYPE IF EXISTS overlay_op;
+DROP TYPE IF EXISTS verification_status;

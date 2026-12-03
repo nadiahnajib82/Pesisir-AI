@@ -38,3 +38,60 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: No database credentials in client bundle
+        run: npm run check:bundle
+
+  database:
+    # Migrations, demo seed, rollbacks and pinning tests on a fresh, throwaway PostGIS
+    # database for every PR (T-2). Production and preview databases are never touched.
+    name: migrations · database tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-only-throwaway
+          POSTGRES_DB: pesisir_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d pesisir_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://ci:ci-only-throwaway@localhost:5432/pesisir_ci
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # The postgis/postgis image pre-installs PostGIS and extras; a new Neon branch has
+      # none of them. Remove them so the migrations start from the same empty state.
+      - name: Start from an empty database, like a fresh Neon branch
+        run: >-
+          node -e "const {Client}=require('pg');const c=new Client({connectionString:process.env.DATABASE_URL});
+          c.connect().then(()=>c.query('DROP EXTENSION IF EXISTS postgis_tiger_geocoder, postgis_topology, fuzzystrmatch, postgis CASCADE'))
+          .then(()=>c.end()).catch(e=>{console.error(e.message);process.exit(1)})"
+
+      - name: Migrations apply cleanly to an empty database
+        run: npm run db:migrate
+
+      - name: Demo seed loads, and is idempotent
+        run: npm run db:seed && npm run db:seed
+
+      - name: Every migration rolls back and re-applies
+        run: npm run db:rollback-check
+        env:
+          ALLOW_DB_ROLLBACK: "yes"
+
+      - name: Database tests (pinning, immutability, constraints)
+        run: npm run test:db

@@ -8,6 +8,7 @@ This repository holds the PesisirAI MVP, built with Next.js 16, React, TypeScrip
 - Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Build tickets: [docs/tickets/](docs/tickets/README.md)
 - Review process: [docs/REVIEW.md](docs/REVIEW.md)
+- Database (Neon + PostGIS): [docs/database.md](docs/database.md)
 
 ## Before you write code
 
@@ -27,7 +28,11 @@ The shared rules every ticket follows are in [docs/tickets/README.md](docs/ticke
 | `components/` | Interface components |
 | `types/` | Shared domain types — `import type { … } from '@/types'` |
 | `lib/` | Engines and helpers (`lib/i18n/msg.ts` builds translatable `Msg` values) |
+| `lib/geo/queries/` | Server-only database access (the only place a DB client is allowed) |
+| `drizzle/` | SQL migrations and their rollbacks ([docs/database.md](docs/database.md)) |
+| `scripts/` | Database migrate/seed scripts and the client-bundle check |
 | `tests/unit`, `tests/config`, `tests/reference` | Vitest tests (`npm test`) |
+| `tests/db` | Database integration tests (`npm run test:db`, disposable Neon branch only) |
 | `tests/e2e` | Playwright journey tests (T-17) |
 | `docs/` | Tickets and the review process |
 
