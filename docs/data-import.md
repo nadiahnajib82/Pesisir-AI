@@ -34,7 +34,9 @@ a reviewed pull request (ARCHITECTURE.md §9.1a).
    warnings. Check the extent is where you expect the data to be.
 6. **Import for real.** Drop `--dry-run`, and add `--report report.json` to keep the
    report for the pull request. Importing into the production database also needs
-   `--production`.
+   `--production`. A `--dry-run` against production is allowed without it, because it saves
+   nothing (it loads inside a transaction and rolls back). It does briefly lock the
+   `datasets` table, so prefer your own branch for repeated trial runs.
 7. **Make it live:** open a pull request that adds `"<dataset id>": "<version>"` to
    `data.datasets` in `data/active.json`, with the report attached. Until it merges, every
    result keeps using the previously pinned version.

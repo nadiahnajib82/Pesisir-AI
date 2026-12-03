@@ -13,6 +13,7 @@
 
 import { DEFAULT_BOUNDS, ImportError, sridOf, type Manifest } from './manifest';
 import { prjKind, type MappedFeature } from './map';
+import { bulletList as list } from './text';
 
 /** What the pipeline needs from a connection: node-postgres `Client`/`PoolClient` fit. */
 export interface Queryable {
@@ -51,12 +52,6 @@ export interface LoadOptions {
 }
 
 const CHUNK = 500;
-
-function list(lines: string[], max = 20): string {
-  const shown = lines.slice(0, max).map((l) => `  - ${l}`);
-  if (lines.length > max) shown.push(`  - … and ${lines.length - max} more`);
-  return shown.join('\n');
-}
 
 function stageJson(f: MappedFeature) {
   return {
@@ -124,6 +119,17 @@ async function insertDataset(db: Queryable, m: Manifest) {
     throw new ImportError(
       `${d.id}@${d.version} already exists. Dataset versions are immutable: import the corrected data as a new version.`,
     );
+  }
+  if (d.layerId !== null) {
+    // Same rule as the trigger in drizzle/0003 (which still guards concurrent imports),
+    // checked first so the message can name the dataset that owns the layer id.
+    const owner = await db.query('SELECT DISTINCT id FROM datasets WHERE layer_id = $1 AND id <> $2', [d.layerId, d.id]);
+    if (owner.rows.length) {
+      throw new ImportError(
+        `Layer id "${d.layerId}" already belongs to dataset "${owner.rows[0].id}". A layer id stays with one dataset id: ` +
+          `import this as a new version of "${owner.rows[0].id}", or choose another layer id.`,
+      );
+    }
   }
   await db.query(
     `INSERT INTO datasets (id, version, title, custodian, published, coverage, source_crs, scale, licence,

@@ -167,6 +167,17 @@ describe('versions', () => {
     expect(v1.map((f) => f.attributes.v)).toEqual([103.1, 103.2]);
   });
 
+  it('names the dataset that already owns a layer id', async () => {
+    const other = `${RUN}-other`;
+    await expect(runImport(client, manifestFile('other', {
+      dataset: layerDataset(other, '1', { layerId: layer }),
+      source: { format: 'geojson', path: 'other.geojson' },
+      target: { table: 'layer_features' },
+    }, { file: 'other.geojson', content: featureCollection([{ geometry: square(103.1), properties: { v: 1 } }]) })))
+      .rejects.toThrow(`Layer id "${layer}" already belongs to dataset "${id}"`);
+    expect(await datasetRow(other, '1')).toBeUndefined();
+  });
+
   it('a dry run checks everything and saves nothing', async () => {
     const report = await runImport(client, manifestFile('dry', {
       dataset: layerDataset(`${RUN}-dry`, '1'),

@@ -1,10 +1,11 @@
 // Pure checks and mapping for the import pipeline (T-4): which source attributes go where,
 // and whether the manifest's names match the source. No database or file access, so it is
-// unit tested on its own (tests/unit/import-map.test.ts).
+// unit tested on its own (tests/unit/import-pipeline.test.ts).
 
 import { CONFIG_FILES } from '../../lib/config/files';
 import { ImportError, type Field, type Manifest, type Target } from './manifest';
 import type { SourceData, SourceFeature } from './read';
+import { bulletList as list } from './text';
 
 const ADMIN_LEVELS = ['state', 'district', 'upzp', 'pilot_mask'] as const;
 
@@ -18,12 +19,6 @@ export interface MappedFeature {
   attributes: Record<string, unknown>;
   /** Columns of admin_areas / places / lots. Empty for layer_features. */
   columns: RowValues;
-}
-
-function list(lines: string[], max = 20): string {
-  const shown = lines.slice(0, max).map((l) => `  - ${l}`);
-  if (lines.length > max) shown.push(`  - … and ${lines.length - max} more`);
-  return shown.join('\n');
 }
 
 function fieldName(f: Field | undefined): string | undefined {

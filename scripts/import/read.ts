@@ -9,6 +9,7 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import * as shapefile from 'shapefile';
 
 import { ImportError, type Manifest } from './manifest';
+import { bulletList as list } from './text';
 
 /** Geometry types the pipeline accepts. GeometryCollection is refused: no table holds one. */
 export const GEOMETRY_TYPES = ['Point', 'MultiPoint', 'LineString', 'MultiLineString', 'Polygon', 'MultiPolygon'] as const;
@@ -150,12 +151,6 @@ export function readCsv(text: string, geometry: CsvGeometry): SourceData {
 }
 
 // ---------- shared ----------
-
-function list(lines: string[], max = 20): string {
-  const shown = lines.slice(0, max).map((l) => `  - ${l}`);
-  if (lines.length > max) shown.push(`  - … and ${lines.length - max} more`);
-  return shown.join('\n');
-}
 
 function isGeometryType(t: unknown): t is GeometryType {
   return typeof t === 'string' && (GEOMETRY_TYPES as readonly string[]).includes(t);
