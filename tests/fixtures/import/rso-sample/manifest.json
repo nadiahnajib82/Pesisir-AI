@@ -1,0 +1,25 @@
+{
+  "dataset": {
+    "id": "sample-erosion-rso",
+    "version": "1",
+    "title": "SAMPLE: made-up erosion zones in GDM2000 / Peninsula RSO (not real data)",
+    "custodian": "PesisirAI test fixture",
+    "published": null,
+    "coverage": "Two made-up polygons off the Terengganu coast",
+    "sourceCrs": "EPSG:3375",
+    "scale": "n/a (test fixture)",
+    "licence": "Test fixture, no licence needed",
+    "limitations": ["Made-up geometry for testing the import pipeline. Do not use for planning."],
+    "status": "draft",
+    "isDemo": true,
+    "layerId": "sample-erosion-rso",
+    "overlayOp": "intersects",
+    "usedBy": { "cviParameters": [], "dsiCriteria": ["sample-erosion"], "ruleTriggers": [] },
+    "attributeMap": [
+      { "attribute": "KELAS", "meaning": "Erosion class (sample: 1 = low … 5 = high)" },
+      { "attribute": "NAMA", "meaning": "Zone name" }
+    ]
+  },
+  "source": { "format": "shapefile", "path": "erosion-rso.shp" },
+  "target": { "table": "layer_features" }
+}

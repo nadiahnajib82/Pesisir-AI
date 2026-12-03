@@ -95,3 +95,6 @@ jobs:
 
       - name: Database tests (pinning, immutability, constraints)
         run: npm run test:db
+
+      - name: Sample import from GDM2000 RSO (dry run, nothing saved)
+        run: npm run db:import -- tests/fixtures/import/rso-sample/manifest.json --dry-run
