@@ -90,14 +90,14 @@ tourism, with building near the shoreline, coastal engineering works and a drain
 
 | Figure (mockup) | Value | Checked in |
 |---|---|---|
-| Site area | 4.62 ha | `tests/db/demo-seed.test.ts` |
-| Inside the setback zone | 0.4 ha | `tests/db/demo-seed.test.ts` |
-| Nearest mangrove | 180 m | `tests/db/demo-seed.test.ts` |
-| UPZP and published NCVI | DEMO-UPZP-04, 2.84 | `tests/db/demo-seed.test.ts` |
+| Site area | 4.62 ha | `tests/db/demo-seed.test.ts`, `tests/db/site-context.test.ts` |
+| Inside the setback zone | 0.4 ha | `tests/db/demo-seed.test.ts`, `tests/db/site-context.test.ts` |
+| Nearest mangrove | 180 m | `tests/db/demo-seed.test.ts`, `tests/db/site-context.test.ts` |
+| UPZP and published NCVI | DEMO-UPZP-04, 2.84 | `tests/db/demo-seed.test.ts`, `tests/db/site-context.test.ts` |
 | DSI · coverage | 56.7% · 78.9% (preliminary, no class) | `tests/reference/demo-site-a.test.ts` |
 | Checklist | Required 0 · Conditional 4 · To confirm 3 | `tests/reference/demo-site-a.test.ts` |
 
-The database test measures the site in PostGIS after a real seed and compares the result with
+The database test measures the site through `lib/geo` (`loadSiteContext`, the app's own code path, T-6) after a real seed and compares the result with
 [`tests/reference/demo-site-a/facts.json`](../tests/reference/demo-site-a/facts.json). The
 reference test runs the pinned config on those facts, with no database, and checks the
 expected results in [`expected.json`](../tests/reference/demo-site-a/expected.json). The

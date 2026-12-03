@@ -16,7 +16,7 @@ import { loadActiveConfig } from '@/lib/config';
 import { listPinnedLayerFeatures } from '@/lib/geo/queries/features';
 import type { SitePolygon } from '@/types';
 import { DEMO_DIR, demoManifests, seedDemo, type SeedResult } from '@/scripts/seed/demo-seed';
-import { configLayerIds, type SiteFacts } from '../reference/demo-site-a/facts';
+import type { SiteFacts } from '../reference/demo-site-a/facts';
 import { measureSite } from '../support/site-facts';
 
 const url = process.env.DATABASE_URL;
@@ -114,7 +114,7 @@ describe('Demo Site A in the seeded data', () => {
   let facts: SiteFacts;
 
   beforeAll(async () => {
-    facts = await measureSite(client, siteA.site, config.datasets, configLayerIds(config));
+    facts = await measureSite(client, siteA.site, config);
     if (process.env.UPDATE_DEMO_FACTS === '1') writeFileSync(FACTS_FILE, `${JSON.stringify(facts, null, 2)}\n`);
   });
 

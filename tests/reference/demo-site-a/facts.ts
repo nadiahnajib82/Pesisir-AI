@@ -3,7 +3,8 @@
 // `facts.json` holds these facts. tests/db/demo-seed.test.ts measures them again after a
 // real seed and fails if they drift, so the database-free reference test
 // (tests/reference/demo-site-a.test.ts) always runs on what the demo data really contains.
-// T-6 should produce the same numbers through `SiteContext`.
+// Since T-6 they are measured through lib/geo (`loadSiteContext` → `SiteContext`,
+// tests/support/site-facts.ts), the same code path the app uses.
 import type { ActiveConfig } from '@/lib/config';
 
 /** Features farther than this from the site are left out of the facts. Covers every rule distance. */
