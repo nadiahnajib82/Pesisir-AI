@@ -1,5 +1,5 @@
 // messages/en.json and messages/ms.json (T-17): same keys, same placeholders, and every
-// message key the engines produce has wording in both languages.
+// message key the engines, the geo layer and the API routes produce has wording in both languages.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -27,10 +27,12 @@ function engineKeysInSource(): string[] {
         const text = readFileSync(path, 'utf8');
         for (const m of text.matchAll(/msg\(\s*'([a-z0-9_.-]+)'/gi)) keys.add(m[1]!);
         for (const m of text.matchAll(/\{\s*key:\s*'([a-z0-9_.-]+)'/gi)) keys.add(m[1]!);
+        for (const m of text.matchAll(/new UploadError\(\s*'([a-z0-9_.-]+)'/gi)) keys.add(m[1]!);
       }
     }
   };
   walk(join(process.cwd(), 'lib'));
+  walk(join(process.cwd(), 'app', 'api'));
   for (const table of [CVI_MESSAGE_KEYS, COMPLIANCE_MESSAGE_KEYS, DSI_MESSAGE_KEYS]) for (const k of Object.values(table)) keys.add(k);
   return [...keys];
 }

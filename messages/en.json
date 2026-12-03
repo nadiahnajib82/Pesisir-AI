@@ -390,6 +390,33 @@
     "site": { "missing": "Choose a point or draw a site first." }
   },
 
+  "upload": {
+    "crs": {
+      "missing": "The file does not say which coordinate system it uses, and its coordinates are not longitude and latitude. Export it in WGS84 (EPSG:4326) or include the .prj file.",
+      "unsupported": "The coordinate system {crs} is not supported. Export the boundary in WGS84 (EPSG:4326) and try again."
+    },
+    "file": {
+      "empty": "The file is empty.",
+      "missing": "Choose a boundary file to upload.",
+      "multiple": "Upload one file at a time ({count} were sent)."
+    },
+    "invalid_coordinates": "The boundary has a corner whose coordinates are not numbers.",
+    "multi_part": "The boundary has {parts} separate parts. Upload a single polygon for the site.",
+    "multiple_features": "The file contains {count} shapes. Upload a file with only the site boundary.",
+    "no_polygon": "No boundary was found in the file.",
+    "not_polygon": "The file contains a {type}, not a polygon. Upload the site boundary as a polygon.",
+    "shapefile": { "not_zipped": "Put the shapefile's .shp, .shx, .dbf and .prj files into one .zip and upload that." },
+    "too_large": "The file is larger than {maxMb} MB.",
+    "too_many_vertices": "The boundary has {count} corners; at most {max} are allowed. Simplify it and try again.",
+    "unreadable": "The file could not be read as {format}. Check that it is not damaged.",
+    "unsupported_type": "Upload a GeoJSON (.geojson), KML (.kml) or zipped shapefile (.zip).",
+    "zip": {
+      "multiple_shapefiles": "The zip contains {count} shapefiles. Include only the site boundary.",
+      "no_shapefile": "The zip does not contain a shapefile (.shp).",
+      "too_large": "The zip's contents are too large to process."
+    }
+  },
+
   "cvi": {
     "component": {
       "CVIp": "Physical (CVIp)",

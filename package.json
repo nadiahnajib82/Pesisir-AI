@@ -22,12 +22,16 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
+    "@xmldom/xmldom": "^0.9.12",
     "drizzle-orm": "^0.45.4",
+    "fflate": "^0.8.3",
     "maplibre-gl": "^6.18.0",
     "next": "16.4.6",
+    "proj4": "^2.23.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
+    "shapefile": "^0.6.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -45,8 +49,6 @@
     "eslint-config-next": "16.4.6",
     "jsdom": "^31.0.0",
     "pg": "^8.23.1",
-    "proj4": "^2.23.0",
-    "shapefile": "^0.6.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",

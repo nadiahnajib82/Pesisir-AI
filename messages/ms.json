@@ -390,6 +390,33 @@
     "site": { "missing": "Pilih satu titik atau lukis tapak terlebih dahulu." }
   },
 
+  "upload": {
+    "crs": {
+      "missing": "Fail ini tidak menyatakan sistem koordinat yang digunakan, dan koordinatnya bukan longitud dan latitud. Eksport dalam WGS84 (EPSG:4326) atau sertakan fail .prj.",
+      "unsupported": "Sistem koordinat {crs} tidak disokong. Eksport sempadan dalam WGS84 (EPSG:4326) dan cuba lagi."
+    },
+    "file": {
+      "empty": "Fail ini kosong.",
+      "missing": "Pilih fail sempadan untuk dimuat naik.",
+      "multiple": "Muat naik satu fail pada satu masa ({count} telah dihantar)."
+    },
+    "invalid_coordinates": "Sempadan mempunyai bucu yang koordinatnya bukan nombor.",
+    "multi_part": "Sempadan mempunyai {parts} bahagian berasingan. Muat naik satu poligon sahaja untuk tapak.",
+    "multiple_features": "Fail ini mengandungi {count} bentuk. Muat naik fail yang hanya mengandungi sempadan tapak.",
+    "no_polygon": "Tiada sempadan ditemui dalam fail.",
+    "not_polygon": "Fail ini mengandungi {type}, bukan poligon. Muat naik sempadan tapak sebagai poligon.",
+    "shapefile": { "not_zipped": "Masukkan fail .shp, .shx, .dbf dan .prj shapefile ke dalam satu .zip dan muat naik fail itu." },
+    "too_large": "Fail ini melebihi {maxMb} MB.",
+    "too_many_vertices": "Sempadan mempunyai {count} bucu; maksimum {max} dibenarkan. Ringkaskan dan cuba lagi.",
+    "unreadable": "Fail tidak dapat dibaca sebagai {format}. Pastikan fail tidak rosak.",
+    "unsupported_type": "Muat naik fail GeoJSON (.geojson), KML (.kml) atau shapefile berzip (.zip).",
+    "zip": {
+      "multiple_shapefiles": "Zip ini mengandungi {count} shapefile. Sertakan sempadan tapak sahaja.",
+      "no_shapefile": "Zip ini tidak mengandungi shapefile (.shp).",
+      "too_large": "Kandungan zip terlalu besar untuk diproses."
+    }
+  },
+
   "cvi": {
     "component": {
       "CVIp": "Fizikal (CVIp)",
