@@ -45,6 +45,21 @@ export function pinnedRowsFilter(alias: string, pins: DatasetPins): SQL {
   )`;
 }
 
+/**
+ * SQL condition restricting rows of the `datasets` table (aliased `alias`) to the pinned,
+ * sealed versions. No pins → matches nothing.
+ */
+export function pinnedDatasetsFilter(alias: string, pins: DatasetPins): SQL {
+  const list = pinList(pins);
+  if (list.length === 0) return sql`false`;
+  const values = sql.join(
+    list.map((p) => sql`(${p.datasetId}, ${p.version})`),
+    sql`, `,
+  );
+  const t = sql.identifier(alias);
+  return sql`((${t}.id, ${t}.version) IN (VALUES ${values}) AND ${t}.sealed_at IS NOT NULL)`;
+}
+
 /** Query for every feature of `layerId` in its pinned version. Exposed for tests (`.toSQL()`). */
 export function pinnedLayerFeaturesQuery(layerId: string, pins: DatasetPins): SQL {
   return sql`SELECT f.id, f.dataset_id, f.dataset_version,
