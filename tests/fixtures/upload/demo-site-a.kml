@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Demo Site A (fictional)</name>
+    <Folder>
+      <Placemark>
+        <name>Demo Site A</name>
+        <Polygon>
+          <outerBoundaryIs>
+            <LinearRing>
+              <coordinates>
+                105.0036164,6.4996367,0 105.0054245,6.4996367,0 105.0054245,6.4976474,0 105.0045204,6.4974484,0 105.0036163,6.4976474,0 105.0036164,6.4996367,0
+              </coordinates>
+            </LinearRing>
+          </outerBoundaryIs>
+        </Polygon>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>

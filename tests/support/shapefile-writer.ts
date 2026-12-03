@@ -79,8 +79,8 @@ function dbf(records: PolygonRecord[]): Buffer {
   return buf;
 }
 
-/** Writes `<base>.shp`, `.shx`, `.dbf` and (if given) `.prj`. */
-export function writePolygonShapefile(base: string, records: PolygonRecord[], prj?: string): void {
+/** The `.shp`, `.shx` and `.dbf` bytes for `records`, in memory. */
+export function polygonShapefileBuffers(records: PolygonRecord[]): { shp: Buffer; shx: Buffer; dbf: Buffer } {
   const contents = records.map((r) => {
     const rings = orient(r.rings);
     const points = rings.flat();
@@ -116,8 +116,18 @@ export function writePolygonShapefile(base: string, records: PolygonRecord[], pr
     shxParts.push(ix);
     offset += 8 + c.length;
   });
-  writeFileSync(`${base}.shp`, Buffer.concat([header(offset, bbox), ...shpParts]));
-  writeFileSync(`${base}.shx`, Buffer.concat([header(100 + records.length * 8, bbox), ...shxParts]));
-  writeFileSync(`${base}.dbf`, dbf(records));
+  return {
+    shp: Buffer.concat([header(offset, bbox), ...shpParts]),
+    shx: Buffer.concat([header(100 + records.length * 8, bbox), ...shxParts]),
+    dbf: dbf(records),
+  };
+}
+
+/** Writes `<base>.shp`, `.shx`, `.dbf` and (if given) `.prj`. */
+export function writePolygonShapefile(base: string, records: PolygonRecord[], prj?: string): void {
+  const { shp, shx, dbf } = polygonShapefileBuffers(records);
+  writeFileSync(`${base}.shp`, shp);
+  writeFileSync(`${base}.shx`, shx);
+  writeFileSync(`${base}.dbf`, dbf);
   if (prj !== undefined) writeFileSync(`${base}.prj`, prj);
 }
