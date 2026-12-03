@@ -26,6 +26,9 @@ export const landUseCompatibility = defineEvaluator({
     if (layer.features !== undefined && !layer.features.some((f) => f.intersects)) {
       return insufficient([msg(K.landUseNoZone, { layer: layer.layerId })]);
     }
+    // Only zoned parts of the site are counted: a part covered by no zone is ignored, not
+    // read as non-permitted. Comparing the zones' summed overlap with the site area would
+    // turn rounding gaps into "unknown" and make `meets` unreachable. Open for T-21.
     const share = overlapShare(layer, context.areaM2, (f) => {
       const permitted = listValues(f.attributes[params.permittedAttribute], params.separator);
       return permitted === null ? null : !permitted.includes(type);
