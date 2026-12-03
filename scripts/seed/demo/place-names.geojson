@@ -1,0 +1,7 @@
+{"type":"FeatureCollection","name":"place-names","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:EPSG::32648"}},"features":[
+{"type":"Feature","properties":{"name":"Pekan Demo","kind":"town","district":"Daerah Demo Barat","state":"Negeri Demo"},"geometry":{"type":"Point","coordinates":[498000.8,716976.6]}},
+{"type":"Feature","properties":{"name":"Muara Demo","kind":"estuary","district":"Daerah Demo Barat","state":"Negeri Demo"},"geometry":{"type":"Point","coordinates":[499200.32,718446.012]}},
+{"type":"Feature","properties":{"name":"Pantai Demo A","kind":"beach","district":"Daerah Demo Timur","state":"Negeri Demo"},"geometry":{"type":"Point","coordinates":[500499.8,718466.004]}},
+{"type":"Feature","properties":{"name":"Kampung Demo Pantai","kind":"village","district":"Daerah Demo Timur","state":"Negeri Demo"},"geometry":{"type":"Point","coordinates":[500699.72,717976.2]}},
+{"type":"Feature","properties":{"name":"Kampung Demo Hulu","kind":"village","district":"Daerah Demo Timur","state":"Negeri Demo"},"geometry":{"type":"Point","coordinates":[502499,716276.88]}}
+]}

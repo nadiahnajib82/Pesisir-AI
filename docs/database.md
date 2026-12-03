@@ -10,7 +10,7 @@ Postgres with PostGIS**. Methodology and rules stay as versioned JSON in git (`d
 | Server-only connection | [`lib/geo/queries/db.ts`](../lib/geo/queries/db.ts) |
 | Preview-vs-production guard | [`lib/geo/queries/target.ts`](../lib/geo/queries/target.ts) |
 | Active-version filter | [`lib/geo/queries/pins.ts`](../lib/geo/queries/pins.ts), [`features.ts`](../lib/geo/queries/features.ts) |
-| Demo seed for previews | [`scripts/db-seed-demo.ts`](../scripts/db-seed-demo.ts) (replaced by T-5) |
+| Demo seed for previews (T-5) | [`scripts/db-seed-demo.ts`](../scripts/db-seed-demo.ts), data in [`scripts/seed/demo/`](../scripts/seed/demo) · what it holds in [`docs/demo-data.md`](demo-data.md) |
 | Import pipeline (T-4) | [`scripts/db-import.ts`](../scripts/db-import.ts), [`scripts/import/`](../scripts/import) · how-to in [`docs/data-import.md`](data-import.md) |
 
 ## Rules
@@ -40,8 +40,9 @@ Postgres with PostGIS**. Methodology and rules stay as versioned JSON in git (`d
 | Preview (every PR) | its own branch, created from `main` for each deployment | Neon integration on Vercel, per deployment |
 | Local development | your own Neon branch (never `production`) | you, in `.env.local` |
 
-Every Vercel build runs `npm run vercel-build`: migrate → demo seed (not on production) →
-`next build` → bundle check. So each preview migrates and seeds **its own** branch.
+Every Vercel build runs `npm run vercel-build`: `db:setup` (migrate → demo seed, the seed
+skipped on production) → `next build` → bundle check. So each preview migrates and seeds
+**its own** branch automatically, with the demo data set in [`docs/demo-data.md`](demo-data.md).
 
 As a second line of defence, a preview refuses to connect if its `DATABASE_URL` points at
 the production endpoint (`PRODUCTION_DATABASE_HOST`, set for Preview in Vercel). If that
@@ -78,7 +79,8 @@ The database is the **Vercel-managed** Neon project `Pesisir-AI` (Free plan, Sin
 ```bash
 npm run db:generate   # after editing schema.ts: writes a new migration in drizzle/
 npm run db:migrate    # apply pending migrations to DATABASE_URL
-npm run db:seed       # load the placeholder demo dataset (skipped on production)
+npm run db:seed       # load the demo data set through the import pipeline (skipped on production; idempotent)
+npm run db:setup      # a fresh branch in one go: db:migrate, then db:seed
 npm run db:import -- manifest.json [--dry-run]   # import one dataset version (docs/data-import.md)
 npm run test:db       # integration tests — DATABASE_URL must be a disposable branch
 ALLOW_DB_ROLLBACK=yes npm run db:rollback-check   # undo every migration, re-apply (throwaway DB only)

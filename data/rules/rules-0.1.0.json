@@ -1,0 +1,542 @@
+{
+  "id": "rules",
+  "version": "0.1.0",
+  "status": "draft",
+  "title": {
+    "en": "Planning rules — draft demo rules (10 rules, 0 verified)",
+    "ms": "Peraturan perancangan — peraturan demo draf (10 peraturan, 0 disahkan)"
+  },
+  "notes": [
+    "DEMO DRAFT. No rule here is verified, so none can produce a definitive prohibition or a Required checklist item (brief §10, ARCHITECTURE.md §8.4, §8.6). Sources stay 'to be confirmed' until T-21.",
+    "R-01 to R-05 are the rules on the compliance mockup. R-06 to R-10 add the remaining mockup checklist items: drainage (R-06), ecological assessment (R-07), Development Proposal Report (R-08), coastal erosion assessment (R-09) and geological assessment (R-10).",
+    "Checklist items come only from requiredDocuments of triggered or unresolved rules. R-01 lists none: its action is a layout review (matrix setback_conflict), not a document.",
+    "Three-valued triggers: a trigger on a layer that is not loaded or not pinned is unknown, and so is a `where` comparison on a feature attribute that is null (missing stays missing). A rule with any unknown trigger and no false one is unresolved. R-10 is unresolved because geology is not loaded; R-02 and R-09 because the nearby features have no ESA rank or erosion class yet.",
+    "Demo Site A: triggered R-01, R-04, R-06, R-07, R-08; unresolved R-02, R-09, R-10; not triggered R-03, R-05. Checklist: Required 0 · Conditional 4 · To confirm 3 (tests/reference/demo-site-a.test.ts)."
+  ],
+  "rules": [
+    {
+      "id": "R-01",
+      "title": {
+        "en": "Coastal setback",
+        "ms": "Anjakan pantai"
+      },
+      "jurisdiction": {
+        "level": "national"
+      },
+      "developmentTypes": [
+        "residential",
+        "commercial",
+        "industrial",
+        "tourism",
+        "infrastructure",
+        "aquaculture",
+        "reclamation"
+      ],
+      "triggers": [
+        {
+          "kind": "layer",
+          "layer": "setback-zone",
+          "op": "intersects"
+        }
+      ],
+      "triggerLabel": {
+        "en": "site footprint within the coastal setback zone",
+        "ms": "tapak binaan dalam zon anjakan pantai"
+      },
+      "requiredDocuments": [],
+      "agencies": [
+        "PBT",
+        "JPS"
+      ],
+      "severity": "conditional",
+      "source": {
+        "document": "Source to be confirmed (T-21)",
+        "version": "TBC"
+      },
+      "version": "0.1.0",
+      "status": "draft"
+    },
+    {
+      "id": "R-02",
+      "title": {
+        "en": "Prescribed activity screening",
+        "ms": "Saringan aktiviti yang ditetapkan"
+      },
+      "jurisdiction": {
+        "level": "national"
+      },
+      "developmentTypes": [
+        "residential",
+        "commercial",
+        "industrial",
+        "tourism",
+        "infrastructure",
+        "aquaculture",
+        "reclamation"
+      ],
+      "triggers": [
+        {
+          "kind": "activity",
+          "activity": "coastal_engineering_works"
+        },
+        {
+          "kind": "layer",
+          "layer": "sensitive-ecosystems",
+          "op": "distance",
+          "distanceM": 1000,
+          "where": {
+            "attribute": "esa_rank",
+            "op": "in",
+            "value": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "triggerLabel": {
+        "en": "coastal works near an environmentally sensitive area (ESA rank 1–2)",
+        "ms": "kerja pantai berhampiran kawasan sensitif alam sekitar (KSAS tahap 1–2)"
+      },
+      "requiredDocuments": [
+        {
+          "id": "eia_screening",
+          "title": {
+            "en": "EIA screening",
+            "ms": "Saringan EIA"
+          },
+          "agency": "JAS"
+        }
+      ],
+      "agencies": [
+        "JAS"
+      ],
+      "severity": "conditional",
+      "source": {
+        "document": "Source to be confirmed (T-21)",
+        "version": "TBC"
+      },
+      "version": "0.1.0",
+      "status": "draft"
+    },
+    {
+      "id": "R-03",
+      "title": {
+        "en": "Protected mangrove area",
+        "ms": "Kawasan bakau dilindungi"
+      },
+      "jurisdiction": {
+        "level": "national"
+      },
+      "developmentTypes": [
+        "residential",
+        "commercial",
+        "industrial",
+        "tourism",
+        "infrastructure",
+        "aquaculture",
+        "reclamation"
+      ],
+      "triggers": [
+        {
+          "kind": "layer",
+          "layer": "sensitive-ecosystems",
+          "op": "intersects",
+          "where": {
+            "attribute": "protected",
+            "op": "eq",
+            "value": true
+          }
+        }
+      ],
+      "triggerLabel": {
+        "en": "development inside a protected mangrove area",
+        "ms": "pembangunan dalam kawasan bakau dilindungi"
+      },
+      "requiredDocuments": [],
+      "agencies": [
+        "Relevant authority"
+      ],
+      "severity": "prohibited",
+      "source": {
+        "document": "Source to be confirmed (T-21)",
+        "version": "TBC"
+      },
+      "version": "0.1.0",
+      "status": "draft"
+    },
+    {
+      "id": "R-04",
+      "title": {
+        "en": "Coastal engineering works",
+        "ms": "Kerja kejuruteraan pantai"
+      },
+      "jurisdiction": {
+        "level": "national"
+      },
+      "developmentTypes": [
+        "residential",
+        "commercial",
+        "industrial",
+        "tourism",
+        "infrastructure",
+        "aquaculture",
+        "reclamation"
+      ],
+      "triggers": [
+        {
+          "kind": "activity",
+          "activity": "coastal_engineering_works"
+        }
+      ],
+      "triggerLabel": {
+        "en": "coastal engineering works selected",
+        "ms": "kerja kejuruteraan pantai dipilih"
+      },
+      "requiredDocuments": [
+        {
+          "id": "coastal_engineering_study",
+          "title": {
+            "en": "Coastal engineering / hydraulic study",
+            "ms": "Kajian kejuruteraan pantai / hidraulik"
+          },
+          "agency": "JPS"
+        }
+      ],
+      "agencies": [
+        "JPS"
+      ],
+      "severity": "advisory",
+      "source": {
+        "document": "JPS coastal engineering guidance",
+        "url": "https://www.water.gov.my/index.php/pages/view/693",
+        "version": "TBC"
+      },
+      "version": "0.1.0",
+      "status": "draft"
+    },
+    {
+      "id": "R-05",
+      "title": {
+        "en": "Reclamation approval",
+        "ms": "Kelulusan tebus guna"
+      },
+      "jurisdiction": {
+        "level": "national"
+      },
+      "developmentTypes": [
+        "residential",
+        "commercial",
+        "industrial",
+        "tourism",
+        "infrastructure",
+        "aquaculture",
+        "reclamation"
+      ],
+      "triggers": [
+        {
+          "kind": "activity",
+          "activity": "land_reclamation"
+        }
+      ],
+      "triggerLabel": {
+        "en": "land reclamation proposed",
+        "ms": "tebus guna tanah dicadangkan"
+      },
+      "requiredDocuments": [
+        {
+          "id": "reclamation_studies",
+          "title": {
+            "en": "Hydraulic, environmental and planning studies for reclamation",
+            "ms": "Kajian hidraulik, alam sekitar dan perancangan bagi tebus guna"
+          },
+          "agency": "Relevant technical agencies"
+        }
+      ],
+      "agencies": [
+        "Relevant technical agencies"
+      ],
+      "severity": "conditional",
+      "source": {
+        "document": "Source to be confirmed (T-21)",
+        "version": "TBC"
+      },
+      "version": "0.1.0",
+      "status": "draft"
+    },
+    {
+      "id": "R-06",
+      "title": {
+        "en": "Drainage outfall to sea",
+        "ms": "Alur keluar saliran ke laut"
+      },
+      "jurisdiction": {
+        "level": "national"
+      },
+      "developmentTypes": [
+        "residential",
+        "commercial",
+        "industrial",
+        "tourism",
+        "infrastructure",
+        "aquaculture",
+        "reclamation"
+      ],
+      "triggers": [
+        {
+          "kind": "activity",
+          "activity": "drainage_outfall"
+        }
+      ],
+      "triggerLabel": {
+        "en": "drainage outfall to sea",
+        "ms": "alur keluar saliran ke laut"
+      },
+      "requiredDocuments": [
+        {
+          "id": "drainage_stormwater",
+          "title": {
+            "en": "Drainage and stormwater assessment",
+            "ms": "Penilaian saliran dan air ribut"
+          },
+          "agency": "JPS / PBT"
+        }
+      ],
+      "agencies": [
+        "JPS",
+        "PBT"
+      ],
+      "severity": "conditional",
+      "source": {
+        "document": "Source to be confirmed (T-21)",
+        "version": "TBC"
+      },
+      "version": "0.1.0",
+      "status": "draft"
+    },
+    {
+      "id": "R-07",
+      "title": {
+        "en": "Mangrove nearby",
+        "ms": "Bakau berhampiran"
+      },
+      "jurisdiction": {
+        "level": "national"
+      },
+      "developmentTypes": [
+        "residential",
+        "commercial",
+        "industrial",
+        "tourism",
+        "infrastructure",
+        "aquaculture",
+        "reclamation"
+      ],
+      "triggers": [
+        {
+          "kind": "layer",
+          "layer": "sensitive-ecosystems",
+          "op": "distance",
+          "distanceM": 500,
+          "where": {
+            "attribute": "ecosystem",
+            "op": "eq",
+            "value": "mangrove"
+          }
+        }
+      ],
+      "triggerLabel": {
+        "en": "mangrove within 500 m",
+        "ms": "bakau dalam lingkungan 500 m"
+      },
+      "requiredDocuments": [
+        {
+          "id": "ecological_assessment",
+          "title": {
+            "en": "Ecological assessment and consultation",
+            "ms": "Penilaian ekologi dan rundingan"
+          },
+          "agency": "Environmental agency"
+        }
+      ],
+      "agencies": [
+        "Environmental agency"
+      ],
+      "severity": "conditional",
+      "source": {
+        "document": "Source to be confirmed (T-21)",
+        "version": "TBC"
+      },
+      "version": "0.1.0",
+      "status": "draft"
+    },
+    {
+      "id": "R-08",
+      "title": {
+        "en": "Planning application",
+        "ms": "Permohonan kebenaran merancang"
+      },
+      "jurisdiction": {
+        "level": "national"
+      },
+      "developmentTypes": [
+        "residential",
+        "commercial",
+        "industrial",
+        "tourism",
+        "infrastructure",
+        "aquaculture",
+        "reclamation"
+      ],
+      "triggers": [
+        {
+          "kind": "layer",
+          "layer": "land-use-zoning",
+          "op": "intersects"
+        }
+      ],
+      "triggerLabel": {
+        "en": "planning application, where applicable",
+        "ms": "permohonan kebenaran merancang, jika berkenaan"
+      },
+      "requiredDocuments": [
+        {
+          "id": "development_proposal_report",
+          "title": {
+            "en": "Development Proposal Report (LCP)",
+            "ms": "Laporan Cadangan Pemajuan (LCP)"
+          },
+          "agency": "PBT / PLANMalaysia"
+        }
+      ],
+      "agencies": [
+        "PBT",
+        "PLANMalaysia"
+      ],
+      "severity": "conditional",
+      "source": {
+        "document": "Town and Country Planning Act 1976 (Act 172)",
+        "version": "TBC"
+      },
+      "version": "0.1.0",
+      "status": "draft"
+    },
+    {
+      "id": "R-09",
+      "title": {
+        "en": "Erosion exposure",
+        "ms": "Pendedahan hakisan"
+      },
+      "jurisdiction": {
+        "level": "national"
+      },
+      "developmentTypes": [
+        "residential",
+        "commercial",
+        "industrial",
+        "tourism",
+        "infrastructure",
+        "aquaculture",
+        "reclamation"
+      ],
+      "triggers": [
+        {
+          "kind": "layer",
+          "layer": "erosion",
+          "op": "distance",
+          "distanceM": 200,
+          "where": {
+            "attribute": "erosion_class",
+            "op": "in",
+            "value": [
+              "critical",
+              "significant"
+            ]
+          }
+        }
+      ],
+      "triggerLabel": {
+        "en": "erosion on an adjacent shoreline segment",
+        "ms": "hakisan pada segmen pantai bersebelahan"
+      },
+      "requiredDocuments": [
+        {
+          "id": "coastal_erosion_assessment",
+          "title": {
+            "en": "Coastal erosion assessment",
+            "ms": "Penilaian hakisan pantai"
+          },
+          "agency": "JPS"
+        }
+      ],
+      "agencies": [
+        "JPS"
+      ],
+      "severity": "conditional",
+      "source": {
+        "document": "Source to be confirmed (T-21)",
+        "version": "TBC"
+      },
+      "version": "0.1.0",
+      "status": "draft"
+    },
+    {
+      "id": "R-10",
+      "title": {
+        "en": "Geological or ground instability",
+        "ms": "Ketidakstabilan geologi atau tanah"
+      },
+      "jurisdiction": {
+        "level": "national"
+      },
+      "developmentTypes": [
+        "residential",
+        "commercial",
+        "industrial",
+        "tourism",
+        "infrastructure",
+        "aquaculture",
+        "reclamation"
+      ],
+      "triggers": [
+        {
+          "kind": "layer",
+          "layer": "geology",
+          "op": "intersects",
+          "where": {
+            "attribute": "lithology",
+            "op": "in",
+            "value": [
+              "alluvium",
+              "peat"
+            ]
+          }
+        }
+      ],
+      "triggerLabel": {
+        "en": "site on soft or unstable ground",
+        "ms": "tapak di atas tanah lembut atau tidak stabil"
+      },
+      "requiredDocuments": [
+        {
+          "id": "geotechnical_assessment",
+          "title": {
+            "en": "Geological / geotechnical assessment",
+            "ms": "Penilaian geologi / geoteknikal"
+          },
+          "agency": "JMG"
+        }
+      ],
+      "agencies": [
+        "JMG"
+      ],
+      "severity": "conditional",
+      "source": {
+        "document": "Source to be confirmed (T-21)",
+        "version": "TBC"
+      },
+      "version": "0.1.0",
+      "status": "draft"
+    }
+  ]
+}

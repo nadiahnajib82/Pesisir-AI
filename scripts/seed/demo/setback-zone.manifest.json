@@ -1,0 +1,54 @@
+{
+  "dataset": {
+    "id": "setback-zone",
+    "version": "0.1.0-demo",
+    "title": "DEMO — coastal setback zone (not real data)",
+    "custodian": "PesisirAI demo (fictional)",
+    "published": null,
+    "coverage": "Fictional demo area in open sea at about 105.0°E, 6.5°N, chosen so it cannot be taken for a real place. Not the pilot location.",
+    "sourceCrs": "EPSG:32648",
+    "scale": "n/a (made-up demo geometry)",
+    "licence": "Made up for PesisirAI demos; no licence needed",
+    "limitations": [
+      "DEMO: made-up geometry and values, not real data. Do not use for planning or present as a real location."
+    ],
+    "status": "draft",
+    "isDemo": true,
+    "layerId": "setback-zone",
+    "overlayOp": "intersects",
+    "usedBy": {
+      "cviParameters": [],
+      "dsiCriteria": [
+        "coastal_setback"
+      ],
+      "ruleTriggers": [
+        "R-01"
+      ]
+    },
+    "attributeMap": [
+      {
+        "attribute": "zone",
+        "meaning": "Zone name"
+      },
+      {
+        "attribute": "setback_m",
+        "meaning": "Setback distance from the shoreline",
+        "unit": "m"
+      }
+    ]
+  },
+  "source": {
+    "format": "geojson",
+    "path": "setback-zone.geojson"
+  },
+  "target": {
+    "table": "layer_features"
+  },
+  "invalidGeometry": "reject",
+  "bounds": [
+    104.9,
+    6.4,
+    105.1,
+    6.6
+  ]
+}

@@ -33,7 +33,7 @@ export default function DataPage() {
         {[
           ["CVI / NCVI methodology", "RFZPPN-2 reference · v0.1", "Draft · formulas and classes to verify"],
           ["DSI configuration", "WMCA criteria · v0.1", "Draft · weights and bands not agreed"],
-          ["Planning rules", "Rule set · v0.1 · 5 rules", "Draft · 0 verified"],
+          ["Planning rules", "Rule set · v0.1 · 10 rules", "Draft · 0 verified"],
         ].map(([lbl, title, status]) => (
           <div key={lbl} className="card flex flex-col gap-2"><span className="lbl">{lbl}</span><strong className="text-base">{title}</strong><span className="pill pill-draft self-start">{status}</span></div>
         ))}

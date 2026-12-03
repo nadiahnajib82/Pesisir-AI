@@ -1,0 +1,118 @@
+{
+  "site": {
+    "areaHa": 4.62,
+    "inPilotArea": true,
+    "state": "Negeri Demo",
+    "district": "Daerah Demo Timur",
+    "upzp": {
+      "code": "DEMO-UPZP-04",
+      "ncvi": 2.84,
+      "reference": "DEMO: illustrative value, not a published RFZPPN-2 figure"
+    }
+  },
+  "layers": {
+    "erosion": {
+      "status": "available",
+      "features": [
+        {
+          "intersects": false,
+          "distanceM": 64,
+          "attributes": {
+            "segment": "DEMO-E1",
+            "erosion_class": null
+          }
+        },
+        {
+          "intersects": false,
+          "distanceM": 1201,
+          "attributes": {
+            "segment": "DEMO-E2",
+            "erosion_class": "critical"
+          }
+        }
+      ]
+    },
+    "geology": {
+      "status": "unavailable"
+    },
+    "land-use-zoning": {
+      "status": "available",
+      "features": [
+        {
+          "intersects": true,
+          "distanceM": 0,
+          "overlapHa": 4.62,
+          "attributes": {
+            "zone": "tourism",
+            "permitted": "tourism;commercial",
+            "zone_code": "T"
+          }
+        },
+        {
+          "intersects": false,
+          "distanceM": 200,
+          "overlapHa": 0,
+          "attributes": {
+            "zone": "residential",
+            "permitted": "residential;commercial",
+            "zone_code": "R"
+          }
+        },
+        {
+          "intersects": false,
+          "distanceM": 800,
+          "overlapHa": 0,
+          "attributes": {
+            "zone": "agriculture",
+            "permitted": "aquaculture",
+            "zone_code": "A"
+          }
+        }
+      ]
+    },
+    "sea-level-rise": {
+      "status": "unavailable"
+    },
+    "sensitive-ecosystems": {
+      "status": "available",
+      "features": [
+        {
+          "intersects": false,
+          "distanceM": 180,
+          "overlapHa": 0,
+          "attributes": {
+            "name": "Demo mangrove stand 1",
+            "esa_rank": null,
+            "ecosystem": "mangrove",
+            "protected": false
+          }
+        },
+        {
+          "intersects": false,
+          "distanceM": 1413,
+          "overlapHa": 0,
+          "attributes": {
+            "name": "Demo seagrass bed",
+            "esa_rank": 2,
+            "ecosystem": "seagrass",
+            "protected": false
+          }
+        }
+      ]
+    },
+    "setback-zone": {
+      "status": "available",
+      "features": [
+        {
+          "intersects": true,
+          "distanceM": 0,
+          "overlapHa": 0.4,
+          "attributes": {
+            "zone": "Coastal setback zone (demo)",
+            "setback_m": 60
+          }
+        }
+      ]
+    }
+  }
+}

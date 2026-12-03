@@ -1,0 +1,5 @@
+{"type":"FeatureCollection","name":"erosion","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:EPSG::32648"}},"features":[
+{"type":"Feature","properties":{"segment":"DEMO-E1","erosion_class":null},"geometry":{"type":"LineString","coordinates":[[500649.74,718476],[500749.7,718476],[500849.66,718476],[500949.62,718476],[501049.58,718476],[501149.54,718476],[501249.5,718476]]}},
+{"type":"Feature","properties":{"segment":"DEMO-E2","erosion_class":"critical"},"geometry":{"type":"LineString","coordinates":[[498500.6,718476],[498588.065,718476],[498675.53,718476],[498762.995,718476],[498850.46,718476],[498937.925,718476],[499025.39,718476],[499112.855,718476],[499200.32,718476]]}},
+{"type":"Feature","properties":{"segment":"DEMO-E3","erosion_class":"significant"},"geometry":{"type":"LineString","coordinates":[[502499,718476],[502586.465,718476],[502673.93,718476],[502761.395,718476],[502848.86,718476],[502936.325,718476],[503023.79,718476],[503111.255,718476],[503198.72,718476]]}}
+]}

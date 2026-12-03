@@ -1,0 +1,6 @@
+{"type":"FeatureCollection","name":"cadastral-lots","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:EPSG::32648"}},"features":[
+{"type":"Feature","properties":{"lot":"Lot 1001","mukim":"Mukim Demo","state":"Negeri Demo","district":"Daerah Demo Timur"},"geometry":{"type":"Polygon","coordinates":[[[500399.84,718436.016],[500599.76,718436.016],[500599.76,718216.104],[500499.8,718194.113],[500399.84,718216.104],[500399.84,718436.016]]]}},
+{"type":"Feature","properties":{"lot":"Lot 1002","mukim":"Mukim Demo","state":"Negeri Demo","district":"Daerah Demo Timur"},"geometry":{"type":"Polygon","coordinates":[[[500619.752,718216.104],[500759.696,718216.104],[500759.696,718436.016],[500619.752,718436.016],[500619.752,718216.104]]]}},
+{"type":"Feature","properties":{"lot":"Lot 1003","mukim":"Mukim Demo","state":"Negeri Demo","district":"Daerah Demo Timur"},"geometry":{"type":"Polygon","coordinates":[[[500219.912,718216.104],[500379.848,718216.104],[500379.848,718436.016],[500219.912,718436.016],[500219.912,718216.104]]]}},
+{"type":"Feature","properties":{"lot":"Lot 1004","mukim":"Mukim Demo","state":"Negeri Demo","district":"Daerah Demo Timur"},"geometry":{"type":"Polygon","coordinates":[[[500399.84,717976.2],[500599.76,717976.2],[500599.76,718176.12],[500399.84,718176.12],[500399.84,717976.2]]]}}
+]}

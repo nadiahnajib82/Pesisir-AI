@@ -1,0 +1,58 @@
+{
+  "dataset": {
+    "id": "land-use-zoning",
+    "version": "0.1.0-demo",
+    "title": "DEMO — land use and zoning (not real data)",
+    "custodian": "PesisirAI demo (fictional)",
+    "published": null,
+    "coverage": "Fictional demo area in open sea at about 105.0°E, 6.5°N, chosen so it cannot be taken for a real place. Not the pilot location.",
+    "sourceCrs": "EPSG:32648",
+    "scale": "n/a (made-up demo geometry)",
+    "licence": "Made up for PesisirAI demos; no licence needed",
+    "limitations": [
+      "DEMO: made-up geometry and values, not real data. Do not use for planning or present as a real location."
+    ],
+    "status": "draft",
+    "isDemo": true,
+    "layerId": "land-use-zoning",
+    "overlayOp": "intersects",
+    "usedBy": {
+      "cviParameters": [],
+      "dsiCriteria": [
+        "land_use_compatibility",
+        "aquaculture_zone_fit"
+      ],
+      "ruleTriggers": [
+        "R-08"
+      ]
+    },
+    "attributeMap": [
+      {
+        "attribute": "zone_code",
+        "meaning": "Zone code"
+      },
+      {
+        "attribute": "zone",
+        "meaning": "Zone land use"
+      },
+      {
+        "attribute": "permitted",
+        "meaning": "Development types the zone permits, separated by ;"
+      }
+    ]
+  },
+  "source": {
+    "format": "geojson",
+    "path": "land-use-zoning.geojson"
+  },
+  "target": {
+    "table": "layer_features"
+  },
+  "invalidGeometry": "reject",
+  "bounds": [
+    104.9,
+    6.4,
+    105.1,
+    6.6
+  ]
+}

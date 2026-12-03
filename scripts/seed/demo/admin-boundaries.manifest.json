@@ -1,0 +1,44 @@
+{
+  "dataset": {
+    "id": "admin-boundaries",
+    "version": "0.1.0-demo",
+    "title": "DEMO — state and district boundaries (not real data)",
+    "custodian": "PesisirAI demo (fictional)",
+    "published": null,
+    "coverage": "Fictional demo area in open sea at about 105.0°E, 6.5°N, chosen so it cannot be taken for a real place. Not the pilot location.",
+    "sourceCrs": "EPSG:32648",
+    "scale": "n/a (made-up demo geometry)",
+    "licence": "Made up for PesisirAI demos; no licence needed",
+    "limitations": [
+      "DEMO: made-up geometry and values, not real data. Do not use for planning or present as a real location."
+    ],
+    "status": "draft",
+    "isDemo": true,
+    "layerId": null,
+    "overlayOp": null,
+    "usedBy": {
+      "cviParameters": [],
+      "dsiCriteria": [],
+      "ruleTriggers": []
+    },
+    "attributeMap": []
+  },
+  "source": {
+    "format": "geojson",
+    "path": "admin-boundaries.geojson"
+  },
+  "target": {
+    "table": "admin_areas",
+    "level": "level",
+    "code": "code",
+    "name": "name",
+    "parentCode": "parent"
+  },
+  "invalidGeometry": "reject",
+  "bounds": [
+    104.9,
+    6.4,
+    105.1,
+    6.6
+  ]
+}

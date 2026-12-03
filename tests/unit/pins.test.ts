@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadActiveConfig, type DatasetPins as ConfigPins } from '@/lib/config';
 import { pinnedLayerFeaturesQuery, pinnedRowsFilter } from '@/lib/geo/queries/features';
 import { pinList, pinnedVersion, type DatasetPins } from '@/lib/geo/queries/pins';
-import { DEMO_DATASETS } from '@/scripts/seed/demo';
+import { demoManifests } from '@/scripts/seed/demo-seed';
 
 const dialect = new PgDialect();
 
@@ -46,8 +46,8 @@ describe('data/active.json (T-3) feeds the spatial queries (T-2)', () => {
     expect(back).toBe(fromConfig);
   });
 
-  it('pins the demo dataset that preview branches are seeded with', () => {
+  it('pins the demo datasets that preview branches are seeded with (T-5)', () => {
     const pins = loadActiveConfig().datasets;
-    for (const ds of DEMO_DATASETS) expect(pinnedVersion(pins, ds.id)).toBe(ds.version);
+    for (const m of demoManifests()) expect(pinnedVersion(pins, m.id)).toBe(m.version);
   });
 });
