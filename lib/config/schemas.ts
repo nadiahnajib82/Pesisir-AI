@@ -191,6 +191,16 @@ export const DsiCriterionSchema = z.strictObject({
   recommendedAction: LocalizedTextSchema.optional(),
   /** Layer ids the evaluator reads; unavailable layers make the outcome `insufficient_information`. */
   layers: z.array(SlugSchema).optional(),
+  /**
+   * Development types the criterion applies to (T-11). Absent: it applies to every type.
+   * Another type makes it `not_applicable`; no type given makes its applicability unknown.
+   */
+  appliesTo: z.array(z.enum(DEVELOPMENT_TYPES)).min(1).optional(),
+  /**
+   * The evaluator's thresholds, classes and attribute names (T-11). Each evaluator in
+   * lib/suitability/evaluators validates its own shape; an invalid value is a config error.
+   */
+  params: z.record(z.string(), z.unknown()).optional(),
 });
 
 /** Score-to-class bands for DSI %. Absent until validated; never invented (brief §8). */
@@ -214,7 +224,8 @@ export type DsiConfig = z.infer<typeof DsiConfigSchema>;
 
 // ---------- Rules: data/rules/rules-<v>.json ----------
 
-const ComparisonSchema = z.discriminatedUnion('op', [
+/** An attribute comparison, shared by rule triggers and DSI evaluator params (T-11). */
+export const ComparisonSchema = z.discriminatedUnion('op', [
   z.strictObject({ attribute: z.string().min(1), op: z.enum(['eq', 'ne']), value: z.union([z.string(), finite, z.boolean()]) }),
   z.strictObject({ attribute: z.string().min(1), op: z.literal('in'), value: z.array(z.union([z.string(), finite])).min(1) }),
   z.strictObject({ attribute: z.string().min(1), op: z.enum(['gt', 'gte', 'lt', 'lte']), value: finite }),

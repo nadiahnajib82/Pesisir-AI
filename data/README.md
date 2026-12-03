@@ -7,7 +7,7 @@ Methodology, criteria, rules and the decision matrix live here as JSON, never in
 |---|---|---|
 | `active.json` | Which version of each file below is live, and the live version of each dataset id | `ActiveSchema` |
 | `cvi/methodology-<v>.json` | CVI/NCVI parameters, scoring tables, formula ids, 5 classes | `CviMethodologySchema` |
-| `dsi/criteria-<v>.json` | DSI criteria, weights, optional bands | `DsiConfigSchema` |
+| `dsi/criteria-<v>.json` | DSI criteria, weights, evaluator ids and their `params` (thresholds as `upTo` bands, classes, attribute names), `appliesTo`, optional bands | `DsiConfigSchema`; each evaluator checks its own `params` (`lib/suitability/evaluators`) |
 | `rules/rules-<v>.json` | Planning rules, each with its source document | `RuleSetSchema` / `RuleSchema` |
 | `matrix/issue-actions-<v>.json` | Issue → action → referral | `MatrixSchema` |
 | `open-items.json` | Validation register shown on `/data` (keep in step with T-21) | `OpenItemsSchema` |

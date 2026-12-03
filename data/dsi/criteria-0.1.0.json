@@ -8,9 +8,11 @@
   },
   "notes": [
     "DEMO DRAFT. The nine criteria and weights are the mockup's illustrative values (app/results/scorecard/page.tsx), not agreed methodology (brief §8, §17; T-21).",
-    "Evaluator ids (dsi.<criterion id>) are registered by T-11. Any threshold an evaluator needs is not configured here yet and must come from config, not code.",
+    "Evaluator ids (dsi.<criterion id>) are registered in lib/suitability/evaluators (T-11). Each criterion's params hold the evaluator's thresholds, classes and attribute names; every value there is an illustrative demo draft, not agreed methodology (T-21).",
     "Hazard exposure reads sea-level rise and geological stability reads geology. Both layers are deliberately missing in the demo, so both criteria give insufficient information.",
-    "Demo Site A: DSI 56.7% (100 × 42.5 ÷ 75), coverage 78.9% (75 ÷ 95). Checked in tests/reference/demo-site-a.test.ts.",
+    "Geological stability's classAttribute (stability_class) and its classes are placeholders: no geology dataset exists yet, so its attributeMap must confirm them when one is imported.",
+    "Aquaculture zone fit applies only to aquaculture proposals (appliesTo), so it is not applicable to Demo Site A (tourism).",
+    "Demo Site A: DSI 56.7% (100 × 42.5 ÷ 75), coverage 78.9% (75 ÷ 95). Checked in tests/reference/demo-site-a.test.ts (scoring) and demo-site-a-dsi.test.ts (evaluators).",
     "No bands: the DSI stays numeric and preliminary, with no class label."
   ],
   "criteria": [
@@ -28,7 +30,23 @@
         "en": "Site-specific coastal review",
         "ms": "Kajian pantai khusus tapak"
       },
-      "layers": []
+      "layers": [],
+      "params": {
+        "indexBands": [
+          {
+            "upTo": 2,
+            "outcome": "meets"
+          },
+          {
+            "upTo": 3.5,
+            "outcome": "conditional"
+          },
+          {
+            "upTo": null,
+            "outcome": "does_not_meet"
+          }
+        ]
+      }
     },
     {
       "id": "coastal_setback",
@@ -46,7 +64,23 @@
       },
       "layers": [
         "setback-zone"
-      ]
+      ],
+      "params": {
+        "overlapPctBands": [
+          {
+            "upTo": 0,
+            "outcome": "meets"
+          },
+          {
+            "upTo": 5,
+            "outcome": "conditional"
+          },
+          {
+            "upTo": null,
+            "outcome": "does_not_meet"
+          }
+        ]
+      }
     },
     {
       "id": "land_use_compatibility",
@@ -64,7 +98,25 @@
       },
       "layers": [
         "land-use-zoning"
-      ]
+      ],
+      "params": {
+        "permittedAttribute": "permitted",
+        "separator": ";",
+        "nonPermittedPctBands": [
+          {
+            "upTo": 0,
+            "outcome": "meets"
+          },
+          {
+            "upTo": 25,
+            "outcome": "conditional"
+          },
+          {
+            "upTo": null,
+            "outcome": "does_not_meet"
+          }
+        ]
+      }
     },
     {
       "id": "environmental_sensitivity",
@@ -82,7 +134,23 @@
       },
       "layers": [
         "sensitive-ecosystems"
-      ]
+      ],
+      "params": {
+        "distanceBands": [
+          {
+            "upTo": 0,
+            "outcome": "does_not_meet"
+          },
+          {
+            "upTo": 500,
+            "outcome": "conditional"
+          },
+          {
+            "upTo": null,
+            "outcome": "meets"
+          }
+        ]
+      }
     },
     {
       "id": "hazard_exposure",
@@ -100,7 +168,23 @@
       },
       "layers": [
         "sea-level-rise"
-      ]
+      ],
+      "params": {
+        "overlapPctBands": [
+          {
+            "upTo": 0,
+            "outcome": "meets"
+          },
+          {
+            "upTo": 25,
+            "outcome": "conditional"
+          },
+          {
+            "upTo": null,
+            "outcome": "does_not_meet"
+          }
+        ]
+      }
     },
     {
       "id": "biodiversity",
@@ -118,7 +202,28 @@
       },
       "layers": [
         "sensitive-ecosystems"
-      ]
+      ],
+      "params": {
+        "habitat": {
+          "attribute": "protected",
+          "op": "eq",
+          "value": true
+        },
+        "distanceBands": [
+          {
+            "upTo": 0,
+            "outcome": "does_not_meet"
+          },
+          {
+            "upTo": 500,
+            "outcome": "conditional"
+          },
+          {
+            "upTo": null,
+            "outcome": "meets"
+          }
+        ]
+      }
     },
     {
       "id": "development_activities",
@@ -134,7 +239,15 @@
         "en": "Confirm activity details",
         "ms": "Sahkan butiran aktiviti"
       },
-      "layers": []
+      "layers": [],
+      "params": {
+        "activities": {
+          "building_near_shoreline": "conditional",
+          "coastal_engineering_works": "conditional",
+          "drainage_outfall": "conditional",
+          "land_reclamation": "does_not_meet"
+        }
+      }
     },
     {
       "id": "geological_stability",
@@ -152,7 +265,15 @@
       },
       "layers": [
         "geology"
-      ]
+      ],
+      "params": {
+        "classAttribute": "stability_class",
+        "classes": {
+          "stable": "meets",
+          "moderate": "conditional",
+          "unstable": "does_not_meet"
+        }
+      }
     },
     {
       "id": "aquaculture_zone_fit",
@@ -170,7 +291,29 @@
       },
       "layers": [
         "land-use-zoning"
-      ]
+      ],
+      "appliesTo": [
+        "aquaculture"
+      ],
+      "params": {
+        "permittedAttribute": "permitted",
+        "separator": ";",
+        "use": "aquaculture",
+        "zonePctBands": [
+          {
+            "upTo": 50,
+            "outcome": "does_not_meet"
+          },
+          {
+            "upTo": 99,
+            "outcome": "conditional"
+          },
+          {
+            "upTo": null,
+            "outcome": "meets"
+          }
+        ]
+      }
     }
   ],
   "bands": null
