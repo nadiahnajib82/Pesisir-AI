@@ -1,0 +1,53 @@
+{
+  "dataset": {
+    "id": "erosion",
+    "version": "0.1.0-demo",
+    "title": "DEMO — shoreline erosion segments (not real data)",
+    "custodian": "PesisirAI demo (fictional)",
+    "published": null,
+    "coverage": "Fictional demo area in open sea at about 105.0°E, 6.5°N, chosen so it cannot be taken for a real place. Not the pilot location.",
+    "sourceCrs": "EPSG:32648",
+    "scale": "n/a (made-up demo geometry)",
+    "licence": "Made up for PesisirAI demos; no licence needed",
+    "limitations": [
+      "DEMO: made-up geometry and values, not real data. Do not use for planning or present as a real location."
+    ],
+    "status": "draft",
+    "isDemo": true,
+    "layerId": "erosion",
+    "overlayOp": "distance",
+    "usedBy": {
+      "cviParameters": [
+        "erosion"
+      ],
+      "dsiCriteria": [],
+      "ruleTriggers": [
+        "R-09"
+      ]
+    },
+    "attributeMap": [
+      {
+        "attribute": "segment",
+        "meaning": "Shoreline segment id"
+      },
+      {
+        "attribute": "erosion_class",
+        "meaning": "Erosion class: critical, significant or acceptable; null when the segment is mapped as eroding but not yet classified"
+      }
+    ]
+  },
+  "source": {
+    "format": "geojson",
+    "path": "erosion.geojson"
+  },
+  "target": {
+    "table": "layer_features"
+  },
+  "invalidGeometry": "reject",
+  "bounds": [
+    104.9,
+    6.4,
+    105.1,
+    6.6
+  ]
+}

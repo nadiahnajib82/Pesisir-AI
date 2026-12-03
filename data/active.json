@@ -1,9 +1,17 @@
 {
-  "methodology": "0.0.0",
-  "dsiConfig": "0.0.0",
-  "rules": "0.0.0",
-  "matrix": "0.0.0",
+  "methodology": "0.1.0",
+  "dsiConfig": "0.1.0",
+  "rules": "0.1.0",
+  "matrix": "0.1.0",
   "datasets": {
-    "demo-setback-zone": "0.0.0-demo"
+    "admin-boundaries": "0.1.0-demo",
+    "cadastral-lots": "0.1.0-demo",
+    "erosion": "0.1.0-demo",
+    "land-use-zoning": "0.1.0-demo",
+    "pilot-area": "0.1.0-demo",
+    "place-names": "0.1.0-demo",
+    "sensitive-ecosystems": "0.1.0-demo",
+    "setback-zone": "0.1.0-demo",
+    "upzp": "0.1.0-demo"
   }
 }

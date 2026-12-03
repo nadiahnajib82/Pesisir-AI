@@ -31,3 +31,9 @@ so a malformed file fails CI.
 5. Open a pull request; CI checks the file.
 
 The `0.0.0` files are empty placeholders: nothing has been agreed yet (brief §17).
+
+The `0.1.0` files are **draft demo config** (T-5), pinned so the demo reproduces the mockup's
+Demo Site A (DSI 56.7%, coverage 78.9%, checklist Required 0 · Conditional 4 · To confirm 3).
+Every weight, score and rule in them is illustrative and unverified; see
+[`docs/demo-data.md`](../docs/demo-data.md). `active.json` also pins the demo dataset versions
+(`0.1.0-demo`) that preview branches are seeded with.

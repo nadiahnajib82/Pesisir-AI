@@ -1,0 +1,212 @@
+{
+  "id": "cvi-methodology",
+  "version": "0.1.0",
+  "status": "draft",
+  "title": {
+    "en": "CVI/NCVI methodology — draft for the demo",
+    "ms": "Metodologi CVI/NCVI — draf untuk demo"
+  },
+  "notes": [
+    "DEMO DRAFT. Not validated. Every score below is illustrative so the engines have something to run on; none comes from RFZPPN-2 (brief §6, §17; T-21).",
+    "Demo Site A uses the published path: the UPZP's NCVI (2.84 for DEMO-UPZP-04) from the demo `upzp` dataset. publishedNcvi.layerId names that dataset id, because admin areas carry no layer id.",
+    "CVIp keeps the recorded formula id cvi.physical.rfzppn2 as draft until it is checked against RFZPPN-2. No CVIb, CVIs or combined formula is inferred, so those formula ids stay null.",
+    "Geology and sea-level rise are deliberately not loaded in the demo, so those parameters stay missing (score null), never 0.",
+    "No class boundaries: results stay unclassified (draft method)."
+  ],
+  "references": [
+    {
+      "document": "Rancangan Fizikal Zon Persisiran Pantai Negara 2 (RFZPPN-2), Jilid 2",
+      "url": "https://myplan.planmalaysia.gov.my/portal-main/publication-details?id=9"
+    }
+  ],
+  "publishedNcvi": {
+    "layerId": "upzp",
+    "attribute": "ncvi_value",
+    "reference": {
+      "document": "DEMO: illustrative stand-in for the UPZP NCVI values published in RFZPPN-2, Jilid 2"
+    }
+  },
+  "components": [
+    {
+      "component": "CVIp",
+      "name": {
+        "en": "Physical vulnerability",
+        "ms": "Kerentanan fizikal"
+      },
+      "formulaId": "cvi.physical.rfzppn2",
+      "formulaStatus": "draft",
+      "parameters": [
+        {
+          "id": "erosion",
+          "name": {
+            "en": "Shoreline erosion",
+            "ms": "Hakisan pantai"
+          },
+          "sourceLayer": "erosion",
+          "scoring": {
+            "kind": "categories",
+            "attribute": "erosion_class",
+            "categories": [
+              {
+                "value": "critical",
+                "label": {
+                  "en": "Critical erosion",
+                  "ms": "Hakisan kritikal"
+                },
+                "score": 5
+              },
+              {
+                "value": "significant",
+                "label": {
+                  "en": "Significant erosion",
+                  "ms": "Hakisan ketara"
+                },
+                "score": 3
+              },
+              {
+                "value": "acceptable",
+                "label": {
+                  "en": "Acceptable erosion",
+                  "ms": "Hakisan boleh diterima"
+                },
+                "score": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "geology",
+          "name": {
+            "en": "Geology",
+            "ms": "Geologi"
+          },
+          "sourceLayer": "geology",
+          "scoring": {
+            "kind": "categories",
+            "attribute": "lithology",
+            "categories": [
+              {
+                "value": "alluvium",
+                "label": {
+                  "en": "Alluvium",
+                  "ms": "Aluvium"
+                },
+                "score": 5
+              },
+              {
+                "value": "sedimentary",
+                "label": {
+                  "en": "Sedimentary rock",
+                  "ms": "Batuan sedimen"
+                },
+                "score": 3
+              },
+              {
+                "value": "igneous",
+                "label": {
+                  "en": "Igneous rock",
+                  "ms": "Batuan igneus"
+                },
+                "score": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sea_level_rise",
+          "name": {
+            "en": "Sea-level rise",
+            "ms": "Kenaikan aras laut"
+          },
+          "sourceLayer": "sea-level-rise",
+          "scoring": {
+            "kind": "ranges",
+            "attribute": "rise_m",
+            "unit": "m",
+            "ranges": [
+              {
+                "min": null,
+                "max": 0.3,
+                "label": {
+                  "en": "Below 0.3 m",
+                  "ms": "Bawah 0.3 m"
+                },
+                "score": 1
+              },
+              {
+                "min": 0.3,
+                "max": 0.6,
+                "label": {
+                  "en": "0.3 m to 0.6 m",
+                  "ms": "0.3 m hingga 0.6 m"
+                },
+                "score": 3
+              },
+              {
+                "min": 0.6,
+                "max": null,
+                "label": {
+                  "en": "0.6 m or more",
+                  "ms": "0.6 m atau lebih"
+                },
+                "score": 5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "component": "CVIb",
+      "name": {
+        "en": "Biodiversity vulnerability",
+        "ms": "Kerentanan biodiversiti"
+      },
+      "formulaId": null,
+      "formulaStatus": "draft",
+      "parameters": [
+        {
+          "id": "mangrove",
+          "name": {
+            "en": "Mangroves and seagrass",
+            "ms": "Bakau dan rumput laut"
+          },
+          "sourceLayer": "sensitive-ecosystems",
+          "scoring": {
+            "kind": "categories",
+            "attribute": "ecosystem",
+            "categories": [
+              {
+                "value": "mangrove",
+                "label": {
+                  "en": "Mangrove",
+                  "ms": "Bakau"
+                },
+                "score": 4
+              },
+              {
+                "value": "seagrass",
+                "label": {
+                  "en": "Seagrass",
+                  "ms": "Rumput laut"
+                },
+                "score": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "component": "CVIs",
+      "name": {
+        "en": "Socio-economic vulnerability",
+        "ms": "Kerentanan sosioekonomi"
+      },
+      "formulaId": null,
+      "formulaStatus": "draft",
+      "parameters": []
+    }
+  ],
+  "classification": null
+}

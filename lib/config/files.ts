@@ -11,6 +11,10 @@ import cviMethodology_0_0_0 from '@/data/cvi/methodology-0.0.0.json';
 import dsiCriteria_0_0_0 from '@/data/dsi/criteria-0.0.0.json';
 import rules_0_0_0 from '@/data/rules/rules-0.0.0.json';
 import issueActions_0_0_0 from '@/data/matrix/issue-actions-0.0.0.json';
+import cviMethodology_0_1_0 from '@/data/cvi/methodology-0.1.0.json';
+import dsiCriteria_0_1_0 from '@/data/dsi/criteria-0.1.0.json';
+import rules_0_1_0 from '@/data/rules/rules-0.1.0.json';
+import issueActions_0_1_0 from '@/data/matrix/issue-actions-0.1.0.json';
 
 /** Contents of data/active.json, not yet validated. */
 export const ACTIVE_FILE: unknown = active;
@@ -24,4 +28,9 @@ export const CONFIG_FILES: Readonly<Record<string, unknown>> = {
   'dsi/criteria-0.0.0.json': dsiCriteria_0_0_0,
   'rules/rules-0.0.0.json': rules_0_0_0,
   'matrix/issue-actions-0.0.0.json': issueActions_0_0_0,
+  // Draft demo config (T-5), reproducing the mockup's Demo Site A. Not validated.
+  'cvi/methodology-0.1.0.json': cviMethodology_0_1_0,
+  'dsi/criteria-0.1.0.json': dsiCriteria_0_1_0,
+  'rules/rules-0.1.0.json': rules_0_1_0,
+  'matrix/issue-actions-0.1.0.json': issueActions_0_1_0,
 };

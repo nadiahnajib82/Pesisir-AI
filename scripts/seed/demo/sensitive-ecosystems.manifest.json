@@ -1,0 +1,66 @@
+{
+  "dataset": {
+    "id": "sensitive-ecosystems",
+    "version": "0.1.0-demo",
+    "title": "DEMO — sensitive areas and ecosystems (not real data)",
+    "custodian": "PesisirAI demo (fictional)",
+    "published": null,
+    "coverage": "Fictional demo area in open sea at about 105.0°E, 6.5°N, chosen so it cannot be taken for a real place. Not the pilot location.",
+    "sourceCrs": "EPSG:32648",
+    "scale": "n/a (made-up demo geometry)",
+    "licence": "Made up for PesisirAI demos; no licence needed",
+    "limitations": [
+      "DEMO: made-up geometry and values, not real data. Do not use for planning or present as a real location."
+    ],
+    "status": "draft",
+    "isDemo": true,
+    "layerId": "sensitive-ecosystems",
+    "overlayOp": "distance",
+    "usedBy": {
+      "cviParameters": [
+        "mangrove"
+      ],
+      "dsiCriteria": [
+        "environmental_sensitivity",
+        "biodiversity"
+      ],
+      "ruleTriggers": [
+        "R-02",
+        "R-03",
+        "R-07"
+      ]
+    },
+    "attributeMap": [
+      {
+        "attribute": "name",
+        "meaning": "Area name"
+      },
+      {
+        "attribute": "ecosystem",
+        "meaning": "Ecosystem type: mangrove or seagrass"
+      },
+      {
+        "attribute": "protected",
+        "meaning": "True if the area is legally protected"
+      },
+      {
+        "attribute": "esa_rank",
+        "meaning": "Environmentally sensitive area rank (1 = most sensitive); null when not yet ranked"
+      }
+    ]
+  },
+  "source": {
+    "format": "geojson",
+    "path": "sensitive-ecosystems.geojson"
+  },
+  "target": {
+    "table": "layer_features"
+  },
+  "invalidGeometry": "reject",
+  "bounds": [
+    104.9,
+    6.4,
+    105.1,
+    6.6
+  ]
+}

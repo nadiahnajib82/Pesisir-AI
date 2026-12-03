@@ -37,7 +37,7 @@ export default function ResultsSummaryPage() {
         <div className="card flex flex-col gap-2">
           <span className="lbl">Prohibition status</span>
           <span className="flex items-center gap-2 text-lg font-bold text-[#1E6B3A]"><CheckIcon size={22} />None verified</span>
-          <span className="pill pill-unk self-start">1 rule unresolved</span>
+          <span className="pill pill-unk self-start">3 rules unresolved</span>
           <span className="text-xs text-muted">Draft rules cannot assert a prohibition</span>
         </div>
       </section>

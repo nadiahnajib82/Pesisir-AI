@@ -10,6 +10,11 @@ const RULES: Rule[] = [
   ["R-03 Protected mangrove area", "Development inside protected mangrove", "Statutory requirement", "pill-no", "Prohibited", "pill-ok", "Not triggered", "[Source TBC] · [section]", "Relevant authority"],
   ["R-04 Coastal engineering works", "Revetment or jetty proposed", "Technical guideline", "pill-info", "Advisory", "pill-no", "Triggered", "JPS coastal engineering guidance", "JPS"],
   ["R-05 Reclamation approval", "Land reclamation proposed", "Statutory requirement", "pill-cond", "Conditional", "pill-ok", "Not triggered", "[Source TBC] · [section]", "Relevant technical agencies"],
+  ["R-06 Drainage outfall to sea", "Drainage outfall to sea proposed", "Technical guideline", "pill-cond", "Conditional", "pill-no", "Triggered", "[Source TBC] · [section]", "JPS / PBT"],
+  ["R-07 Mangrove nearby", "Mangrove within 500 m of the site", "Technical guideline", "pill-cond", "Conditional", "pill-no", "Triggered", "[Source TBC] · [section]", "Environmental agency"],
+  ["R-08 Planning application", "Development Proposal Report, where applicable", "Statutory requirement", "pill-cond", "Conditional", "pill-no", "Triggered", "Act 172 · [section TBC]", "PBT / PLANMalaysia"],
+  ["R-09 Erosion exposure", "Erosion on an adjacent shoreline segment (class not yet assigned)", "Technical guideline", "pill-cond", "Conditional", "pill-unk", "? Unresolved", "[Source TBC] · [section]", "JPS"],
+  ["R-10 Geological instability", "Soft or unstable ground (geology layer not loaded)", "Technical guideline", "pill-cond", "Conditional", "pill-unk", "? Unresolved", "[Source TBC] · [section]", "JMG"],
 ];
 
 const MATRIX = [
@@ -27,7 +32,7 @@ export default function CompliancePage() {
         <section className="card flex flex-[1_1_380px] flex-col gap-2.5 border-[#BFE3C9] bg-[#F2FAF4]">
           <span className="lbl">Prohibition status · this site</span>
           <span className="flex items-center gap-2.5 text-xl font-bold text-[#1E6B3A]"><CheckIcon size={26} />No verified prohibition applies</span>
-          <span className="text-[13px] leading-normal text-body">1 draft prohibition rule was checked and not triggered. 1 rule is unresolved because its input data is missing.</span>
+          <span className="text-[13px] leading-normal text-body">1 draft prohibition rule was checked and not triggered. 3 rules are unresolved because their input data is missing.</span>
         </section>
         <section className="card flex flex-[1_1_520px] flex-col gap-3 border-2 border-dashed border-[#A1261B]">
           <span className="lbl text-[#A1261B]">State example · how a verified prohibition is shown</span>

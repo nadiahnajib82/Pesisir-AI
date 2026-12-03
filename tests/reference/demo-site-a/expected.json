@@ -1,0 +1,45 @@
+{
+  "$comment": "Demo Site A (T-5): the results the mockup shows, expected from the draft demo config and demo data. Illustrative, not verified. T-6, T-11, T-12 and T-13 must reproduce them.",
+  "dsi": {
+    "evaluations": [
+      { "criterionId": "coastal_vulnerability", "applicability": "yes", "outcome": "conditional" },
+      { "criterionId": "coastal_setback", "applicability": "yes", "outcome": "does_not_meet" },
+      { "criterionId": "land_use_compatibility", "applicability": "yes", "outcome": "meets" },
+      { "criterionId": "environmental_sensitivity", "applicability": "yes", "outcome": "conditional" },
+      { "criterionId": "hazard_exposure", "applicability": "yes", "outcome": "insufficient_information" },
+      { "criterionId": "biodiversity", "applicability": "yes", "outcome": "meets" },
+      { "criterionId": "development_activities", "applicability": "yes", "outcome": "conditional" },
+      { "criterionId": "geological_stability", "applicability": "yes", "outcome": "insufficient_information" },
+      { "criterionId": "aquaculture_zone_fit", "applicability": "no", "outcome": "not_applicable" }
+    ],
+    "dsiPct": 56.7,
+    "coveragePct": 78.9,
+    "counts": { "assessed": 6, "unknown": 2, "notApplicable": 1, "unknownApplicability": 0 }
+  },
+  "rules": {
+    "R-01": "triggered",
+    "R-02": "unresolved",
+    "R-03": "not_triggered",
+    "R-04": "triggered",
+    "R-05": "not_triggered",
+    "R-06": "triggered",
+    "R-07": "triggered",
+    "R-08": "triggered",
+    "R-09": "unresolved",
+    "R-10": "unresolved"
+  },
+  "checklist": {
+    "required": [],
+    "conditional": [
+      { "ruleId": "R-04", "title": "Coastal engineering / hydraulic study", "agency": "JPS" },
+      { "ruleId": "R-06", "title": "Drainage and stormwater assessment", "agency": "JPS / PBT" },
+      { "ruleId": "R-07", "title": "Ecological assessment and consultation", "agency": "Environmental agency" },
+      { "ruleId": "R-08", "title": "Development Proposal Report (LCP)", "agency": "PBT / PLANMalaysia" }
+    ],
+    "to_confirm": [
+      { "ruleId": "R-02", "title": "EIA screening", "agency": "JAS" },
+      { "ruleId": "R-09", "title": "Coastal erosion assessment", "agency": "JPS" },
+      { "ruleId": "R-10", "title": "Geological / geotechnical assessment", "agency": "JMG" }
+    ]
+  }
+}

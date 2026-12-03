@@ -100,7 +100,7 @@ export default function ReportPage() {
             <div>6 assessed · 2 insufficient information · 1 not applicable. Missing: hazard exposure layer, geology layer, socio-economic inputs, sea-level rise layer. These are unscored, not passed.</div>
           </Section>
           <Section title="6. Compliance findings">
-            <div><strong>No verified prohibition applies.</strong> Triggered: R-01 coastal setback (draft), R-04 coastal engineering works (draft). Unresolved: R-02 prescribed activity screening.</div>
+            <div><strong>No verified prohibition applies.</strong> Triggered: R-01 coastal setback, R-04 coastal engineering works, R-06 drainage outfall, R-07 mangrove nearby, R-08 planning application (all draft). Unresolved: R-02 prescribed activity screening, R-09 erosion exposure, R-10 geological instability.</div>
           </Section>
           <Section title="7. Issue · action · agency">
             <Table

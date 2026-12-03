@@ -1,0 +1,177 @@
+{
+  "id": "dsi-criteria",
+  "version": "0.1.0",
+  "status": "draft",
+  "title": {
+    "en": "DSI criteria — draft for the demo (weights illustrative, not agreed)",
+    "ms": "Kriteria DSI — draf untuk demo (pemberat ilustrasi, belum dipersetujui)"
+  },
+  "notes": [
+    "DEMO DRAFT. The nine criteria and weights are the mockup's illustrative values (app/results/scorecard/page.tsx), not agreed methodology (brief §8, §17; T-21).",
+    "Evaluator ids (dsi.<criterion id>) are registered by T-11. Any threshold an evaluator needs is not configured here yet and must come from config, not code.",
+    "Hazard exposure reads sea-level rise and geological stability reads geology. Both layers are deliberately missing in the demo, so both criteria give insufficient information.",
+    "Demo Site A: DSI 56.7% (100 × 42.5 ÷ 75), coverage 78.9% (75 ÷ 95). Checked in tests/reference/demo-site-a.test.ts.",
+    "No bands: the DSI stays numeric and preliminary, with no class label."
+  ],
+  "criteria": [
+    {
+      "id": "coastal_vulnerability",
+      "name": {
+        "en": "Coastal vulnerability",
+        "ms": "Kerentanan pantai"
+      },
+      "category": "pesisirai",
+      "evaluator": "dsi.coastal_vulnerability",
+      "weight": 20,
+      "reviewingAgency": "JPS",
+      "recommendedAction": {
+        "en": "Site-specific coastal review",
+        "ms": "Kajian pantai khusus tapak"
+      },
+      "layers": []
+    },
+    {
+      "id": "coastal_setback",
+      "name": {
+        "en": "Coastal setback",
+        "ms": "Anjakan pantai"
+      },
+      "category": "statutory",
+      "evaluator": "dsi.coastal_setback",
+      "weight": 15,
+      "reviewingAgency": "PBT / JPS",
+      "recommendedAction": {
+        "en": "Revise layout and footprint",
+        "ms": "Semak semula susun atur dan tapak binaan"
+      },
+      "layers": [
+        "setback-zone"
+      ]
+    },
+    {
+      "id": "land_use_compatibility",
+      "name": {
+        "en": "Land-use compatibility",
+        "ms": "Keserasian guna tanah"
+      },
+      "category": "policy",
+      "evaluator": "dsi.land_use_compatibility",
+      "weight": 15,
+      "reviewingAgency": "PBT / PLANMalaysia",
+      "recommendedAction": {
+        "en": "None",
+        "ms": "Tiada"
+      },
+      "layers": [
+        "land-use-zoning"
+      ]
+    },
+    {
+      "id": "environmental_sensitivity",
+      "name": {
+        "en": "Environmental sensitivity",
+        "ms": "Sensitiviti alam sekitar"
+      },
+      "category": "guideline",
+      "evaluator": "dsi.environmental_sensitivity",
+      "weight": 10,
+      "reviewingAgency": "Environmental agency",
+      "recommendedAction": {
+        "en": "Ecological review",
+        "ms": "Kajian ekologi"
+      },
+      "layers": [
+        "sensitive-ecosystems"
+      ]
+    },
+    {
+      "id": "hazard_exposure",
+      "name": {
+        "en": "Hazard exposure",
+        "ms": "Pendedahan bahaya"
+      },
+      "category": "guideline",
+      "evaluator": "dsi.hazard_exposure",
+      "weight": 10,
+      "reviewingAgency": "JPS",
+      "recommendedAction": {
+        "en": "Obtain hazard evidence",
+        "ms": "Dapatkan bukti bahaya"
+      },
+      "layers": [
+        "sea-level-rise"
+      ]
+    },
+    {
+      "id": "biodiversity",
+      "name": {
+        "en": "Biodiversity",
+        "ms": "Biodiversiti"
+      },
+      "category": "pesisirai",
+      "evaluator": "dsi.biodiversity",
+      "weight": 10,
+      "reviewingAgency": "Environmental agency",
+      "recommendedAction": {
+        "en": "None",
+        "ms": "Tiada"
+      },
+      "layers": [
+        "sensitive-ecosystems"
+      ]
+    },
+    {
+      "id": "development_activities",
+      "name": {
+        "en": "Development activities",
+        "ms": "Aktiviti pembangunan"
+      },
+      "category": "professional",
+      "evaluator": "dsi.development_activities",
+      "weight": 5,
+      "reviewingAgency": "JPS / JAS",
+      "recommendedAction": {
+        "en": "Confirm activity details",
+        "ms": "Sahkan butiran aktiviti"
+      },
+      "layers": []
+    },
+    {
+      "id": "geological_stability",
+      "name": {
+        "en": "Geological stability",
+        "ms": "Kestabilan geologi"
+      },
+      "category": "guideline",
+      "evaluator": "dsi.geological_stability",
+      "weight": 10,
+      "reviewingAgency": "JMG",
+      "recommendedAction": {
+        "en": "Obtain geology data",
+        "ms": "Dapatkan data geologi"
+      },
+      "layers": [
+        "geology"
+      ]
+    },
+    {
+      "id": "aquaculture_zone_fit",
+      "name": {
+        "en": "Aquaculture zone fit",
+        "ms": "Kesesuaian zon akuakultur"
+      },
+      "category": "policy",
+      "evaluator": "dsi.aquaculture_zone_fit",
+      "weight": 5,
+      "reviewingAgency": "PBT / Department of Fisheries",
+      "recommendedAction": {
+        "en": "Check aquaculture zoning",
+        "ms": "Semak pengezonan akuakultur"
+      },
+      "layers": [
+        "land-use-zoning"
+      ]
+    }
+  ],
+  "bands": null
+}

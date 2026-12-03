@@ -22,7 +22,7 @@ export function ExplanationToggle() {
       ) : (
         <>
           <span className="pill pill-unk self-start">Standard text · works without AI</span>
-          <p className="m-0 text-sm leading-relaxed text-body">DSI 56.7% (preliminary) with 78.9% coverage. 1 criterion does not meet requirements: coastal setback. 3 criteria are conditional. 2 criteria lack information: geology, hazard exposure. No verified prohibition applies. 1 rule is unresolved.</p>
+          <p className="m-0 text-sm leading-relaxed text-body">DSI 56.7% (preliminary) with 78.9% coverage. 1 criterion does not meet requirements: coastal setback. 3 criteria are conditional. 2 criteria lack information: geology, hazard exposure. No verified prohibition applies. 3 rules are unresolved.</p>
         </>
       )}
       <p className="m-0 text-xs text-muted">Explanations never change scores, add requirements or fill missing data.</p>

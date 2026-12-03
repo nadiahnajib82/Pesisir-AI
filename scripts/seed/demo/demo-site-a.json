@@ -1,0 +1,25 @@
+{
+  "$comment": "Demo Site A (T-5): the assessment input behind the mockup figures. Fictional, demo only. Written by make.ts.",
+  "state": "Negeri Demo",
+  "district": "Daerah Demo Timur",
+  "point": [105.0045204, 6.498642],
+  "site": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [105.0036164, 6.4996367],
+        [105.0054245, 6.4996367],
+        [105.0054245, 6.4976474],
+        [105.0045204, 6.4974484],
+        [105.0036163, 6.4976474],
+        [105.0036164, 6.4996367]
+      ]
+    ]
+  },
+  "developmentType": "tourism",
+  "activities": [
+    "building_near_shoreline",
+    "coastal_engineering_works",
+    "drainage_outfall"
+  ]
+}
