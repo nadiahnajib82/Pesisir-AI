@@ -1,0 +1,541 @@
+{
+  "ui": {
+    "meta": {
+      "title": "PesisirAI · Sokongan keputusan perancangan pantai",
+      "description": "PesisirAI, MVP sokongan keputusan untuk perancangan pantai. Data demo sahaja."
+    },
+    "brand": { "name": "PesisirAI", "tagline": "Rancang Bijak. Lindungi Lebih Baik." },
+    "nav": {
+      "label": "Utama",
+      "home": "Laman utama",
+      "vulnerability": "Kerentanan",
+      "suitability": "Kesesuaian pembangunan",
+      "results": "Keputusan",
+      "report": "Laporan",
+      "data": "Data & kaedah"
+    },
+    "lang": {
+      "group": "Bahasa",
+      "en": "EN",
+      "ms": "BM",
+      "en_name": "English",
+      "ms_name": "Bahasa Melayu",
+      "switch_to": "Tukar ke {language}"
+    },
+    "demo": {
+      "badge": "DEMO",
+      "banner": "Data ilustrasi dan peraturan draf. Bukan penilaian rasmi. Sokongan keputusan awal sahaja: tidak memberikan kebenaran merancang."
+    },
+    "status": {
+      "meets": "Memenuhi",
+      "conditional": "Bersyarat",
+      "does_not_meet": "Tidak memenuhi",
+      "insufficient_information": "Maklumat tidak mencukupi",
+      "not_applicable": "Tidak berkenaan",
+      "unknown": "Tidak diketahui",
+      "unresolved": "Belum diputuskan",
+      "demo": "Demo",
+      "draft": "Draf",
+      "draft_rule": "Peraturan draf",
+      "verified": "Disahkan",
+      "verified_rule": "Peraturan disahkan",
+      "triggered": "Tercetus",
+      "not_triggered": "Tidak tercetus",
+      "prohibited": "Dilarang",
+      "advisory": "Nasihat",
+      "open": "Terbuka",
+      "not_loaded": "Tidak dimuatkan",
+      "data_missing": "Data tiada",
+      "unavailable": "Tidak tersedia"
+    },
+    "common": {
+      "print": "Cetak / simpan PDF",
+      "print_report": "Cetak laporan",
+      "edit_inputs": "Ubah input",
+      "back": "Kembali",
+      "back_to_results": "Kembali ke keputusan",
+      "not_available": "Tidak tersedia",
+      "sample_rows": "Baris contoh dipaparkan dalam bahasa Inggeris sehingga ia dijana oleh enjin penilaian.",
+      "skip_to_content": "Langkau ke kandungan utama"
+    },
+    "site": {
+      "name": "Tapak Demo A · Pelancongan",
+      "line": "[Daerah perintis], [Negeri perintis] · 0.0000, 0.0000 · 4.62 ha · UPZP [ID]",
+      "assessed": "dinilai pada {date}"
+    },
+    "home": {
+      "title": "Mulakan penilaian pantai",
+      "intro": "Pilih lokasi, kemudian pilih perkara yang hendak dinilai. Keputusan menunjukkan sumber, liputan dan batasannya.",
+      "step1": "Langkah 1 · Lokasi",
+      "state": "Negeri",
+      "district": "Daerah",
+      "pilot_state": "[Negeri perintis]",
+      "pilot_district": "[Daerah perintis]",
+      "search": "Cari tempat atau lot",
+      "search_placeholder": "cth. bandar, jalan, nombor lot",
+      "search_soon": "Carian tempat dan lot belum tersedia.",
+      "latitude": "Latitud",
+      "longitude": "Longitud",
+      "or_click": "Atau klik satu titik pada peta.",
+      "step2": "Langkah 2 · Penilaian",
+      "vulnerability_title": "Kerentanan pantai",
+      "vulnerability_desc": "Kerentanan fizikal, biodiversiti dan sosioekonomi bagi unit perancangan zon pantai (UPZP).",
+      "suitability_title": "Kesesuaian pembangunan",
+      "suitability_desc": "Lukis tapak, pilih jenis pembangunan dan dapatkan DSI, saringan pematuhan dan senarai semak penyerahan.",
+      "coverage_label": "Liputan perintis:",
+      "coverage_text": "[kawasan perintis akan disahkan]. Lokasi di luar kawasan bergaris menunjukkan batasan liputan dan bukan keputusan."
+    },
+    "vulnerability": {
+      "page_title": "Kerentanan pantai",
+      "published_ncvi": "NCVI yang diterbitkan",
+      "upzp_scale": "Skala UPZP, bukan peringkat lot",
+      "heading": "UPZP [ID] · [Daerah perintis]",
+      "source": "Sumber: penilaian terbitan RFZPPN-2 · kaedah draf v0.1",
+      "index": "Indeks kerentanan",
+      "classification": "Pengelasan",
+      "unclassified": "Tidak dikelaskan · kaedah draf",
+      "unclassified_note": "Dipaparkan setelah sempadan kelas disahkan",
+      "components": "Komponen",
+      "note_physical": "Geologi, geomorfologi, hakisan, julat pasang surut · 1 input tiada",
+      "note_biodiversity": "Bakau, rumput laut, kawasan dilindungi",
+      "note_socio": "Data penduduk dan infrastruktur tidak dimuatkan. Tidak dianggarkan.",
+      "factors": "Faktor penyumbang",
+      "factor_erosion": "Hakisan aktif di sepanjang dua segmen pantai",
+      "factor_geology": "Geologi lembut dan rendah (aluvium)",
+      "missing_label": "Tiada:",
+      "factor_missing": "lapisan kenaikan aras laut (NAHRIM) · input sosioekonomi",
+      "limitation_label": "Batasan.",
+      "limitation": "Ini ialah skor terbitan bagi keseluruhan unit UPZP. Ia bukan penilaian bebas bagi mana-mana lot individu.",
+      "assess_site": "Nilai pembangunan pada tapak"
+    },
+    "suitability": {
+      "page_title": "Penyediaan tapak pembangunan",
+      "step": "Kesesuaian pembangunan · Langkah 2 daripada 3",
+      "title": "Huraikan cadangan pembangunan",
+      "site_area": "Keluasan tapak",
+      "from_polygon": "{m2} m² · daripada poligon",
+      "no_polygon": "Lukis tapak pada peta",
+      "location": "Lokasi",
+      "development_type": "Jenis pembangunan",
+      "activities": "Aktiviti pembangunan",
+      "notes": "Maklumat tambahan (pilihan)",
+      "notes_placeholder": "cth. bilangan unit, ketinggian bangunan, fasa",
+      "reuse_notice": "Keputusan kerentanan bagi UPZP [ID] akan digunakan semula secara automatik. Anda tidak perlu menjalankan Modul 1 sekali lagi.",
+      "run": "Jalankan penilaian"
+    },
+    "results": {
+      "page_title": "Ringkasan keputusan",
+      "label": "Keputusan kesesuaian pembangunan",
+      "tabs": "Bahagian keputusan",
+      "tab_summary": "Ringkasan",
+      "tab_scorecard": "Kad skor DSI",
+      "tab_compliance": "Pematuhan & tindakan",
+      "tab_checklist": "Senarai semak penyerahan",
+      "key_results": "Keputusan utama",
+      "vulnerability": "Kerentanan pantai",
+      "dsi": "Indeks Kesesuaian Pembangunan",
+      "coverage": "Liputan penilaian",
+      "prohibition": "Status larangan",
+      "unclassified": "Tidak dikelaskan · kaedah draf",
+      "ncvi_scale": "NCVI terbitan · skala UPZP, bukan peringkat lot",
+      "preliminary_partial": "Awal · liputan separa",
+      "no_class_mapping": "Belum ada pemetaan kelas yang disahkan",
+      "coverage_counts": "{assessed} dinilai · {insufficient} maklumat tidak mencukupi · {na} tidak berkenaan",
+      "none_verified": "Tiada yang disahkan",
+      "rules_unresolved": "{count} peraturan belum diputuskan",
+      "draft_cannot_prohibit": "Peraturan draf tidak boleh menetapkan larangan",
+      "overall": "Hasil saringan keseluruhan",
+      "overall_value": "Keputusan awal · tiada kelas diberikan",
+      "overall_reason": "Jalur pengelasan DSI belum disahkan, jadi nilai DSI dan dapatan peraturan dipaparkan tanpa label kesesuaian.",
+      "key_issues": "Isu utama",
+      "issue_setback": "Sebahagian tapak terletak di dalam zon anjakan pantai draf.",
+      "issue_erosion": "Pendedahan kepada hakisan pada segmen pantai bersebelahan. Penilaian khusus tapak dinasihatkan.",
+      "issue_works": "Kerja kejuruteraan pantai dicadangkan. Kajian hidraulik mungkin diperlukan.",
+      "issue_missing": "Lapisan geologi dan bahaya tidak dimuatkan. Kriteria ini tidak diberi skor, bukan dianggap lulus."
+    },
+    "explanation": {
+      "title": "Penerangan dalam bahasa mudah",
+      "source": "Sumber penerangan",
+      "ai": "AI",
+      "standard": "Teks standard",
+      "ai_pill": "Dijana oleh AI daripada keputusan di atas",
+      "standard_pill": "Teks standard · berfungsi tanpa AI",
+      "ai_sample": "Tapak pelancongan ini terletak di pantai yang sedang terhakis, dan sebahagiannya berada di dalam anjakan yang dicadangkan dari pantai. Skor kesesuaian ini ialah keputusan awal dan separa kerana maklumat geologi dan bahaya tiada. Sebelum memohon, berbincang dengan JPS tentang hakisan dan anjakan, dan jangkakan kajian hidraulik pantai bagi jeti yang dirancang.",
+      "standard_sample": "DSI 56.7% (awal) dengan liputan 78.9%. 1 kriteria tidak memenuhi keperluan: anjakan pantai. 3 kriteria bersyarat. 2 kriteria kekurangan maklumat: geologi, pendedahan kepada bahaya. Tiada larangan disahkan yang terpakai. 3 peraturan belum diputuskan.",
+      "footnote": "Penerangan tidak pernah mengubah skor, menambah keperluan atau mengisi data yang tiada."
+    },
+    "scorecard": {
+      "page_title": "Kad skor DSI",
+      "dsi": "DSI (awal)",
+      "coverage": "Liputan",
+      "coverage_formula": "{assessed} dinilai ÷ {applicable} pemberat berkenaan",
+      "criteria": "Kriteria",
+      "assessed": "{count} dinilai",
+      "insufficient": "{count} maklumat tidak mencukupi",
+      "na": "{count} tidak berkenaan",
+      "configuration": "Konfigurasi",
+      "config_version": "Kriteria DSI draf v0.1",
+      "weights_warning": "Pemberat ilustrasi, belum dipersetujui",
+      "show": "Tunjuk",
+      "filter_all": "Semua {count}",
+      "col_criterion": "Kriteria",
+      "col_applies": "Berkenaan",
+      "col_evidence": "Bukti / sumber",
+      "col_outcome": "Hasil",
+      "col_weight": "Pemberat",
+      "col_multiplier": "Pendarab",
+      "col_contribution": "Sumbangan",
+      "col_agency": "Agensi penyemak",
+      "col_action": "Tindakan disyorkan",
+      "yes": "Ya",
+      "no": "Tidak",
+      "total_label": "Kriteria berkenaan yang dinilai",
+      "total_summary": "DSI = {dsi} · liputan {coverage}",
+      "footnote": "Maklumat tidak mencukupi tidak pernah diberi skor sifar: ia kekal dalam penyebut liputan. Kriteria tidak berkenaan dikecualikan daripada DSI dan liputan. DSI yang tinggi tidak pernah membatalkan larangan yang disahkan."
+    },
+    "compliance": {
+      "page_title": "Pematuhan & tindakan",
+      "status_label": "Status larangan · tapak ini",
+      "none_verified": "Tiada larangan disahkan yang terpakai",
+      "status_detail": "1 peraturan larangan draf telah disemak dan tidak tercetus. 3 peraturan belum diputuskan kerana data inputnya tiada.",
+      "example_label": "Contoh keadaan · cara larangan disahkan dipaparkan",
+      "example_title": "Dilarang di bawah kriteria yang terpakai",
+      "example_detail": "[Tajuk peraturan disahkan] · [Dokumen sumber, seksyen] · Pihak berkuasa: [pihak berkuasa pelulus]",
+      "example_dsi": "DSI kekal dipaparkan di sebelahnya:",
+      "example_dsi_value": "DSI 82.0% (awal)",
+      "example_dsi_note": "DSI yang tinggi tidak pernah membatalkan larangan yang disahkan.",
+      "screening": "Saringan pematuhan statutori",
+      "col_rule": "Peraturan",
+      "col_type": "Jenis",
+      "col_severity": "Tahap",
+      "col_result": "Keputusan",
+      "col_verification": "Pengesahan",
+      "col_source": "Sumber",
+      "col_authority": "Pihak berkuasa",
+      "matrix": "Isu → tindakan → agensi",
+      "matrix_note": "Laluan indikatif. Syor operasi mengikut peraturan yang disahkan dan terpakai.",
+      "col_issue": "Isu",
+      "col_raised_by": "Dibangkitkan oleh",
+      "col_action": "Tindakan yang mungkin",
+      "col_referral": "Rujukan indikatif"
+    },
+    "checklist": {
+      "page_title": "Senarai semak penyerahan",
+      "intro_before": "Kajian teknikal, dokumen dan rujukan agensi bagi tapak, jenis pembangunan dan aktiviti ini. Sesuatu item ditandakan",
+      "intro_required": "wajib",
+      "intro_after": "hanya apabila peraturan yang disahkan bagi bidang kuasa ini terpakai. Sentiasa sahkan dengan senarai semak OSC tempatan.",
+      "required": "Wajib",
+      "items": "{count} item",
+      "no_verified": "Belum ada peraturan disahkan yang dimuatkan bagi bidang kuasa ini, jadi tiada item boleh ditandakan wajib.",
+      "conditional": "Bersyarat",
+      "conditional_pill": "{count} item · dicetuskan oleh peraturan draf",
+      "to_confirm": "Perlu disahkan",
+      "to_confirm_pill": "{count} item · data tiada atau peraturan belum diputuskan",
+      "trigger": "Pencetus:",
+      "applies": "Berkenaan:",
+      "source": "Sumber:"
+    },
+    "report": {
+      "page_title": "Laporan A4",
+      "preview": "Pratonton laporan A4 · Tapak Demo A",
+      "preview_note": "2 halaman · keputusan sama seperti di skrin · gunakan pelayar anda untuk menyimpan sebagai PDF",
+      "language_note": "Laporan bercetak akan diterjemahkan dalam bahagian kerja yang seterusnya; halamannya dipaparkan dalam bahasa Inggeris buat masa ini."
+    },
+    "data": {
+      "page_title": "Data & metodologi",
+      "title": "Data & metodologi",
+      "intro": "Setiap keputusan dalam PesisirAI boleh dikesan kembali kepada set data, kaedah dan peraturan yang disenaraikan di sini. Tiada apa-apa yang dianggarkan apabila data tiada.",
+      "methodology": "Metodologi CVI / NCVI",
+      "methodology_version": "Rujukan RFZPPN-2 · v0.1",
+      "methodology_status": "Draf · formula dan kelas perlu disahkan",
+      "dsi": "Konfigurasi DSI",
+      "dsi_version": "Kriteria WMCA · v0.1",
+      "dsi_status": "Draf · pemberat dan jalur belum dipersetujui",
+      "rules": "Peraturan perancangan",
+      "rules_version": "Set peraturan · v0.1 · 10 peraturan",
+      "rules_status": "Draf · 0 disahkan",
+      "datasets": "Set data",
+      "col_dataset": "Set data",
+      "col_custodian": "Penjaga data",
+      "col_format": "Format",
+      "col_version": "Versi / tarikh",
+      "col_coverage": "Liputan",
+      "col_crs": "CRS",
+      "col_licence": "Lesen",
+      "col_status": "Status",
+      "open_items": "Item pengesahan terbuka",
+      "references": "Rujukan",
+      "muo_note": "PesisirAI melengkapi Malaysia Urban Observatory (MUO). Integrasi penuh dirancang untuk fasa kemudian."
+    },
+    "map": {
+      "label": "Peta",
+      "draw_label": "Peta dengan alat lukisan",
+      "loading": "Memuatkan peta…",
+      "layers": "Lapisan",
+      "overview": "Kerentanan UPZP (gambaran keseluruhan)",
+      "legend": "Petunjuk",
+      "basemap": "Peta asas: tiada · data pantai demo sahaja",
+      "unavailable": "Lapisan peta tidak tersedia buat masa ini. Bahagian lain halaman masih berfungsi.",
+      "layer_unavailable": "tidak tersedia",
+      "layer_loading": "memuatkan…",
+      "layer_failed": "gagal dimuatkan",
+      "truncated": "Hanya ciri pertama dipaparkan; zum masuk untuk butiran.",
+      "demo_tag": "demo",
+      "class_n": "Kelas {level}",
+      "unclassified": "Tidak dikelaskan (kaedah draf)",
+      "unclassified_note": "Warna kelas hanya dipaparkan setelah sempadan kelas disahkan.",
+      "ncvi_value": "NCVI terbitan {value}",
+      "ncvi_missing": "Tiada NCVI terbitan",
+      "selected_upzp": "Dipilih: {name}",
+      "pick_point": "Pilih satu titik",
+      "picked_point": "Titik dipilih: {lat}, {lon}",
+      "selected_point": "Titik dipilih",
+      "site": "Tapak yang dilukis",
+      "tools": "Alat lukisan",
+      "draw": "Lukis tapak",
+      "finish": "Selesai",
+      "edit": "Ubah",
+      "done": "Siap",
+      "undo": "Buang bucu",
+      "clear": "Kosongkan",
+      "upload": "Muat naik sempadan",
+      "upload_soon": "Muat naik sempadan belum tersedia.",
+      "draw_hint": "Klik pada peta untuk menambah bucu. Klik dua kali, atau tekan Selesai, untuk menutup bentuk. Esc membatalkan, Backspace membuang bucu terakhir.",
+      "edit_hint": "Seret bucu untuk mengalihkannya. Tekan Siap apabila selesai.",
+      "vertices": "{count} bucu",
+      "area": "{ha} ha",
+      "area_m2": "{m2} m²",
+      "valid": "Poligon sah",
+      "invalid": "Bukan poligon yang sah",
+      "preview_note": "Keluasan ialah pratonton segera; keputusan menggunakan ukuran pelayan.",
+      "zoom_to_data": "Zum ke data"
+    }
+  },
+
+  "development_type": {
+    "residential": "Kediaman",
+    "commercial": "Perniagaan",
+    "industrial": "Perindustrian",
+    "tourism": "Pelancongan",
+    "infrastructure": "Infrastruktur",
+    "aquaculture": "Akuakultur",
+    "reclamation": "Penambakan"
+  },
+  "activity": {
+    "shoreline_building": "Bangunan dalam lingkungan 100 m dari garis pantai",
+    "coastal_engineering_works": "Kerja kejuruteraan pantai (benteng, jeti)",
+    "land_reclamation": "Penambakan tanah",
+    "dredging": "Pengorekan",
+    "drainage_outfall": "Alur keluar saliran ke laut",
+    "mangrove_clearing": "Penebangan bakau"
+  },
+  "layer": {
+    "erosion": "Hakisan",
+    "setback-zone": "Zon anjakan pantai",
+    "land-use-zoning": "Guna tanah dan pengezonan",
+    "sensitive-ecosystems": "Ekosistem sensitif",
+    "geology": "Geologi",
+    "sea-level-rise": "Kenaikan aras laut",
+    "pilot-area": "Liputan perintis",
+    "upzp": "Unit perancangan UPZP",
+    "admin-boundaries": "Sempadan pentadbiran",
+    "cadastral-lots": "Lot kadaster",
+    "place-names": "Nama tempat"
+  },
+  "overlay_op": {
+    "intersects": "bertindih dengan tapak",
+    "within": "tapak terletak di dalamnya",
+    "contains": "di dalam tapak",
+    "distance": "dalam jarak yang ditetapkan"
+  },
+
+  "config": {
+    "dsi": { "weights_total": "{file}: jumlah pemberat DSI ialah {total}, sepatutnya {expected}." }
+  },
+
+  "geo": {
+    "coverage": {
+      "mask_unavailable": "Kawasan liputan perintis tidak dimuatkan, jadi tidak diketahui sama ada lokasi ini diliputi.",
+      "outside_pilot_area": "Lokasi ini berada di luar kawasan liputan perintis."
+    },
+    "layer": {
+      "coverage_unknown": "Tidak disemak: liputan perintis bagi lokasi ini tidak diketahui.",
+      "empty": "Lapisan ini tiada ciri dalam versinya yang ditetapkan.",
+      "no_overlay_op": "Tiada operasi tindihan dikonfigurasikan bagi lapisan ini.",
+      "not_loaded": "Lapisan ini tidak dimuatkan.",
+      "not_pinned": "Lapisan ini telah dimuatkan tetapi tiada versinya ditetapkan untuk digunakan.",
+      "outside_coverage": "Tidak disemak: lokasi berada di luar kawasan liputan perintis."
+    },
+    "layers": {
+      "invalid_id": "Itu bukan id lapisan yang sah.",
+      "invalid_bbox": "Kawasan peta mesti diberikan sebagai barat,selatan,timur,utara.",
+      "unavailable": "Lapisan peta tidak tersedia buat masa ini."
+    },
+    "ring": {
+      "0": "Sempadan luar",
+      "1": "Lubang 1",
+      "2": "Lubang 2",
+      "3": "Lubang 3"
+    },
+    "point": { "invalid_coordinate": "Titik ini bukan longitud dan latitud yang sah." },
+    "polygon": {
+      "invalid": "Sempadan tapak bukan poligon yang sah.",
+      "invalid_coordinate": "{ring|geo.ring} mempunyai bucu yang bukan longitud dan latitud yang sah.",
+      "not_closed": "{ring|geo.ring} tidak tertutup.",
+      "not_single_polygon": "Tapak mestilah satu poligon sahaja.",
+      "rings_intersect": "{ring|geo.ring} bersilang dengan sempadan lain.",
+      "self_intersection": "{ring|geo.ring} bersilang dengan dirinya sendiri.",
+      "too_few_vertices": "{ring|geo.ring} memerlukan sekurang-kurangnya {min} bucu."
+    },
+    "site": { "missing": "Pilih satu titik atau lukis tapak terlebih dahulu." }
+  },
+
+  "upload": {
+    "crs": {
+      "missing": "Fail ini tidak menyatakan sistem koordinat yang digunakan, dan koordinatnya bukan longitud dan latitud. Eksport dalam WGS84 (EPSG:4326) atau sertakan fail .prj.",
+      "unsupported": "Sistem koordinat {crs} tidak disokong. Eksport sempadan dalam WGS84 (EPSG:4326) dan cuba lagi."
+    },
+    "file": {
+      "empty": "Fail ini kosong.",
+      "missing": "Pilih fail sempadan untuk dimuat naik.",
+      "multiple": "Muat naik satu fail pada satu masa ({count} telah dihantar)."
+    },
+    "invalid_coordinates": "Sempadan mempunyai bucu yang koordinatnya bukan nombor.",
+    "multi_part": "Sempadan mempunyai {parts} bahagian berasingan. Muat naik satu poligon sahaja untuk tapak.",
+    "multiple_features": "Fail ini mengandungi {count} bentuk. Muat naik fail yang hanya mengandungi sempadan tapak.",
+    "no_polygon": "Tiada sempadan ditemui dalam fail.",
+    "not_polygon": "Fail ini mengandungi {type}, bukan poligon. Muat naik sempadan tapak sebagai poligon.",
+    "shapefile": { "not_zipped": "Masukkan fail .shp, .shx, .dbf dan .prj shapefile ke dalam satu .zip dan muat naik fail itu." },
+    "too_large": "Fail ini melebihi {maxMb} MB.",
+    "too_many_vertices": "Sempadan mempunyai {count} bucu; maksimum {max} dibenarkan. Ringkaskan dan cuba lagi.",
+    "unreadable": "Fail tidak dapat dibaca sebagai {format}. Pastikan fail tidak rosak.",
+    "unsupported_type": "Muat naik fail GeoJSON (.geojson), KML (.kml) atau shapefile berzip (.zip).",
+    "zip": {
+      "multiple_shapefiles": "Zip ini mengandungi {count} shapefile. Sertakan sempadan tapak sahaja.",
+      "no_shapefile": "Zip ini tidak mengandungi shapefile (.shp).",
+      "too_large": "Kandungan zip terlalu besar untuk diproses."
+    }
+  },
+
+  "cvi": {
+    "component": {
+      "CVIp": "Fizikal (CVIp)",
+      "CVIb": "Biodiversiti (CVIb)",
+      "CVIs": "Sosioekonomi (CVIs)"
+    },
+    "reason": {
+      "no_source_layer": "tiada lapisan sumber dikonfigurasikan",
+      "layer_not_requested": "lapisannya tidak dibaca bagi tapak ini",
+      "layer_unavailable": "lapisannya tidak tersedia",
+      "no_feature_at_site": "tiada ciri di tapak",
+      "attribute_missing": "ciri itu tiada nilai baginya",
+      "unscored_value": "nilai itu tiada dalam jadual skor",
+      "conflicting_values": "ciri di tapak bercanggah dan tiada peraturan untuk menggabungkannya"
+    },
+    "limitation": {
+      "parameter_missing": "{name} ({component|cvi.component}) tiada skor: {reason|cvi.reason}. Ia tidak dianggarkan.",
+      "component_not_configured": "{component|cvi.component} tiada dalam metodologi.",
+      "component_no_parameters": "{component|cvi.component} tidak menyenaraikan sebarang parameter.",
+      "formula_not_defined": "Tiada formula ditakrifkan bagi {component|cvi.component}.",
+      "formula_unknown": "{component|cvi.component}: formula {formulaId} tidak dikenali.",
+      "formula_wrong_component": "{component|cvi.component}: formula {formulaId} adalah milik {formulaComponent|cvi.component}.",
+      "formula_draft": "{component|cvi.component}: formula {formulaId} masih draf dalam metodologi, jadi ia tidak dikira.",
+      "formula_not_verified": "{component|cvi.component}: formula {formulaId} belum disahkan berbanding sumbernya, jadi ia tidak dikira.",
+      "component_incomplete": "{component|cvi.component}: {missing} parameter tiada dan tiada peraturan disahkan bagi input separa, jadi ia tidak dikira.",
+      "formula_no_result": "{component|cvi.component}: formula {formulaId} tidak memberikan keputusan bagi skor ini.",
+      "no_combined_formula": "Metodologi tidak mentakrifkan indeks gabungan, jadi tiada indeks dikira dipaparkan.",
+      "draft_method": "Versi metodologi {version} ialah draf.",
+      "unclassified": "Tiada sempadan kelas yang disahkan: nilai dipaparkan tanpa kelas.",
+      "site_scale": "Dikira daripada lapisan di tapak, bukan pada skala UPZP."
+    },
+    "factor": { "parameter": "{name} ({component|cvi.component}): {value}, skor {score}" },
+    "step": {
+      "parameter": "{component|cvi.component} · parameter {parameterId}",
+      "formula": "{component|cvi.component} · formula {formulaId}",
+      "index": "Indeks kerentanan",
+      "class": "Kelas"
+    }
+  },
+  "ncvi": {
+    "step": { "published": "NCVI terbitan bagi UPZP {upzp} ({document})" },
+    "limitation": {
+      "upzp_scale": "NCVI terbitan terpakai bagi keseluruhan UPZP {upzp}, bukan bagi lot individu.",
+      "not_configured": "Metodologi tidak menamakan sumber bagi NCVI terbitan.",
+      "no_upzp": "Lokasi ini tidak berada di dalam mana-mana UPZP dalam data yang ditetapkan.",
+      "not_published": "UPZP {upzp} tiada NCVI terbitan.",
+      "source_mismatch": "UPZP {upzp} datang daripada set data {datasetId}, tetapi metodologi menjangkakan {expected}.",
+      "demo_data": "Data UPZP {datasetId} {version} ialah data demo.",
+      "unverified_data": "Data UPZP {datasetId} {version} belum disahkan."
+    }
+  },
+
+  "compliance": {
+    "jurisdiction_scope": { "national": "peraturan kebangsaan", "state": "peraturan negeri", "district": "peraturan daerah" },
+    "jurisdiction_level": { "national": "negara", "state": "negeri", "district": "daerah" },
+    "evidence": {
+      "jurisdiction": {
+        "match": "Lokasi berada di dalam kawasan peraturan ({level|compliance.jurisdiction_scope}).",
+        "outside": "Lokasi berada di luar kawasan peraturan ({level|compliance.jurisdiction_scope}).",
+        "unknown": "Tidak diketahui sama ada peraturan terpakai di sini: {level|compliance.jurisdiction_level} lokasi tidak dinyatakan."
+      },
+      "development_type": {
+        "match": "Jenis pembangunan {developmentType|development_type}: diliputi oleh peraturan ini.",
+        "outside": "Jenis pembangunan {developmentType|development_type}: tidak diliputi oleh peraturan ini.",
+        "unknown": "Jenis pembangunan tidak dinyatakan, jadi syarat ini tidak diketahui."
+      },
+      "activity": {
+        "selected": "Aktiviti dipilih: {activity|activity}.",
+        "not_selected": "Aktiviti tidak dipilih: {activity|activity}.",
+        "unknown": "Aktiviti tidak dinyatakan, jadi “{activity|activity}” tidak diketahui."
+      },
+      "layer": {
+        "match": "{layer|layer}: ditemui ({op|overlay_op}).",
+        "no_match": "{layer|layer}: tidak ditemui ({op|overlay_op}).",
+        "unavailable": "{layer|layer}: lapisan tidak tersedia, jadi syarat ini tidak diketahui.",
+        "not_in_context": "{layer|layer}: lapisan tidak disemak bagi lokasi ini, jadi syarat ini tidak diketahui.",
+        "attribute_unknown": "{layer|layer}: satu ciri tiada nilai yang disemak oleh peraturan ini, jadi syarat ini tidak diketahui.",
+        "beyond_search_radius": "{layer|layer}: hanya dicari dalam lingkungan {searchRadiusM} m, jadi syarat ini tidak diketahui.",
+        "overlay_undecided": "{layer|layer}: tindihan yang disimpan tidak dapat menjawab syarat ini, jadi ia tidak diketahui."
+      }
+    },
+    "restriction": {
+      "verified_prohibition": "Dilarang di bawah kriteria yang terpakai (peraturan disahkan)",
+      "potential_restriction_unverified": "Potensi sekatan — belum disahkan",
+      "potential_restriction_unresolved": "Potensi sekatan — belum diputuskan"
+    },
+    "status": { "triggered": "Tercetus", "not_triggered": "Tidak tercetus", "unresolved": "Belum diputuskan" },
+    "severity": { "advisory": "Nasihat", "conditional": "Bersyarat", "prohibited": "Dilarang" },
+    "verification": { "draft": "Peraturan draf", "verified": "Peraturan disahkan" }
+  },
+
+  "dsi": {
+    "evidence": { "not_evaluated": "Belum dinilai: tiada bukti bagi kriteria ini." },
+    "missing": {
+      "insufficient_information": "{name}: maklumat tidak mencukupi untuk memberi skor kepada kriteria ini.",
+      "unknown_applicability": "{name}: tidak diketahui sama ada kriteria ini berkenaan."
+    },
+    "outcome": {
+      "meets": "Memenuhi",
+      "conditional": "Bersyarat",
+      "does_not_meet": "Tidak memenuhi",
+      "insufficient_information": "Maklumat tidak mencukupi",
+      "not_applicable": "Tidak berkenaan"
+    },
+    "category": {
+      "statutory": "Statutori",
+      "policy": "Dasar perancangan yang diterima pakai",
+      "guideline": "Garis panduan teknikal",
+      "professional": "Syor profesional",
+      "pesisirai": "Cadangan PesisirAI"
+    }
+  },
+  "screening": {
+    "outcome": {
+      "potentially_suitable": "Berpotensi sesuai",
+      "conditionally_suitable": "Sesuai secara bersyarat",
+      "significant_constraints": "Kekangan ketara",
+      "prohibited_under_applicable_criteria": "Dilarang di bawah kriteria yang terpakai",
+      "insufficient_information": "Maklumat tidak mencukupi"
+    }
+  }
+}

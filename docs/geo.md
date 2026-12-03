@@ -127,7 +127,7 @@ input keeps its numbers exactly. Tests use Demo Site A's boundary in every forma
 the RSO copies the same to within a micrometre, and the same site context in PostGIS as the
 drawn polygon (`tests/db/upload.test.ts`).
 
-**Message keys** (wording comes with the message catalogues, T-17): `upload.file.missing`,
+**Message keys** (English and Bahasa Melayu wording in `messages/en.json` and `messages/ms.json`): `upload.file.missing`,
 `upload.file.multiple {count}`, `upload.file.empty`, `upload.too_large {maxMb}`,
 `upload.unsupported_type`, `upload.shapefile.not_zipped`, `upload.unreadable {format}`,
 `upload.no_polygon`, `upload.not_polygon {type}`, `upload.multiple_features {count}`,
