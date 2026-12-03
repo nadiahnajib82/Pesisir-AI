@@ -11,6 +11,7 @@ Postgres with PostGIS**. Methodology and rules stay as versioned JSON in git (`d
 | Preview-vs-production guard | [`lib/geo/queries/target.ts`](../lib/geo/queries/target.ts) |
 | Active-version filter | [`lib/geo/queries/pins.ts`](../lib/geo/queries/pins.ts), [`features.ts`](../lib/geo/queries/features.ts) |
 | Demo seed for previews | [`scripts/db-seed-demo.ts`](../scripts/db-seed-demo.ts) (replaced by T-5) |
+| Import pipeline (T-4) | [`scripts/db-import.ts`](../scripts/db-import.ts), [`scripts/import/`](../scripts/import) · how-to in [`docs/data-import.md`](data-import.md) |
 
 ## Rules
 
@@ -78,6 +79,7 @@ The database is the **Vercel-managed** Neon project `Pesisir-AI` (Free plan, Sin
 npm run db:generate   # after editing schema.ts: writes a new migration in drizzle/
 npm run db:migrate    # apply pending migrations to DATABASE_URL
 npm run db:seed       # load the placeholder demo dataset (skipped on production)
+npm run db:import -- manifest.json [--dry-run]   # import one dataset version (docs/data-import.md)
 npm run test:db       # integration tests — DATABASE_URL must be a disposable branch
 ALLOW_DB_ROLLBACK=yes npm run db:rollback-check   # undo every migration, re-apply (throwaway DB only)
 ```

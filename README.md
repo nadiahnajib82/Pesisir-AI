@@ -9,6 +9,7 @@ This repository holds the PesisirAI MVP, built with Next.js 16, React, TypeScrip
 - Build tickets: [docs/tickets/](docs/tickets/README.md)
 - Review process: [docs/REVIEW.md](docs/REVIEW.md)
 - Database (Neon + PostGIS): [docs/database.md](docs/database.md)
+- Importing agency datasets: [docs/data-import.md](docs/data-import.md)
 
 ## Before you write code
 
@@ -30,7 +31,7 @@ The shared rules every ticket follows are in [docs/tickets/README.md](docs/ticke
 | `lib/` | Engines and helpers (`lib/i18n/msg.ts` builds translatable `Msg` values) |
 | `lib/geo/queries/` | Server-only database access (the only place a DB client is allowed) |
 | `drizzle/` | SQL migrations and their rollbacks ([docs/database.md](docs/database.md)) |
-| `scripts/` | Database migrate/seed scripts and the client-bundle check |
+| `scripts/` | Database migrate/seed/import scripts and the client-bundle check |
 | `tests/unit`, `tests/config`, `tests/reference` | Vitest tests (`npm test`) |
 | `tests/db` | Database integration tests (`npm run test:db`, disposable Neon branch only) |
 | `tests/e2e` | Playwright journey tests (T-17) |
@@ -59,6 +60,22 @@ npm run build
 ```
 
 `npm run test:watch` runs the tests in watch mode.
+
+## Importing a dataset
+
+Agency datasets (shapefile, GeoJSON or CSV, in any CRS PostGIS knows, e.g. GDM2000 RSO or
+Cassini) are loaded with one command per dataset version:
+
+```bash
+npm run db:import -- path/to/manifest.json --dry-run   # check everything, save nothing
+npm run db:import -- path/to/manifest.json             # import and seal the new version
+```
+
+The manifest states every `datasets` field (source CRS, `layerId`, `overlayOp`, `usedBy`,
+`attributeMap`, …); the import is refused if any is missing. Features are reprojected to
+EPSG:4326, invalid geometries are repaired (or the import is rejected) and listed in the
+report. A new version changes no results until `data/active.json` pins it in a reviewed
+pull request. Full steps: [docs/data-import.md](docs/data-import.md).
 
 ## Screens
 
