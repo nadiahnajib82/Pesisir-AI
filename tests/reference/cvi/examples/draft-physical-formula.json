@@ -1,0 +1,93 @@
+{
+  "id": "example-draft-physical-formula",
+  "title": "Harness example: the calculated path with the draft physical formula",
+  "status": "example",
+  "source": { "document": "PesisirAI draft demo methodology", "section": "data/cvi/methodology-0.1.0.json" },
+  "reviewer": null,
+  "reviewedOn": null,
+  "notes": [
+    "Not a verified case. Scores are the demo draft's illustrative values.",
+    "Shows what the engine does today: parameters are scored, a missing one stays null, and no component value is produced because the physical formula is still draft and no CVIb, CVIs or combined formula exists.",
+    "Used only to prove the calculated path of the harness runs; verified cases go in ../verified/ (T-21)."
+  ],
+  "methodology": {
+    "version": "0.1.0",
+    "status": "draft",
+    "publishedNcvi": null,
+    "components": [
+      {
+        "component": "CVIp",
+        "name": { "en": "Physical vulnerability", "ms": "Kerentanan fizikal" },
+        "formulaId": "cvi.physical.rfzppn2",
+        "formulaStatus": "draft",
+        "parameters": [
+          {
+            "id": "erosion",
+            "name": { "en": "Shoreline erosion", "ms": "Hakisan pantai" },
+            "sourceLayer": "erosion",
+            "scoring": {
+              "kind": "categories",
+              "attribute": "erosion_class",
+              "categories": [
+                { "value": "critical", "label": { "en": "Critical erosion", "ms": "Hakisan kritikal" }, "score": 5 },
+                { "value": "significant", "label": { "en": "Significant erosion", "ms": "Hakisan ketara" }, "score": 3 },
+                { "value": "acceptable", "label": { "en": "Acceptable erosion", "ms": "Hakisan boleh diterima" }, "score": 1 }
+              ]
+            }
+          },
+          {
+            "id": "geology",
+            "name": { "en": "Geology", "ms": "Geologi" },
+            "sourceLayer": "geology",
+            "scoring": {
+              "kind": "categories",
+              "attribute": "lithology",
+              "categories": [
+                { "value": "alluvium", "label": { "en": "Alluvium", "ms": "Aluvium" }, "score": 5 },
+                { "value": "igneous", "label": { "en": "Igneous rock", "ms": "Batuan igneus" }, "score": 1 }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "component": "CVIb",
+        "name": { "en": "Biodiversity vulnerability", "ms": "Kerentanan biodiversiti" },
+        "formulaId": null,
+        "formulaStatus": "draft",
+        "parameters": [
+          {
+            "id": "mangrove",
+            "name": { "en": "Mangroves and seagrass", "ms": "Bakau dan rumput laut" },
+            "sourceLayer": "sensitive-ecosystems",
+            "scoring": {
+              "kind": "categories",
+              "attribute": "ecosystem",
+              "categories": [{ "value": "mangrove", "label": { "en": "Mangrove", "ms": "Bakau" }, "score": 4 }]
+            }
+          }
+        ]
+      }
+    ],
+    "classification": null
+  },
+  "site": {
+    "layers": {
+      "erosion": { "status": "intersects", "attributes": { "erosion_class": "critical" } },
+      "geology": { "status": "unavailable" },
+      "sensitive-ecosystems": { "status": "clear" }
+    },
+    "upzp": null
+  },
+  "expected": {
+    "calculated": {
+      "index": null,
+      "classLevel": null,
+      "components": [
+        { "component": "CVIp", "value": null, "parameters": { "erosion": 5, "geology": null }, "missing": ["geology"] },
+        { "component": "CVIb", "value": null, "parameters": { "mangrove": null }, "missing": ["mangrove"] },
+        { "component": "CVIs", "value": null, "parameters": {}, "missing": [] }
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "example-demo-upzp-published",
+  "title": "Harness example: Demo Site A reads its UPZP's published NCVI",
+  "status": "example",
+  "source": { "document": "PesisirAI demo seed data (T-5)", "section": "data/demo, DEMO-UPZP-04" },
+  "reviewer": null,
+  "reviewedOn": null,
+  "notes": [
+    "Not a verified case. 2.84 is the demo seed's illustrative value, not a published RFZPPN-2 figure.",
+    "Used only to prove the published path of the harness runs; verified cases go in ../verified/ (T-21)."
+  ],
+  "methodology": {
+    "version": "0.1.0",
+    "status": "draft",
+    "publishedNcvi": {
+      "layerId": "upzp",
+      "attribute": "ncvi_value",
+      "reference": { "document": "DEMO: illustrative stand-in for the UPZP NCVI values published in RFZPPN-2, Jilid 2" }
+    },
+    "components": [],
+    "classification": null
+  },
+  "site": {
+    "layers": {},
+    "upzp": {
+      "code": "DEMO-UPZP-04",
+      "datasetId": "upzp",
+      "ncvi": { "value": 2.84, "reference": "DEMO: illustrative value, not a published RFZPPN-2 figure" }
+    }
+  },
+  "expected": {
+    "published": { "index": 2.84, "classLevel": null },
+    "decimals": 2
+  }
+}
