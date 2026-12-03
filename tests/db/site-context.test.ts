@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { loadActiveConfig } from '@/lib/config';
 import { layerRequestsFromConfig } from '@/lib/geo/requests';
-import { layerCollection, listPinnedLayers, upzpOverview } from '@/lib/geo/queries/layers';
+import { isLayerLoaded, layerCollection, listPinnedLayers, upzpOverview } from '@/lib/geo/queries/layers';
 import { loadSiteContext } from '@/lib/geo/queries/site';
 import type { AssessmentInput, LayerFinding, SiteContext } from '@/types';
 import { DEMO_DIR, seedDemo } from '@/scripts/seed/demo-seed';
@@ -166,6 +166,9 @@ describe('map layers (endpoint data)', () => {
   it('returns null for a layer with no pinned version, so the map shows it as unavailable', async () => {
     expect(await layerCollection(db, 'geology', config.datasets)).toBeNull();
     expect(await layerCollection(db, 'setback-zone', pinsWithout('setback-zone'))).toBeNull();
+    // The endpoint tells the two apart, like the site context does.
+    expect(await isLayerLoaded(db, 'geology')).toBe(false);
+    expect(await isLayerLoaded(db, 'setback-zone')).toBe(true);
   });
 
   it('serves the UPZP overview with published NCVI and no class under the draft methodology', async () => {

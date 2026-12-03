@@ -71,6 +71,12 @@ export async function listPinnedLayers(db: SqlExecutor, pins: DatasetPins, layer
   }));
 }
 
+/** True if any dataset version, pinned or not, carries this layer id. Tells "not loaded" from "not pinned". */
+export async function isLayerLoaded(db: SqlExecutor, layerId: string): Promise<boolean> {
+  const { rows } = await db.execute(sql`SELECT EXISTS (SELECT 1 FROM datasets WHERE layer_id = ${layerId}) AS loaded`);
+  return rows[0]?.loaded === true;
+}
+
 const envelope = (bbox: Bbox) => sql`ST_MakeEnvelope(${bbox[0]}, ${bbox[1]}, ${bbox[2]}, ${bbox[3]}, 4326)`;
 
 /** Display features of one layer's pinned version, optionally inside a bbox. Exposed for tests. */
