@@ -24,10 +24,10 @@ const db = drizzle({ client });
 const config = loadActiveConfig();
 const AT = '2026-12-04T03:00:00.000Z';
 
-const parsed = parseAssessmentInput({
-  ...(JSON.parse(readFileSync(join(DEMO_DIR, 'demo-site-a.json'), 'utf8')) as AssessmentInput),
-  notes: 'private remarks that must never be stored',
-});
+// The seed file's `$comment` is documentation, not an input field: the strict schema (T-20) refuses it.
+const demoInput = JSON.parse(readFileSync(join(DEMO_DIR, 'demo-site-a.json'), 'utf8')) as AssessmentInput & { $comment?: string };
+delete demoInput.$comment;
+const parsed = parseAssessmentInput({ ...demoInput, notes: 'private remarks that must never be stored' });
 if (!parsed.ok) throw new Error('Demo Site A input does not validate');
 const siteA = parsed.input;
 

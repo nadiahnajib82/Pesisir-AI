@@ -15,10 +15,12 @@ import { getDb } from '@/lib/geo/queries/db';
 import { errorResponse, LAYER_CACHE_HEADERS, unavailableResponse } from '@/lib/geo/queries/http';
 import { isLayerLoaded, layerCollection } from '@/lib/geo/queries/layers';
 
+// The context is typed by hand (Next 16's async params) rather than with the generated
+// RouteContext, so tests can import this file under Vitest's type check (as /api/assessments/[id]).
 const ROUTE = '/api/layers/[layerId]';
 const QUERY = z.strictObject({ bbox: z.string().optional() });
 
-export const GET = withRoute(ROUTE, async (request: Request, ctx: RouteContext<'/api/layers/[layerId]'>): Promise<Response> => {
+export const GET = withRoute(ROUTE, async (request: Request, ctx: { params: Promise<{ layerId: string }> }): Promise<Response> => {
   await connection();
   const { layerId } = await ctx.params;
   if (!isLayerId(layerId)) return errorResponse(400, msg('geo.layers.invalid_id'));
