@@ -172,7 +172,8 @@
       "standard_sample": "DSI 56.7% (preliminary) with 78.9% coverage. 1 criterion does not meet requirements: coastal setback. 3 criteria are conditional. 2 criteria lack information: geology, hazard exposure. No verified prohibition applies. 3 rules are unresolved.",
       "footnote": "Explanations never change scores, add requirements or fill missing data.",
       "ai_loading": "Preparing the AI explanation…",
-      "ai_unavailable": "The AI explanation is not available, so the standard text is shown."
+      "ai_unavailable": "The AI explanation is not available, so the standard text is shown.",
+      "loading": "Loading the explanation…"
     },
     "scorecard": {
       "page_title": "DSI scorecard",

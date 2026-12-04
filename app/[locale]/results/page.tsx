@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { ExplanationToggle, type ExplainRequest } from "@/components/results/ExplanationToggle";
 import { Card, CheckIcon, Eyebrow, Meter, SectionTitle, StatCard, StatusPill, type StatusKind } from "@/components/ui";
@@ -33,11 +34,16 @@ async function explanationFor(searchParams: Record<string, string | string[] | u
   return page.ok ? { fallback: buildFallback(page.result), request } : null;
 }
 
+/** Reads the URL, so it renders inside a Suspense boundary (Next.js 16 Cache Components). */
+async function Explanation({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const explanation = await explanationFor(await searchParams);
+  return <ExplanationToggle fallback={explanation?.fallback} request={explanation?.request} />;
+}
+
 export default async function ResultsSummaryPage({ params, searchParams }: PageProps<"/[locale]/results">) {
   const locale = await localeParam(params);
   if (!locale) notFound();
   const t = getTranslator(locale);
-  const explanation = await explanationFor(await searchParams);
   return (
     <>
       <section aria-label={t("ui.results.key_results")} className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
@@ -77,7 +83,9 @@ export default async function ResultsSummaryPage({ params, searchParams }: PageP
             </div>
           ))}
         </Card>
-        <ExplanationToggle fallback={explanation?.fallback} request={explanation?.request} />
+        <Suspense fallback={<ExplanationToggle loading />}>
+          <Explanation searchParams={searchParams} />
+        </Suspense>
       </div>
     </>
   );

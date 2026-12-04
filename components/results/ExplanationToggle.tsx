@@ -19,7 +19,16 @@ export type ExplainRequest = { a: string } | { saved: string };
 
 type AiState = { status: "loading" } | { status: "ready"; text: string } | { status: "unavailable" };
 
-export function ExplanationToggle({ fallback = null, request = null }: { fallback?: FallbackExplanation | null; request?: ExplainRequest | null }) {
+export function ExplanationToggle({
+  fallback = null,
+  request = null,
+  loading = false,
+}: {
+  fallback?: FallbackExplanation | null;
+  request?: ExplainRequest | null;
+  /** Placeholder while the page loads the result: no sample figures, no toggle. */
+  loading?: boolean;
+}) {
   const t = useT();
   const sample = fallback === null;
   const [ai, setAi] = useState<AiState>(() => (request && !sample ? { status: "loading" } : { status: "unavailable" }));
@@ -48,6 +57,15 @@ export function ExplanationToggle({ fallback = null, request = null }: { fallbac
       });
     return () => controller.abort();
   }, [sample, requestKey, locale]);
+
+  if (loading) {
+    return (
+      <Card as="section" className="flex flex-[1_1_360px] flex-col gap-3">
+        <SectionTitle>{t("ui.explanation.title")}</SectionTitle>
+        <p role="status" className="m-0 text-sm text-muted">{t("ui.explanation.loading")}</p>
+      </Card>
+    );
+  }
 
   const aiReady = sample || ai.status === "ready";
   const showAi = mode === "ai" && aiReady;

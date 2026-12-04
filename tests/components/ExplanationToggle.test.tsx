@@ -62,6 +62,14 @@ describe('ExplanationToggle', () => {
     expect(screen.getByText('Dijana oleh AI daripada keputusan di atas')).toBeTruthy();
   });
 
+  it('shows a loading placeholder, without sample figures, while the page loads the result', () => {
+    renderIn('ms', <ExplanationToggle loading />);
+    expect(screen.getByRole('status').textContent).toBe('Memuatkan penerangan…');
+    expect(screen.queryByText(/56\.7/)).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('shows the sample texts and calls nothing without a result', () => {
     renderIn('en', <ExplanationToggle />);
     expect(fetchMock).not.toHaveBeenCalled();

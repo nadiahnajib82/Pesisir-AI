@@ -172,7 +172,8 @@
       "standard_sample": "DSI 56.7% (awal) dengan liputan 78.9%. 1 kriteria tidak memenuhi keperluan: anjakan pantai. 3 kriteria bersyarat. 2 kriteria kekurangan maklumat: geologi, pendedahan kepada bahaya. Tiada larangan disahkan yang terpakai. 3 peraturan belum diputuskan.",
       "footnote": "Penerangan tidak pernah mengubah skor, menambah keperluan atau mengisi data yang tiada.",
       "ai_loading": "Menyediakan penerangan AI…",
-      "ai_unavailable": "Penerangan AI tidak tersedia, jadi teks standard dipaparkan."
+      "ai_unavailable": "Penerangan AI tidak tersedia, jadi teks standard dipaparkan.",
+      "loading": "Memuatkan penerangan…"
     },
     "scorecard": {
       "page_title": "Kad skor DSI",
