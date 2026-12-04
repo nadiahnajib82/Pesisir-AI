@@ -85,7 +85,7 @@ description).
 
 `/api/explain` (T-16) wraps its provider call in `runWithAiBudget` (`lib/api/ai-guard.ts`):
 
-1. **AI off** (no `AI_PROVIDER_API_KEY`, or a cap of 0): the provider is not called.
+1. **AI off** (no `AI_PROVIDER_API_KEY`, no `AI_USAGE_SALT` of at least 16 characters, or a cap of 0): the provider is not called.
 2. **Reserve a slot** in the `ai_usage` table, in one SQL statement: one from the caller's daily
    allowance, then one from the site-wide daily cap. Postgres locks each counter row while it is
    updated, so concurrent requests queue and **the daily cap cannot be passed**
@@ -111,7 +111,7 @@ about 2,000 tokens, that is at most about 520,000 tokens a day.
 | `AI_PER_IP_DAILY_LIMIT` | 20 | 200 | AI calls per day, per caller |
 | `AI_TIMEOUT_MS` | 8,000 | 15,000 | Provider call deadline |
 | `AI_MAX_OUTPUT_TOKENS` | 600 | 2,000 | Largest answer per call |
-| `AI_USAGE_SALT` | empty | — | Secret salt for IP hashes; set a long random value |
+| `AI_USAGE_SALT` | unset (AI off) | — | Secret salt for IP hashes, at least 16 characters; **required** for AI to run |
 
 A missing, malformed or over-ceiling cap **turns AI off** rather than lifting the limit. Change a
 value in Vercel → Settings → Environment Variables, then redeploy.

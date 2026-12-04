@@ -10,7 +10,7 @@
 // removing the limit, and the interface shows the template text instead (ARCHITECTURE.md §10).
 
 export interface AiLimits {
-  /** False when there is no provider key or the cap is 0: every request gets the fallback text. */
+  /** False without a provider key, an IP salt, or a cap of at least 1: every request gets the fallback text. */
   enabled: boolean;
   /** Most AI calls the whole site may make per day (Malaysia time). */
   dailyCap: number;
@@ -20,9 +20,12 @@ export interface AiLimits {
   timeoutMs: number;
   /** Largest answer the provider may return per call. */
   maxOutputTokens: number;
-  /** Server-only salt for hashing caller IPs. */
+  /** Server-only salt for hashing caller IPs. Required: without it, stored IP hashes could be reversed. */
   ipSalt: string;
 }
+
+/** Shortest accepted `AI_USAGE_SALT`. */
+export const MIN_SALT_CHARS = 16;
 
 export const AI_LIMIT_DEFAULTS = {
   dailyCap: 200,
@@ -64,9 +67,10 @@ export function readAiLimits(env: AiEnv): AiLimits {
     // A broken timeout or token setting falls back to the default, which is itself a limit.
     timeoutMs: timeout && timeout > 0 ? timeout : AI_LIMIT_DEFAULTS.timeoutMs,
     maxOutputTokens: tokens && tokens > 0 ? tokens : AI_LIMIT_DEFAULTS.maxOutputTokens,
-    ipSalt: env.AI_USAGE_SALT ?? '',
+    ipSalt: env.AI_USAGE_SALT?.trim() ?? '',
     enabled: false,
   };
-  limits.enabled = hasKey && limits.dailyCap >= 1 && limits.perIpDailyLimit >= 1;
+  // No salt → unsalted IPv4 hashes could be reversed by trying every address, so AI stays off.
+  limits.enabled = hasKey && limits.ipSalt.length >= MIN_SALT_CHARS && limits.dailyCap >= 1 && limits.perIpDailyLimit >= 1;
   return limits;
 }
