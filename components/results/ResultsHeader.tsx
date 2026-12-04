@@ -29,7 +29,7 @@ export function ResultsHeader() {
           <Eyebrow>{t("ui.results.label")}</Eyebrow>
           <PageTitle>{site.title}</PageTitle>
           <span className="text-[13px] text-muted">
-            {site.line} · {t("ui.site.assessed", { date: formatDate(result.provenance.assessedAt, t.locale) })}
+            <span data-fact="site-line">{site.line}</span> · {t("ui.site.assessed_label")} <span data-fact="assessed">{formatDate(result.provenance.assessedAt, t.locale)}</span>
           </span>
           {result.provenance.isDemo && <StatusPill status="demo" className="self-start">{t("ui.results.demo_inputs")}</StatusPill>}
         </div>

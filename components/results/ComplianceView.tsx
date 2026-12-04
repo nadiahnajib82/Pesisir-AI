@@ -90,7 +90,7 @@ export function ComplianceView() {
             </thead>
             <tbody>
               {compliance.findings.map((f) => (
-                <tr key={f.ruleId}>
+                <tr key={f.ruleId} data-fact={`rule:${f.ruleId}`} data-value={f.status}>
                   <td>
                     <strong>{f.ruleId} · {t.msg(f.title)}</strong>
                     <div className="text-xs text-muted">{t.msg(f.description)}</div>

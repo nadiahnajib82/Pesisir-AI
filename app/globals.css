@@ -176,4 +176,9 @@ body {
   .print-sheet { box-shadow: none !important; max-width: none !important; padding: 0 !important; }
   .avoid-break, tr { break-inside: avoid; }
   thead { display: table-header-group; }
+  tfoot { display: table-footer-group; }
+  /* The report's frame: its header (with the demo banner) and footer repeat on every page. */
+  .report-frame > thead, .report-frame > tfoot { break-inside: avoid; }
+  .report-frame > tbody > tr { break-inside: auto; }
+  .report-frame > tbody > tr.avoid-break { break-inside: avoid; }
 }

@@ -58,11 +58,11 @@
       "skip_to_content": "Skip to main content"
     },
     "site": {
-      "assessed": "assessed {date}",
       "title_type": "{type} · {district}",
       "title_place": "Location in {district}",
       "area": "{ha} ha",
-      "upzp": "UPZP {code}"
+      "upzp": "UPZP {code}",
+      "assessed_label": "assessed"
     },
     "home": {
       "title": "Start a coastal assessment",
@@ -187,7 +187,8 @@
         "conditional": "Conditional",
         "unknown": "Information missing"
       },
-      "none_open": "No assessment is open yet. Choose a location on the home screen to start one."
+      "none_open": "No assessment is open yet. Choose a location on the home screen to start one.",
+      "limitations": "Limitations"
     },
     "explanation": {
       "title": "Plain-language explanation",
@@ -288,9 +289,65 @@
     },
     "report": {
       "page_title": "A4 report",
-      "preview": "A4 report preview · Demo Site A",
-      "preview_note": "2 pages · same results as the screens · use your browser to save as PDF",
-      "language_note": "The printed report is translated in a later part of this work; its pages are shown in English for now."
+      "preview": "A4 report preview · {site}",
+      "preview_note": "The same result as the screens, in this language. Use Print to save it as a PDF.",
+      "title": "Coastal Development Assessment",
+      "subtitle": "PesisirAI preliminary decision support · {date} · Ref {ref}",
+      "footer": "Preliminary decision support only. Not planning approval and not an official compliance assessment.",
+      "s_site": "1. Site",
+      "s_map": "2. Location map and constraints",
+      "s_vulnerability": "3. Coastal vulnerability",
+      "s_dsi": "4. Development Suitability Index",
+      "s_coverage": "5. Coverage, missing information and limitations",
+      "s_outcome": "6. Overall screening outcome",
+      "s_compliance": "7. Compliance findings",
+      "s_actions": "8. Issue · action · agency",
+      "s_checklist": "9. Technical studies and submission checklist",
+      "s_explanation": "10. Plain-language explanation (standard text)",
+      "s_sources": "11. Sources and versions",
+      "s_statement": "12. Statement",
+      "location": "Location",
+      "coordinates": "Coordinates",
+      "area": "Area",
+      "area_value": "{ha} ha ({m2} m²)",
+      "development": "Development",
+      "activities": "Activities",
+      "spatial_unit": "Spatial unit",
+      "supported_area": "Inside the pilot area",
+      "assessed": "Assessed",
+      "not_given": "not given",
+      "none": "none",
+      "scale": {
+        "national": "national",
+        "state": "state",
+        "upzp": "UPZP",
+        "site": "site"
+      },
+      "tri": {
+        "yes": "yes",
+        "no": "no",
+        "unknown": "unknown"
+      },
+      "map_label": "Site location with constraint layers",
+      "map_caption": "Site boundary or point, with these layers where loaded: {layers}. Display shapes only; results use full-resolution data.",
+      "map_unavailable": "The map could not be drawn in this browser, so it is not included in the printout.",
+      "index": "Index",
+      "class": "Class",
+      "source": "Source",
+      "publication": "Publication",
+      "col_w": "W",
+      "col_r": "R",
+      "col_wr": "W×R",
+      "dsi_note": "Weights from {config} ({status}).",
+      "limitations": "Limitations:",
+      "col_item": "Item",
+      "col_group": "Status",
+      "col_agency": "Agency",
+      "checklist_note": "An item is required only when a verified rule for this jurisdiction applies. Confirm with the local OSC checklist.",
+      "matrix": "Issue-action matrix",
+      "dataset": "Dataset {id} v{version} · {status}",
+      "result_id": "Result reference: {id}",
+      "statement": "This report gives preliminary decision support only. It does not grant planning approval and is not an official PLANMalaysia compliance assessment. Unknown or missing information is shown as such and never scored as a pass. Demonstration data and draft rules are used where marked."
     },
     "data": {
       "page_title": "Data & methodology",

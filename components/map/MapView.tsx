@@ -46,6 +46,13 @@ export interface MapViewProps {
   zoomTo?: SitePolygon | { type: "Point"; coordinates: LonLat } | null;
   /** Draw mode: put this polygon in the drawing tool, ready to edit, whenever a new one is passed. */
   loadSite?: SitePolygon | null;
+  /**
+   * Called with a PNG of the map each time it finishes drawing (MapLibre `idle`). The A4 report
+   * prints this image, because a WebGL canvas does not print reliably.
+   */
+  onSnapshot?: (png: string) => void;
+  /** Only the map: no layer panel, legend, tools or zoom buttons (the report draws its own legend). */
+  bare?: boolean;
 }
 
 // MapLibre 6 looks for its worker next to its own module file, which the bundler does not
@@ -70,7 +77,7 @@ function fit(map: MlMap, b: Bounds | null) {
 
 const fmt = (n: number, locale: string, digits: number) => n.toLocaleString(locale === "ms" ? "ms-MY" : "en-MY", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-export function MapView({ label, mode = "view", overview: showOverviewProp = false, defaultLayers = [], point = null, onPointChange, onSiteChange, site = null, zoomTo = null, loadSite = null }: MapViewProps) {
+export function MapView({ label, mode = "view", overview: showOverviewProp = false, defaultLayers = [], point = null, onPointChange, onSiteChange, site = null, zoomTo = null, loadSite = null, onSnapshot, bare = false }: MapViewProps) {
   const t = useT();
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
@@ -109,6 +116,14 @@ export function MapView({ label, mode = "view", overview: showOverviewProp = fal
     }
   });
   const isEditing = useEffectEvent(() => draw.mode === "editing");
+  const emitSnapshot = useEffectEvent((map: MlMap) => {
+    if (!onSnapshot) return;
+    try {
+      onSnapshot(map.getCanvas().toDataURL("image/png"));
+    } catch {
+      // A tainted or lost canvas: the report prints its "map not available" note instead.
+    }
+  });
 
   useEffect(() => {
     const el = container.current;
@@ -120,9 +135,12 @@ export function MapView({ label, mode = "view", overview: showOverviewProp = fal
       zoom: MALAYSIA_VIEW.zoom,
       attributionControl: false,
       doubleClickZoom: mode !== "draw",
+      // Needed to read the drawn map back as an image for the printed report.
+      canvasContextAttributes: { preserveDrawingBuffer: Boolean(onSnapshot) },
     });
     mapRef.current = map;
-    map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+    if (!bare) map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+    map.on("idle", () => emitSnapshot(map));
     map.getCanvas().setAttribute("aria-label", label);
 
     map.on("load", () => {
@@ -317,6 +335,8 @@ export function MapView({ label, mode = "view", overview: showOverviewProp = fal
       <div className="absolute inset-0">
         <div ref={container} role="region" aria-label={label} className="h-full w-full" />
       </div>
+      {bare ? null : (
+      <>
 
       <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-3 pr-12">
         <details open className="card pointer-events-auto w-[260px] max-w-full px-4 py-3">
@@ -387,6 +407,8 @@ export function MapView({ label, mode = "view", overview: showOverviewProp = fal
           )}
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }
