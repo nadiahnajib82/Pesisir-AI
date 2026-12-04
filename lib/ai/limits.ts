@@ -42,9 +42,9 @@ export const AI_LIMIT_CEILINGS = {
   maxOutputTokens: 2_000,
 } as const;
 
-export type AiEnv = Partial<
-  Record<'AI_PROVIDER_API_KEY' | 'AI_DAILY_CAP' | 'AI_PER_IP_DAILY_LIMIT' | 'AI_TIMEOUT_MS' | 'AI_MAX_OUTPUT_TOKENS' | 'AI_USAGE_SALT', string>
->;
+/** The environment (or a test object). Read: AI_PROVIDER_API_KEY, AI_DAILY_CAP, AI_PER_IP_DAILY_LIMIT,
+ * AI_TIMEOUT_MS, AI_MAX_OUTPUT_TOKENS, AI_USAGE_SALT. Indexed so `process.env` fits. */
+export type AiEnv = Readonly<Record<string, string | undefined>>;
 
 /** A whole number from 0 to `max`; unset → `fallback`; malformed or out of range → null. */
 function wholeNumber(raw: string | undefined, fallback: number, max: number): number | null {
