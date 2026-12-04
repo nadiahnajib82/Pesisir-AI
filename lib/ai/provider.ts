@@ -14,7 +14,11 @@ import type { ChatMessage } from './prompt';
 
 export const GATEWAY_URL = 'https://ai-gateway.vercel.sh/v1/chat/completions';
 export const DEFAULT_MODEL = 'anthropic/claude-haiku-5.5';
-/** Short on purpose: the template text is already on screen while the reader waits. */
+/**
+ * Fallback defaults only. /api/explain always passes T-20's live values (AI_TIMEOUT_MS,
+ * AI_MAX_OUTPUT_TOKENS via lib/ai/limits), so tune those in Vercel, not these.
+ * Short on purpose: the template text is already on screen while the reader waits.
+ */
 export const TIMEOUT_MS = 8000;
 /** Enough for ~200 words in either language, and a ceiling on cost per call. */
 export const MAX_OUTPUT_TOKENS = 600;
