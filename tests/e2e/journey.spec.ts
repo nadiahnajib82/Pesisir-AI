@@ -1,17 +1,20 @@
 // The core journey (T-17): select a site → draw a polygon → run → view results → open the report.
 // Runs against a deployed site with the demo seed (a Vercel preview) or a local `next start`.
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+import { expect, test } from './fixtures';
 
 /** Demo Site A's point (scripts/seed/demo/demo-site-a.json), inside the demo pilot area. */
 const SITE_A = { lat: '6.498642', lon: '105.0045204' };
 
 /** Draws a small square around the middle of the map and finishes it with the toolbar. */
 async function drawSquare(page: Page) {
-  const map = page.getByRole('region', { name: 'Map with drawing tools' }).last();
-  await expect(map).toBeVisible();
-  // Wait until MapLibre has drawn (the canvas exists and the map has settled).
-  const canvas = map.locator('canvas');
+  // MapLibre's canvas carries the map's label itself (role "region").
+  const canvas = page.locator('canvas.maplibregl-canvas');
   await expect(canvas).toBeVisible();
+  await expect(canvas).toHaveAttribute('aria-label', 'Map with drawing tools');
+  // Let the map settle on the point before drawing.
+  await page.waitForTimeout(1500);
   const box = (await canvas.boundingBox())!;
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;

@@ -9,6 +9,10 @@ name: E2E on Vercel preview
 
 on:
   pull_request:
+    # Documentation-only changes need no browser journey.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
 
 concurrency:
   group: e2e-${{ github.ref }}
@@ -42,6 +46,7 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           PR: ${{ github.event.pull_request.number }}
           BRANCH: ${{ github.head_ref }}
+          TEAM: ${{ vars.VERCEL_TEAM_SLUG }}
         run: |
           for i in $(seq 1 90); do
             state=$(gh api "repos/$REPO/commits/$SHA/statuses" --jq '[.[] | select(.context == "Vercel")][0].state // "missing"')
@@ -56,8 +61,10 @@ jobs:
             | sed -n 's/^\[vc\]: #[^:]*:\(.*\)$/\1/p' | head -1 | base64 -d 2>/dev/null \
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const p=JSON.parse(s).projects.find(x=>x.name==="pesisir-ai");process.stdout.write(p?.previewUrl??"")}catch{}})')
           if [ -z "$url" ]; then
+            # Branch alias; the Vercel team slug comes from the repository variable VERCEL_TEAM_SLUG.
+            [ -n "$TEAM" ] || { echo "::error::No preview URL in the Vercel comment and no VERCEL_TEAM_SLUG variable for the branch alias."; exit 1; }
             slug=$(echo "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g')
-            url="pesisir-ai-git-${slug}-millenial-aunty.vercel.app"
+            url="pesisir-ai-git-${slug}-${TEAM}.vercel.app"
           fi
           echo "url=https://${url#https://}" >> "$GITHUB_OUTPUT"
           echo "Preview: https://${url#https://}"

@@ -4,11 +4,10 @@
 //   npm run build && npm start & npm run test:e2e                # local, http://localhost:3000
 //
 // A preview behind Vercel Deployment Protection needs VERCEL_AUTOMATION_BYPASS_SECRET (Project →
-// Settings → Deployment Protection → Protection Bypass for Automation); it is sent as a header.
+// Settings → Deployment Protection → Protection Bypass for Automation). tests/e2e/fixtures.ts sends
+// it only to the site under test, never to other hosts.
 // E2E_CHROME_PATH runs an installed Chrome instead of Playwright's own download.
 import { defineConfig, devices } from '@playwright/test';
-
-const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -18,7 +17,6 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:3000',
-    extraHTTPHeaders: bypass ? { 'x-vercel-protection-bypass': bypass, 'x-vercel-set-bypass-cookie': 'true' } : undefined,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     viewport: { width: 1440, height: 900 },
