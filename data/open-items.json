@@ -1,7 +1,7 @@
 {
   "id": "open-items",
   "status": "draft",
-  "updated": "2026-12-02",
+  "updated": "2026-12-04",
   "items": [
     {
       "id": "cvi-methodology",
@@ -11,9 +11,9 @@
       },
       "holds": "data/cvi/",
       "state": "open",
-      "owner": null,
-      "agency": null,
-      "targetDate": null,
+      "owner": "Nadiah Najib (project lead)",
+      "agency": "PLANMalaysia (RFZPPN-2); JPS for coastal data",
+      "targetDate": "2027-03-31",
       "resolvedBy": null
     },
     {
@@ -24,9 +24,9 @@
       },
       "holds": "data/dsi/",
       "state": "open",
-      "owner": null,
-      "agency": null,
-      "targetDate": null,
+      "owner": "Nadiah Najib (project lead)",
+      "agency": "PLANMalaysia",
+      "targetDate": "2027-03-31",
       "resolvedBy": null
     },
     {
@@ -37,9 +37,9 @@
       },
       "holds": "datasets table + data/active.json",
       "state": "open",
-      "owner": null,
-      "agency": null,
-      "targetDate": null,
+      "owner": "Nadiah Najib (project lead)",
+      "agency": "PLANMalaysia; JUPEM / MaCGDI",
+      "targetDate": "2027-03-31",
       "resolvedBy": null
     },
     {
@@ -50,9 +50,9 @@
       },
       "holds": "data/rules/",
       "state": "open",
-      "owner": null,
-      "agency": null,
-      "targetDate": null,
+      "owner": "Nadiah Najib (project lead)",
+      "agency": "PLANMalaysia; local planning authority (PBT) for OSC checklists",
+      "targetDate": "2027-03-31",
       "resolvedBy": null
     },
     {
@@ -63,9 +63,9 @@
       },
       "holds": "datasets table (T-8)",
       "state": "open",
-      "owner": null,
-      "agency": null,
-      "targetDate": null,
+      "owner": "Nadiah Najib (project lead)",
+      "agency": "JUPEM / state PTG",
+      "targetDate": "2027-03-31",
       "resolvedBy": null
     },
     {
@@ -76,9 +76,9 @@
       },
       "holds": "tests/reference/",
       "state": "open",
-      "owner": null,
-      "agency": null,
-      "targetDate": null,
+      "owner": "Nadiah Najib (project lead)",
+      "agency": "PLANMalaysia technical reviewers",
+      "targetDate": "2027-03-31",
       "resolvedBy": null
     }
   ]
