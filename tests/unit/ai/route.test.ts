@@ -8,6 +8,10 @@ import { demoSiteAResult } from '../../support/demo-result';
 
 const resultForPage = vi.fn();
 vi.mock('@/lib/geo/queries/page-result', () => ({ resultForPage }));
+// T-20's spend counters: the real SQL is tested in tests/db/ai-usage.test.ts.
+const reserveAiCall = vi.fn();
+vi.mock('@/lib/geo/queries/ai-usage', () => ({ reserveAiCall }));
+vi.mock('@/lib/geo/queries/db', () => ({ getDb: () => ({}) }));
 
 const { POST } = await import('@/app/api/explain/route');
 
@@ -24,6 +28,12 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock);
   vi.stubEnv('AI_PROVIDER_API_KEY', 'test-key');
   vi.stubEnv('AI_MODEL', '');
+  vi.stubEnv('AI_USAGE_SALT', 'test-salt-at-least-16-chars');
+  vi.stubEnv('AI_DAILY_CAP', '');
+  vi.stubEnv('AI_PER_IP_DAILY_LIMIT', '');
+  vi.stubEnv('AI_MAX_OUTPUT_TOKENS', '');
+  vi.stubEnv('AI_TIMEOUT_MS', '');
+  reserveAiCall.mockResolvedValue({ ok: true });
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   resultForPage.mockResolvedValue({ ok: true, result });
 });
@@ -43,10 +53,40 @@ describe('without AI (acceptance criterion: app works with no key or the endpoin
     expect(resultForPage).not.toHaveBeenCalled();
   });
 
+  it('treats a missing IP salt or a cap of 0 as AI off (T-20): no database work, no provider call', async () => {
+    for (const [name, value] of [['AI_USAGE_SALT', ''], ['AI_DAILY_CAP', '0']] as const) {
+      vi.stubEnv(name, value);
+      expect(await (await post({ locale: 'en', a: 'share' })).json()).toEqual({ source: 'fallback', reason: 'not_configured' });
+      vi.stubEnv('AI_USAGE_SALT', 'test-salt-at-least-16-chars');
+      vi.stubEnv('AI_DAILY_CAP', '');
+    }
+    expect(resultForPage).not.toHaveBeenCalled();
+    expect(reserveAiCall).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('serves the template text with the limit notice when the daily limit is reached (T-20)', async () => {
+    for (const reason of ['ip_limit', 'daily_cap'] as const) {
+      reserveAiCall.mockResolvedValueOnce({ ok: false, reason });
+      const body = await (await post({ locale: 'en', a: 'share' })).json();
+      expect(body).toMatchObject({ source: 'fallback', reason: 'limit_reached', notice: { key: 'ai.notice.limit_reached' } });
+      expect(body.fallback.sections.length).toBeGreaterThan(0);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('fails closed when the spend counters cannot be reached (T-20)', async () => {
+    reserveAiCall.mockRejectedValueOnce(new Error('db down'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const body = await (await post({ locale: 'en', a: 'share' })).json();
+    expect(body).toMatchObject({ source: 'fallback', reason: 'unavailable', notice: { key: 'ai.notice.unavailable' } });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('serves the template text when the provider errors', async () => {
     fetchMock.mockResolvedValue(new Response('upstream error', { status: 502 }));
     const body = await (await post({ locale: 'en', a: 'share' })).json();
-    expect(body).toMatchObject({ source: 'fallback', reason: 'unavailable' });
+    expect(body).toMatchObject({ source: 'fallback', reason: 'unavailable', notice: { key: 'ai.notice.unavailable' } });
   });
 
   it('serves the template text when the provider times out or is unreachable', async () => {
@@ -125,6 +165,18 @@ describe('provider call', () => {
     expect(init.headers.authorization).toBe('Bearer test-key');
     expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(sentBody()).toMatchObject({ model: DEFAULT_MODEL, max_tokens: 600 });
+  });
+
+  it('takes the token cap from AI_MAX_OUTPUT_TOKENS (T-20)', async () => {
+    vi.stubEnv('AI_MAX_OUTPUT_TOKENS', '300');
+    fetchMock.mockResolvedValue(aiReply('Screening result only.'));
+    await post({ locale: 'en', a: 'share' });
+    expect(sentBody()).toMatchObject({ max_tokens: 300 });
+  });
+
+  it('refuses query parameters (T-20)', async () => {
+    const res = await POST(new Request('http://localhost/api/explain?x=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ locale: 'en', a: 'share' }) }));
+    expect(res.status).toBe(400);
   });
 
   it('uses AI_MODEL when set', async () => {

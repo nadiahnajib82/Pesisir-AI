@@ -9,6 +9,7 @@
 
 import 'server-only';
 
+import { readAiLimits } from './limits';
 import type { ChatMessage } from './prompt';
 
 export const GATEWAY_URL = 'https://ai-gateway.vercel.sh/v1/chat/completions';
@@ -35,15 +36,36 @@ export function providerConfig(env: Env = process.env): ProviderConfig | null {
   return { apiKey, model };
 }
 
+/**
+ * True when /api/explain may call the provider: a key is set and T-20's spend limits allow AI
+ * (an IP salt and caps of at least 1; lib/ai/limits). The results page asks for an AI version only
+ * then, so with AI off the browser makes no request at all.
+ */
+export function aiConfigured(env: Env = process.env): boolean {
+  return providerConfig(env) !== null && readAiLimits(env).enabled;
+}
+
+export interface RequestOptions {
+  /** Deadline from the caller (T-20's `runWithAiBudget`); defaults to TIMEOUT_MS. */
+  signal?: AbortSignal;
+  /** Largest answer; defaults to MAX_OUTPUT_TOKENS. T-20 passes `AI_MAX_OUTPUT_TOKENS`. */
+  maxOutputTokens?: number;
+}
+
 /** One chat completion. Never throws: every failure comes back as a reason, for the fallback. */
-export async function requestExplanation(messages: ChatMessage[], config: ProviderConfig, fetchImpl: typeof fetch = fetch): Promise<ProviderReply> {
+export async function requestExplanation(
+  messages: ChatMessage[],
+  config: ProviderConfig,
+  fetchImpl: typeof fetch = fetch,
+  options: RequestOptions = {},
+): Promise<ProviderReply> {
   let res: Response;
   try {
     res = await fetchImpl(GATEWAY_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${config.apiKey}` },
-      body: JSON.stringify({ model: config.model, messages, max_tokens: MAX_OUTPUT_TOKENS, temperature: 0.2, stream: false }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      body: JSON.stringify({ model: config.model, messages, max_tokens: options.maxOutputTokens ?? MAX_OUTPUT_TOKENS, temperature: 0.2, stream: false }),
+      signal: options.signal ?? AbortSignal.timeout(TIMEOUT_MS),
       cache: 'no-store',
     });
   } catch (e) {

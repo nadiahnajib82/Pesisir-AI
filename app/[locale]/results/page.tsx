@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { ExplanationToggle, type ExplainRequest } from "@/components/results/ExplanationToggle";
 import { Card, CheckIcon, Eyebrow, Meter, SectionTitle, StatCard, StatusPill, type StatusKind } from "@/components/ui";
 import { buildFallback, type FallbackExplanation } from "@/lib/ai/fallback";
-import { providerConfig } from "@/lib/ai/provider";
+import { aiConfigured } from "@/lib/ai/provider";
 import { resultForPage } from "@/lib/geo/queries/page-result";
 import { getTranslator } from "@/lib/i18n/catalogues";
 import { localePath } from "@/lib/i18n/locales";
@@ -39,7 +39,7 @@ async function explanationFor(searchParams: Record<string, string | string[] | u
   if (!ref) return null;
   const page = await resultForPage(searchParams);
   if (!page.ok) return { placeholder: "failed" };
-  return { fallback: buildFallback(page.result), request: providerConfig() ? ref : null };
+  return { fallback: buildFallback(page.result), request: aiConfigured() ? ref : null };
 }
 
 /** Reads the URL, so it renders inside a Suspense boundary (Next.js 16 Cache Components). */

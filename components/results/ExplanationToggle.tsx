@@ -15,11 +15,12 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { Card, SectionTitle, StatusPill } from "@/components/ui";
 import { renderFallback, type FallbackExplanation } from "@/lib/ai/fallback";
 import type { ExplainResponse } from "@/lib/ai/response";
+import type { Msg } from "@/types";
 
 export type ExplainRequest = { a: string } | { saved: string };
 
 /** AI text is kept with the language and result it was made for, and shown only while both still match. */
-type AiState = { status: "loading" } | { status: "ready"; text: string; locale: string; key: string } | { status: "unavailable" };
+type AiState = { status: "loading" } | { status: "ready"; text: string; locale: string; key: string } | { status: "unavailable"; notice?: Msg };
 
 export function ExplanationToggle({
   fallback = null,
@@ -53,7 +54,7 @@ export function ExplanationToggle({
         if (body?.source === "ai" && typeof body.text === "string" && body.text.trim()) {
           setAi({ status: "ready", text: body.text.trim(), locale, key: requestKey });
           setMode("ai");
-        } else setAi({ status: "unavailable" });
+        } else setAi({ status: "unavailable", notice: body && "notice" in body ? body.notice : undefined });
       })
       .catch(() => {
         if (!controller.signal.aborted) setAi({ status: "unavailable" });
@@ -103,7 +104,7 @@ export function ExplanationToggle({
             renderFallback(fallback, t.msg).map((p, i) => <p key={i} className="m-0 text-sm leading-relaxed text-body">{p}</p>)
           )}
           {!sample && aiPending && <p role="status" className="m-0 text-xs text-muted">{t("ui.explanation.ai_loading")}</p>}
-          {!sample && request && ai.status === "unavailable" && <p role="status" className="m-0 text-xs text-muted">{t("ui.explanation.ai_unavailable")}</p>}
+          {!sample && request && ai.status === "unavailable" && <p role="status" className="m-0 text-xs text-muted">{ai.notice ? t.msg(ai.notice) : t("ui.explanation.ai_unavailable")}</p>}
         </>
       )}
       <p className="m-0 text-xs text-muted">{t("ui.explanation.footnote")}</p>
