@@ -449,12 +449,14 @@ The orchestrator assembles everything and derives the screening outcome by expli
 ```mermaid
 flowchart TD
     A{Verified applicable<br/>prohibition?} -- yes --> P[Prohibited under applicable criteria<br/>DSI still shown separately]
-    A -- no --> B{DSI = insufficient_information<br/>or outside supported area?}
+    A -- no --> B{Outside or unknown supported area,<br/>DSI = insufficient_information,<br/>or a verified mandatory check unresolved?}
     B -- yes --> I[Insufficient Information]
     B -- no --> C{Validated score-to-class<br/>mapping configured?}
     C -- yes --> M[Class from config + rule findings]
     C -- no --> N[No class label —<br/>show numeric preliminary DSI<br/>+ rule findings only]
 ```
+
+An unresolved verified mandatory check blocks a definitive outcome (brief: "unknown mandatory checks prevent a definitive suitability outcome"); unknown coverage is treated like outside coverage, never as inside. When no DSI criterion applies at all, there is no outcome class. Implemented in `lib/assessment/outcome.ts` (T-14).
 
 `Potentially Suitable`, `Conditionally Suitable` and `Significant Constraints` are only assigned when a validated mapping exists in config (brief §8, acceptance criterion "no unconfigured DSI bands"). Until then the outcome box shows the numeric DSI, coverage and rule findings without a class.
 

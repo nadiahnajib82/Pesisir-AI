@@ -593,6 +593,41 @@
       "insufficient_information": "Maklumat tidak mencukupi"
     }
   },
+  "assessment": {
+    "unavailable": "Penilaian tidak dapat dijalankan sekarang. Sila cuba sebentar lagi.",
+    "input": {
+      "invalid": "Butiran penilaian tidak lengkap atau tidak dalam format yang dijangka.",
+      "no_location": "Pilih lokasi atau lukis sempadan tapak sebelum membuat penilaian.",
+      "too_many_vertices": "Sempadan tapak mempunyai terlalu banyak titik (maksimum {max}). Ringkaskannya dan cuba lagi.",
+      "too_large": "Permintaan terlalu besar (maksimum {maxKb} KB)."
+    },
+    "share": {
+      "missing": "Pautan ini tidak mengandungi penilaian.",
+      "invalid": "Pautan penilaian ini rosak atau tidak lengkap.",
+      "too_long": "Tapak ini terlalu besar untuk dikongsi sebagai pautan (maksimum {max} aksara). Simpan penilaian untuk mengongsikannya."
+    },
+    "save": {
+      "too_large": "Keputusan ini terlalu besar untuk disimpan (maksimum {maxKb} KB).",
+      "unavailable": "Penilaian tersimpan tidak tersedia sekarang. Sila cuba sebentar lagi."
+    },
+    "saved": {
+      "not_found": "Penilaian tersimpan ini tidak wujud atau telah tamat tempoh."
+    },
+    "cleanup": {
+      "not_configured": "Tugas pembersihan belum dikonfigurasi.",
+      "unauthorised": "Tidak dibenarkan."
+    },
+    "outcome": {
+      "verified_prohibition": "Peraturan yang disahkan dan terpakai ({rule}) melarang pembangunan ini. DSI dipaparkan secara berasingan untuk makluman sahaja.",
+      "outside_supported_area": "Tapak berada di luar kawasan yang disokong, jadi tiada kelas kesesuaian boleh diberikan.",
+      "coverage_unknown": "Tidak diketahui sama ada tapak berada dalam kawasan yang disokong, jadi tiada kelas kesesuaian boleh diberikan.",
+      "dsi_insufficient": "Tiada kriteria terpakai yang dapat diskor, jadi maklumat tidak mencukupi untuk memberi keputusan.",
+      "no_applicable_criteria": "Tiada kriteria DSI yang terpakai bagi pembangunan ini, jadi tiada keputusan diberikan.",
+      "unresolved_mandatory": "{count} semakan mandatori tidak dapat diselesaikan, jadi tiada keputusan kesesuaian muktamad diberikan.",
+      "validated_mapping": "Kelas daripada pemetaan skor-ke-kelas DSI yang disahkan, bersama dapatan peraturan.",
+      "no_validated_mapping": "Belum ada pemetaan skor-ke-kelas yang disahkan: DSI hanyalah angka awal, dipaparkan bersama dapatan peraturan."
+    }
+  },
   "api": {
     "rate_limited": "Terlalu banyak permintaan daripada sambungan anda. Tunggu seminit, kemudian cuba lagi.",
     "query": { "invalid": "Permintaan ini mempunyai parameter yang tidak diterima oleh perkhidmatan ini." },

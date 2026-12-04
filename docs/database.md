@@ -29,8 +29,12 @@ Postgres with PostGIS**. Methodology and rules stay as versioned JSON in git (`d
   `pinnedRowsFilter`. Unsealed or unpinned versions are never read. Importing a new
   version changes no results until a reviewed PR updates `active.json`.
 - **Saved assessments** never contain free-text notes: the database rejects a `notes` key at
-  any depth of `inputs`. They expire after 100 days by default (agreed in T-19) (`expires_at`); the save
-  route (T-14) should still strip notes first and set `expires_at` from config.
+  any depth of `inputs`. They expire after 100 days by default (agreed in T-19) (`expires_at`). The save
+  route (`POST /api/assessments`, T-14) stores the canonical input, which never has notes, and
+  keeps the database default for `expires_at`. Expired rows are never served
+  (`GET /api/assessments/{id}` answers 404), and a daily Vercel Cron job
+  (`/api/cron/cleanup-assessments`, `vercel.json`) deletes them. It needs `CRON_SECRET` set in
+  the Vercel project (Production); without it the route refuses to run.
 - **AI usage counters** (`ai_usage`, T-20) hold one row per day for the whole site and one per
   caller, keyed by a salted hash of the IP, never the address. Rows older than yesterday are
   deleted as new ones are written. See [`api-protection.md`](api-protection.md).
