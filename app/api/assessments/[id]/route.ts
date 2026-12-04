@@ -11,7 +11,9 @@ import { getDb } from '@/lib/geo/queries/db';
 import { errorResponse } from '@/lib/geo/queries/http';
 import { msg } from '@/lib/i18n/msg';
 
-export async function GET(_request: NextRequest, ctx: RouteContext<'/api/assessments/[id]'>): Promise<Response> {
+// The context is typed by hand (Next 16's async params) rather than with the generated
+// RouteContext, so the route test can import this file under Vitest's type check.
+export async function GET(_request: NextRequest, ctx: { params: Promise<{ id: string }> }): Promise<Response> {
   await connection();
   const { id } = await ctx.params;
   if (!isSavedId(id)) return errorResponse(404, msg('assessment.saved.not_found'));
