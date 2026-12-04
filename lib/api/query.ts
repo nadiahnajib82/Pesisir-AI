@@ -16,6 +16,12 @@ export const MAX_QUERY_VALUE_CHARS = 256;
 /** Longest whole query string accepted (all parameters together). */
 export const MAX_QUERY_CHARS = 1024;
 
+/**
+ * Parameters Vercel itself adds to preview URLs (share links, deployment-protection bypass).
+ * Vercel's edge consumes them before our code; they are ignored here, never refused.
+ */
+export const isVercelParam = (key: string): boolean => key.startsWith('_vercel') || key.startsWith('x-vercel-');
+
 export type QueryCheck<T> = { ok: true; value: T } | { ok: false; error: Msg };
 
 /** Schema for a route that takes no query parameters. */
@@ -37,6 +43,7 @@ export function parseQuery<S extends z.ZodType>(
   const raw: Record<string, string> = {};
   const seen = new Set<string>();
   for (const [key, value] of params) {
+    if (isVercelParam(key)) continue;
     if (seen.has(key)) return invalid(); // the same parameter twice
     if (value.length > MAX_QUERY_VALUE_CHARS) return invalid();
     seen.add(key);

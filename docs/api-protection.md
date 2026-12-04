@@ -61,7 +61,9 @@ reader's language. No database query or AI call has run.
 Every route declares the query parameters it accepts as a Zod strict object
 (`lib/api/query.ts`). An unknown parameter, the same parameter twice, a value over 256
 characters or a query string over 1,024 characters is refused with 400 and
-`api.query.invalid`, before the database is touched. Refusing unknown parameters also stops
+`api.query.invalid`, before the database is touched. Vercel's own preview parameters
+(`_vercel_share`, `x-vercel-protection-bypass`, …) are ignored, so share links and bypass tokens
+keep working. Refusing unknown parameters also stops
 callers getting past the CDN cache with random `?x=…` values.
 
 `/api/upload` also refuses any form field other than `file` (`api.request.unknown_fields`).

@@ -21,6 +21,15 @@ describe('parseQuery', () => {
     expect(parseQuery(params(''), NO_QUERY)).toEqual({ ok: true, value: {} });
   });
 
+  it("ignores Vercel's own preview parameters (share links, protection bypass)", () => {
+    const schema = z.strictObject({ q: z.string() });
+    expect(parseQuery(params('q=a&_vercel_share=abc&x-vercel-protection-bypass=s&x-vercel-set-bypass-cookie=true'), schema)).toEqual({
+      ok: true,
+      value: { q: 'a' },
+    });
+    expect(parseQuery(params('_vercel_share=abc'), NO_QUERY)).toEqual({ ok: true, value: {} });
+  });
+
   it('refuses a parameter given twice', () => {
     expect(parseQuery(params('q=a&q=b'), z.strictObject({ q: z.string() }))).toEqual(INVALID);
   });
