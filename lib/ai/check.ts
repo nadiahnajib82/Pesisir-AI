@@ -144,6 +144,8 @@ const IMPLIES_APPROVAL = new RegExp(
     '\\b(?:development|project|proposal|application|site|it)\\s+(?:is|will be|would be|can be|could be|has been|should be|is likely to be)\\s+(?:permitted|granted)\\b',
     '\\bapproval\\s+(?:is|will be)\\s+(?:guaranteed|assured|certain)\\b',
     '\\b(?:akan|telah|sudah|boleh|dijangka|mungkin)\\s+diluluskan\\b',
+    '\\b(?:pembangunan|projek|cadangan|permohonan|tapak|ia)\\s+(?:ini\\s+)?(?:akan|telah|sudah|boleh|dijangka|mungkin)\\s+(?:dibenarkan|diberi\\s+kelulusan)\\b',
+    '\\b(?:akan|pasti|dijangka)\\s+lulus\\b',
   ].join('|'),
   'gi',
 );
@@ -155,12 +157,20 @@ const IMPLIES_APPROVAL = new RegExp(
  */
 const NEGATION_BEFORE = /\b(?:not|never|nor|without|cannot|bukan|tidak|belum|tanpa)\b|\bno\b(?!\s+doubt)/i;
 const NEGATION_WINDOW = 40;
+/** A negation only counts inside the same clause: the window starts after the last clause break. */
+const CLAUSE_BREAK = /[,;:.!?]|\b(?:but|however|yet|although|though|tetapi|namun|walaupun)\b/gi;
+
+function sameClause(before: string): string {
+  let start = 0;
+  for (const m of before.matchAll(CLAUSE_BREAK)) start = (m.index ?? 0) + m[0].length;
+  return before.slice(start);
+}
 
 /** The first statement of approval that is not negated just before it, or `null`. */
 function approvalClaim(reply: string): string | null {
   for (const m of reply.matchAll(IMPLIES_APPROVAL)) {
     const at = m.index ?? 0;
-    const before = reply.slice(Math.max(0, at - NEGATION_WINDOW), at);
+    const before = sameClause(reply.slice(Math.max(0, at - NEGATION_WINDOW), at));
     if (!NEGATION_BEFORE.test(before)) return m[0];
   }
   return null;

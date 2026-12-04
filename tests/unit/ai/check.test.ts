@@ -100,6 +100,12 @@ describe('checkExplanation', () => {
     ok('This is a screening result only and does not mean the development is approved.');
     ok('Keputusan saringan ini tidak bermakna pembangunan akan diluluskan.');
     rejected('There is no doubt the development is approved.', 'implies_approval');
+    rejected('This is not a guarantee, but the project will be approved.', 'implies_approval');
+    rejected('The development is permitted under the zoning.', 'implies_approval');
+    rejected('The proposal can be granted.', 'implies_approval');
+    rejected('Projek ini akan dibenarkan oleh pihak berkuasa.', 'implies_approval');
+    rejected('Permohonan ini pasti lulus.', 'implies_approval');
+    ok('Pembangunan ini tidak akan dibenarkan tanpa kajian.');
   });
 
   it('does not reject harmless wording that only looks like approval or a quantifier', () => {
