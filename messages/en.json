@@ -280,7 +280,8 @@
       "none": "No items in this group for this site.",
       "applies_yes": "yes",
       "applies_no": "no",
-      "applies_unknown": "unknown · confirm with the agency"
+      "applies_unknown": "unknown · confirm with the agency",
+      "ticks_note": "Ticks are a working aid on this screen only; they are not saved or shared."
     },
     "report": {
       "page_title": "A4 report",

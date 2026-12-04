@@ -280,7 +280,8 @@
       "none": "Tiada item dalam kumpulan ini untuk tapak ini.",
       "applies_yes": "ya",
       "applies_no": "tidak",
-      "applies_unknown": "tidak diketahui · sahkan dengan agensi"
+      "applies_unknown": "tidak diketahui · sahkan dengan agensi",
+      "ticks_note": "Tanda semak hanya alat bantu pada skrin ini; ia tidak disimpan atau dikongsi."
     },
     "report": {
       "page_title": "Laporan A4",

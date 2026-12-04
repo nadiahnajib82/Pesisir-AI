@@ -24,6 +24,7 @@ export function ChecklistView() {
       <p className="m-0 max-w-[860px] text-sm leading-normal text-body">
         {t("ui.checklist.intro_before")} <strong>{t("ui.checklist.intro_required")}</strong> {t("ui.checklist.intro_after")}
       </p>
+      <p className="m-0 text-xs text-muted">{t("ui.checklist.ticks_note")}</p>
       {GROUPS.map(({ group, pill, pillKey }) => {
         const items = result.checklist.filter((i) => i.group === group);
         return (
