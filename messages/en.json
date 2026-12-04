@@ -73,7 +73,15 @@
       "pilot_district": "[Pilot district]",
       "search": "Search place or lot",
       "search_placeholder": "e.g. town, road, lot number",
-      "search_soon": "Place and lot search is not available yet.",
+      "search_hint": "Type at least two letters or digits of a place name or lot number.",
+      "search_loading": "Searching…",
+      "search_count": "{count} matches",
+      "search_none": "No matching place or lot. Search covers the pilot area only.",
+      "search_place": "Place",
+      "search_lot": "Lot",
+      "search_lot_line": "{mukim}, {district}",
+      "search_selected_place": "Point set to {name}.",
+      "search_selected_lot": "Site boundary set to the boundary of {lot}. It is used directly as the site polygon.",
       "latitude": "Latitude",
       "longitude": "Longitude",
       "or_click": "Or click a point on the map.",
@@ -406,6 +414,15 @@
       "too_few_vertices": "{ring|geo.ring} needs at least {min} corners."
     },
     "site": { "missing": "Choose a point or draw a site first." }
+  },
+
+  "search": {
+    "query": {
+      "invalid": "The search text contains characters that cannot be searched.",
+      "too_short": "Type at least {min} characters to search.",
+      "too_long": "The search text can be at most {max} characters."
+    },
+    "unavailable": "Search is unavailable right now. Enter coordinates or click the map instead."
   },
 
   "upload": {

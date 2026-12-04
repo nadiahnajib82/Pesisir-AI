@@ -135,3 +135,35 @@ drawn polygon (`tests/db/upload.test.ts`).
 `upload.invalid_coordinates`, `upload.zip.no_shapefile`, `upload.zip.multiple_shapefiles {count}`,
 `upload.zip.too_large`, `upload.crs.missing`, `upload.crs.unsupported {crs}`. After those
 checks the polygon goes through `validateSitePolygon`, so the `geo.polygon.*` keys above apply too.
+
+## Place and lot search (T-8)
+
+`GET /api/search?q=…` behind "Search place or lot" on the home screen
+([`app/api/search/route.ts`](../app/api/search/route.ts)). Query in
+[`lib/geo/queries/search.ts`](../lib/geo/queries/search.ts) (server only); parsing, result
+shapes and mapping in [`lib/geo/search.ts`](../lib/geo/search.ts) (pure, also used by the
+browser); search box in [`components/location/PlaceLotSearch.tsx`](../components/location/PlaceLotSearch.tsx).
+
+- **Matching.** `pg_trgm` in Postgres, no geocoding service (P8). A place name or lot number
+  matches when the text is a case-insensitive substring of it, or when trigram word similarity
+  reaches Postgres's `pg_trgm.word_similarity_threshold` (default 0.6), so small typos match.
+  Both conditions can use the trigram GIN indexes from T-2.
+- **Ranking.** Inside the pilot area first, then names starting with the text, then substring
+  matches, then word similarity. At most 8 results (`SEARCH_LIMIT`); lots are licensed data and
+  are only returned a few per query.
+- **Pins.** Only the pinned, sealed versions of `places`, `lots` and the pilot mask are read.
+- **Coverage.** Each result carries `inPilotArea`: `yes`, `no` (listed last, shown with the
+  coverage limitation and cannot be chosen) or `unknown` (no pilot mask pinned; never assumed).
+- **Results.** A place returns a point (`ST_PointOnSurface`); choosing it sets the point. A lot
+  returns its boundary as a `SitePolygon` after `validateSitePolygon`; choosing it fills the site
+  polygon. A lot with several parts, or an invalid boundary, returns `site: null` with the
+  reason in `siteErrors` and cannot be chosen.
+- **Input.** 2–64 characters after trimming (`search.query.too_short {min}`,
+  `search.query.too_long {max}`, `search.query.invalid`); LIKE wildcards are taken literally.
+  Database failure → 503 `search.unavailable`.
+- **Speed.** The box waits 250 ms after the last keystroke and cancels stale requests. Responses
+  may be kept by the CDN for an hour, like the layer routes, because results change only when a
+  deployment moves a pin. Rate limiting is T-20 (a TODO marks the route).
+- **Data.** Works on the demo `place-names` and `cadastral-lots` datasets (T-5); real cadastral
+  data awaits the custodian (PTG / JUPEM, to confirm; T-21). Tests: `tests/unit/geo/search*.test.ts`,
+  `tests/components/PlaceLotSearch.test.tsx`, `tests/db/search.test.ts`.

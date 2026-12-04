@@ -73,7 +73,15 @@
       "pilot_district": "[Daerah perintis]",
       "search": "Cari tempat atau lot",
       "search_placeholder": "cth. bandar, jalan, nombor lot",
-      "search_soon": "Carian tempat dan lot belum tersedia.",
+      "search_hint": "Taip sekurang-kurangnya dua huruf atau digit nama tempat atau nombor lot.",
+      "search_loading": "Mencari…",
+      "search_count": "{count} padanan",
+      "search_none": "Tiada tempat atau lot yang sepadan. Carian meliputi kawasan perintis sahaja.",
+      "search_place": "Tempat",
+      "search_lot": "Lot",
+      "search_lot_line": "{mukim}, {district}",
+      "search_selected_place": "Titik ditetapkan kepada {name}.",
+      "search_selected_lot": "Sempadan tapak ditetapkan kepada sempadan {lot}. Ia digunakan terus sebagai poligon tapak.",
       "latitude": "Latitud",
       "longitude": "Longitud",
       "or_click": "Atau klik satu titik pada peta.",
@@ -406,6 +414,15 @@
       "too_few_vertices": "{ring|geo.ring} memerlukan sekurang-kurangnya {min} bucu."
     },
     "site": { "missing": "Pilih satu titik atau lukis tapak terlebih dahulu." }
+  },
+
+  "search": {
+    "query": {
+      "invalid": "Teks carian mengandungi aksara yang tidak boleh dicari.",
+      "too_short": "Taip sekurang-kurangnya {min} aksara untuk mencari.",
+      "too_long": "Teks carian tidak boleh melebihi {max} aksara."
+    },
+    "unavailable": "Carian tidak tersedia buat masa ini. Masukkan koordinat atau klik pada peta."
   },
 
   "upload": {
