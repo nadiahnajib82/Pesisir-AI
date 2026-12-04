@@ -353,6 +353,24 @@
     "dsi": { "weights_total": "{file}: DSI weights add up to {total}, expected {expected}." }
   },
 
+  "data": {
+    "datasets_unavailable": "Dataset details are unavailable right now. Methods, rules and open items are still shown.",
+    "not_available": {
+      "layer": "Not available: no dataset for {layer} is loaded and pinned.",
+      "pin": "Not available: {dataset} version {version} is pinned but not loaded."
+    },
+    "config": {
+      "methodology_summary": "{components} components · {parameters} parameters · {verified} verified formulas",
+      "dsi_summary": "{count} criteria · bands {bands|data.config.bands}",
+      "bands": {
+        "none": "not set",
+        "draft": "draft",
+        "verified": "verified"
+      },
+      "rules_summary": "{count} rules · {verified} verified"
+    }
+  },
+
   "geo": {
     "coverage": {
       "mask_unavailable": "The pilot coverage area is not loaded, so it is unknown whether this location is covered.",

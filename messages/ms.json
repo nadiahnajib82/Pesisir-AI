@@ -353,6 +353,24 @@
     "dsi": { "weights_total": "{file}: jumlah pemberat DSI ialah {total}, sepatutnya {expected}." }
   },
 
+  "data": {
+    "datasets_unavailable": "Butiran set data tidak dapat dipaparkan buat masa ini. Kaedah, peraturan dan perkara terbuka masih dipaparkan.",
+    "not_available": {
+      "layer": "Tiada: tiada set data untuk {layer} dimuatkan dan ditetapkan untuk digunakan.",
+      "pin": "Tiada: {dataset} versi {version} ditetapkan untuk digunakan tetapi belum dimuatkan."
+    },
+    "config": {
+      "methodology_summary": "{components} komponen · {parameters} parameter · {verified} formula disahkan",
+      "dsi_summary": "{count} kriteria · julat {bands|data.config.bands}",
+      "bands": {
+        "none": "belum ditetapkan",
+        "draft": "draf",
+        "verified": "disahkan"
+      },
+      "rules_summary": "{count} peraturan · {verified} disahkan"
+    }
+  },
+
   "geo": {
     "coverage": {
       "mask_unavailable": "Kawasan liputan perintis tidak dimuatkan, jadi tidak diketahui sama ada lokasi ini diliputi.",

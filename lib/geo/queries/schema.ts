@@ -52,6 +52,9 @@ export const verificationStatus = pgEnum('verification_status', ['draft', 'verif
 /** Overlay operation declared per layer (ARCHITECTURE.md §8.1). */
 export const overlayOp = pgEnum('overlay_op', ['intersects', 'within', 'distance', 'contains']);
 
+/** File format the dataset version was imported from (T-4 manifest `source.format`; T-15). */
+export const sourceFormat = pgEnum('source_format', ['shapefile', 'geojson', 'csv']);
+
 export const adminLevel = pgEnum('admin_level', ['state', 'district', 'upzp', 'pilot_mask']);
 
 /** Which engines read a layer. Ids refer to entries in the versioned config in data/. */
@@ -81,6 +84,8 @@ export const datasets = pgTable(
     coverage: text('coverage').notNull(),
     /** CRS of the source data before reprojection to EPSG:4326. */
     sourceCrs: text('source_crs').notNull(),
+    /** Null for versions imported before T-15 recorded it: shown as not recorded, never guessed. */
+    sourceFormat: sourceFormat('source_format'),
     scale: text('scale').notNull(),
     licence: text('licence').notNull(),
     limitations: jsonb('limitations').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
