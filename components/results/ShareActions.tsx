@@ -11,7 +11,7 @@ import { useState } from "react";
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { Button, Notice } from "@/components/ui";
-import { refQuery, saveAssessment, type ResultRef, type SavedInfo } from "@/lib/client/assessment-store";
+import { loadResult, refQuery, saveAssessment, type ResultRef, type SavedInfo } from "@/lib/client/assessment-store";
 import { localePath } from "@/lib/i18n/locales";
 import { formatDate } from "@/lib/i18n/numbers";
 import type { AssessmentInput, Msg } from "@/types";
@@ -37,6 +37,10 @@ export function ShareActions({ path, resultRef, saved, input }: { path: string; 
     setStatus({ kind: "saving" });
     const outcome = await saveAssessment(input);
     if (!outcome.ok) return setStatus({ kind: "error", errors: outcome.errors });
+    // Read the saved copy (the server recomputed it when saving) before switching links, so the
+    // page opens straight on it instead of showing "loading" first.
+    const saved = await loadResult({ saved: outcome.saved.id });
+    if (!saved.ok) return setStatus({ kind: "error", errors: saved.errors });
     setStatus({ kind: "idle" });
     router.replace(`${localePath(t.locale, path)}?${refQuery({ saved: outcome.saved.id })}`, { scroll: false });
   }

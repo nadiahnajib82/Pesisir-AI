@@ -231,7 +231,8 @@
       "missing_label": "Information needed to score more criteria:",
       "none_in_filter": "No criterion has this outcome.",
       "unknown": "Unknown",
-      "unknown_applicability": "{count} applicability unknown"
+      "unknown_applicability": "{count} applicability unknown",
+      "dsi_formula": "100 × {contribution} ÷ {weight} (weighted contributions ÷ assessed weight)"
     },
     "compliance": {
       "page_title": "Compliance & actions",

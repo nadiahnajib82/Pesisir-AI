@@ -33,7 +33,7 @@ export function ScorecardView() {
       <section className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
         <StatCard size="md" label={t(dsi.value.kind === "score" && dsi.value.preliminary ? "ui.scorecard.dsi" : "ui.scorecard.dsi_final")} value={dsiText}>
           {dsi.value.kind === "score" ? (
-            <span className="text-xs text-muted">{`100 × ${n(totals.contribution)} ÷ ${n(totals.assessedWeight, 0)}`}</span>
+            <span className="text-xs text-muted">{t("ui.scorecard.dsi_formula", { contribution: n(totals.contribution), weight: n(totals.assessedWeight, 0) })}</span>
           ) : (
             <span className="text-xs text-muted">{t(dsi.value.kind === "insufficient_information" ? "ui.results.dsi_insufficient" : "ui.results.dsi_no_applicable")}</span>
           )}

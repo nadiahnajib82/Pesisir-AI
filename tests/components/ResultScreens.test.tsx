@@ -24,7 +24,7 @@ import { ResultTabs } from '@/components/results/ResultTabs';
 import { ScorecardView } from '@/components/results/ScorecardView';
 import { SummaryView } from '@/components/results/SummaryView';
 import { VulnerabilityView } from '@/components/results/VulnerabilityView';
-import { clearResultMemory, primeResult } from '@/lib/client/assessment-store';
+import { clearResultMemory, peekResult, primeResult } from '@/lib/client/assessment-store';
 import { getCatalogue } from '@/lib/i18n/catalogues';
 import type { Locale } from '@/lib/i18n/locales';
 import type { AssessmentResult } from '@/types';
@@ -208,12 +208,18 @@ describe('sharing', () => {
   });
 
   it('saves on request and switches the URL to the saved link', async () => {
-    fetchMock.mockReturnValueOnce(ok({ id: '0f8fad5b-d9cb-469f-a165-70867728950e', resultId: result.id, createdAt: 'c', expiresAt: '2027-03-14T00:00:00.000Z' }, 201));
+    const id = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    fetchMock
+      .mockReturnValueOnce(ok({ id, resultId: result.id, createdAt: 'c', expiresAt: '2027-03-14T00:00:00.000Z' }, 201))
+      .mockReturnValueOnce(ok({ id, result, createdAt: 'c', expiresAt: '2027-03-14T00:00:00.000Z' }));
     renderIn('en', inProvider(<ResultsHeader />));
     fireEvent.click(screen.getByText('Save for sharing'));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/en/results?saved=0f8fad5b-d9cb-469f-a165-70867728950e', { scroll: false }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(`/en/results?saved=${id}`, { scroll: false }));
     const body = JSON.parse(fetchMock.mock.calls[0]![1].body);
     expect(body).toEqual(result.context.input);
+    // The saved copy is already loaded, so the new link opens without a loading state.
+    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(['/api/assessments', `/api/assessments/${id}`]);
+    expect(peekResult({ saved: id })?.saved?.expiresAt).toBe('2027-03-14T00:00:00.000Z');
   });
 });
 

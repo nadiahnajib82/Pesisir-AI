@@ -231,7 +231,8 @@
       "missing_label": "Maklumat yang diperlukan untuk menskor lebih banyak kriteria:",
       "none_in_filter": "Tiada kriteria dengan keputusan ini.",
       "unknown": "Tidak diketahui",
-      "unknown_applicability": "{count} kebolehgunaan tidak diketahui"
+      "unknown_applicability": "{count} kebolehgunaan tidak diketahui",
+      "dsi_formula": "100 × {contribution} ÷ {weight} (sumbangan berpemberat ÷ pemberat dinilai)"
     },
     "compliance": {
       "page_title": "Pematuhan & tindakan",
