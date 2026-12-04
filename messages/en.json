@@ -592,5 +592,40 @@
       "prohibited_under_applicable_criteria": "Prohibited under applicable criteria",
       "insufficient_information": "Insufficient information"
     }
+  },
+  "assessment": {
+    "unavailable": "The assessment could not be run right now. Please try again shortly.",
+    "input": {
+      "invalid": "The assessment details are incomplete or not in the expected format.",
+      "no_location": "Choose a location or draw a site boundary before assessing.",
+      "too_many_vertices": "The site boundary has too many points (maximum {max}). Simplify it and try again.",
+      "too_large": "The request is too large (maximum {maxKb} KB)."
+    },
+    "share": {
+      "missing": "This link does not contain an assessment.",
+      "invalid": "This assessment link is damaged or incomplete.",
+      "too_long": "This site is too large to share as a link (maximum {max} characters). Save the assessment to share it instead."
+    },
+    "save": {
+      "too_large": "This result is too large to save (maximum {maxKb} KB).",
+      "unavailable": "Saved assessments are unavailable right now. Please try again shortly."
+    },
+    "saved": {
+      "not_found": "This saved assessment does not exist or has expired."
+    },
+    "cleanup": {
+      "not_configured": "The clean-up job is not configured.",
+      "unauthorised": "Not authorised."
+    },
+    "outcome": {
+      "verified_prohibition": "A verified, applicable rule ({rule}) prohibits this development. The DSI is shown separately for information only.",
+      "outside_supported_area": "The site is outside the supported area, so no suitability class can be given.",
+      "coverage_unknown": "It is not known whether the site is inside the supported area, so no suitability class can be given.",
+      "dsi_insufficient": "No applicable criterion could be scored, so there is not enough information for an outcome.",
+      "no_applicable_criteria": "No DSI criterion applies to this development, so no outcome is given.",
+      "unresolved_mandatory": "{count} mandatory check(s) could not be completed, so no definitive suitability outcome is given.",
+      "validated_mapping": "Class from the validated DSI score-to-class mapping, together with the rule findings.",
+      "no_validated_mapping": "No validated score-to-class mapping exists yet: the DSI is a preliminary number only, shown with the rule findings."
+    }
   }
 }
