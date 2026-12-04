@@ -91,6 +91,18 @@ pull request. Full steps: [docs/data-import.md](docs/data-import.md).
 | `/report` | A4 report preview (prints to PDF) |
 | `/data` | Data and methodology |
 
+## Assessment API (T-14)
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/assess` | Runs an assessment for an `AssessmentInput` and returns one `AssessmentResult` |
+| `GET /api/assess?a=…` | The same, from a share link: `a` carries the inputs, so opening it recomputes the result. Nothing is stored |
+| `POST /api/assessments` | Saves a result for sharing (inputs too large for a link). No notes; expires after 100 days |
+| `GET /api/assessments/{id}` | A saved result, until it expires |
+| `GET /api/cron/cleanup-assessments` | Daily Vercel Cron job that deletes expired saved results (needs `CRON_SECRET`) |
+
+The results pages and the A4 report load the same result object through `resultForPage()` (`lib/geo/queries/page-result.ts`).
+
 ## Status
 
 Mockup screens. Numbers, places, rule sources and dataset versions are placeholders and must not be read as an official assessment. PesisirAI provides preliminary decision support and does not grant planning approval.
