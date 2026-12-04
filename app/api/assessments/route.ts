@@ -8,9 +8,12 @@
 // Most links need no save: a share link carries the inputs (GET /api/assess?a=…). Saving is for
 // inputs too large for a link.
 //
-// TODO(T-20): rate limit this route (Vercel Firewall rule on /api/*, ADR-10). Until then the
-// body cap, the vertex limit and the stored-result cap are its only protection.
+// Protection (T-20): the Vercel Firewall rate limit on /api/* (docs/api-protection.md), a strict
+// input schema (unknown fields, such as a forged `result`, → 400), the body cap, the vertex limit
+// and the stored-result cap.
 
+import { logCause, withRoute } from '@/lib/api/log';
+import { NO_QUERY, parseQuery } from '@/lib/api/query';
 import { MAX_INPUT_BYTES, parseAssessmentInput } from '@/lib/assessment';
 import { loadActiveConfig } from '@/lib/config';
 import { assessInput } from '@/lib/geo/queries/assess';
@@ -24,7 +27,11 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 
 const errors = (status: number, list: Msg[]): Response => Response.json({ errors: list }, { status, headers: NO_STORE });
 
-export async function POST(request: Request): Promise<Response> {
+const ROUTE = '/api/assessments';
+
+export const POST = withRoute(ROUTE, async (request: Request): Promise<Response> => {
+  const query = parseQuery(new URL(request.url).searchParams, NO_QUERY);
+  if (!query.ok) return errors(400, [query.error]);
   const body = await readJsonBody(request, MAX_INPUT_BYTES);
   if (!body.ok) {
     return body.reason === 'too_large'
@@ -42,7 +49,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!saved.ok) return errors(413, [msg('assessment.save.too_large', { maxKb: MAX_SAVED_RESULT_BYTES / 1000 })]);
     return Response.json({ ...saved.saved, resultId: outcome.result.id }, { status: 201, headers: NO_STORE });
   } catch (e) {
-    console.error('/api/assessments: save failed', e instanceof Error ? e.name : 'unknown error');
+    logCause(ROUTE, 'save_failed', e);
     return errors(503, [msg('assessment.save.unavailable')]);
   }
-}
+});

@@ -35,6 +35,11 @@ Postgres with PostGIS**. Methodology and rules stay as versioned JSON in git (`d
   (`GET /api/assessments/{id}` answers 404), and a daily Vercel Cron job
   (`/api/cron/cleanup-assessments`, `vercel.json`) deletes them. It needs `CRON_SECRET` set in
   the Vercel project (Production); without it the route refuses to run.
+- **AI usage counters** (`ai_usage`, T-20) hold one row per day for the whole site and one per
+  caller, keyed by a salted hash of the IP, never the address. Rows older than yesterday are
+  deleted as new ones are written. See [`api-protection.md`](api-protection.md).
+- **Query deadline:** the app's connection abandons any query after 8 s (T-20). Imports,
+  migrations and seeding use the direct connection and are not limited.
 - **One dataset per layer id.** A layer id (e.g. `setback-zone`) belongs to a single dataset
   id across all its versions, so a pinned layer never mixes two datasets' features.
 

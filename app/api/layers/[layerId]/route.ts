@@ -3,8 +3,11 @@
 // Reads the pinned, sealed version only, simplified for display. 404 when the layer has
 // no pinned version: the map then shows it as unavailable, never as empty.
 
-import { connection, type NextRequest } from 'next/server';
+import { connection } from 'next/server';
+import { z } from 'zod';
 
+import { withRoute } from '@/lib/api/log';
+import { parseQuery } from '@/lib/api/query';
 import { loadActiveConfig } from '@/lib/config';
 import { msg } from '@/lib/i18n/msg';
 import { isLayerId, parseBbox } from '@/lib/geo/validate';
@@ -12,12 +15,17 @@ import { getDb } from '@/lib/geo/queries/db';
 import { errorResponse, LAYER_CACHE_HEADERS, unavailableResponse } from '@/lib/geo/queries/http';
 import { isLayerLoaded, layerCollection } from '@/lib/geo/queries/layers';
 
-export async function GET(request: NextRequest, ctx: RouteContext<'/api/layers/[layerId]'>): Promise<Response> {
+const ROUTE = '/api/layers/[layerId]';
+const QUERY = z.strictObject({ bbox: z.string().optional() });
+
+export const GET = withRoute(ROUTE, async (request: Request, ctx: RouteContext<'/api/layers/[layerId]'>): Promise<Response> => {
   await connection();
   const { layerId } = await ctx.params;
   if (!isLayerId(layerId)) return errorResponse(400, msg('geo.layers.invalid_id'));
 
-  const bboxText = request.nextUrl.searchParams.get('bbox');
+  const query = parseQuery(new URL(request.url).searchParams, QUERY);
+  if (!query.ok) return errorResponse(400, query.error);
+  const bboxText = query.value.bbox ?? null;
   const bbox = parseBbox(bboxText);
   if (bboxText !== null && bbox === null) return errorResponse(400, msg('geo.layers.invalid_bbox'));
 
@@ -31,6 +39,6 @@ export async function GET(request: NextRequest, ctx: RouteContext<'/api/layers/[
     }
     return Response.json(collection, { headers: LAYER_CACHE_HEADERS });
   } catch (e) {
-    return unavailableResponse('/api/layers/[layerId]', e);
+    return unavailableResponse(ROUTE, e);
   }
-}
+});

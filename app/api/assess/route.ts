@@ -9,11 +9,14 @@
 // Bad input → 400 `{ errors: Msg[] }`; body too large → 413; database failure → 503 without
 // internal details. Free-text `notes` never reaches the engines or the response.
 //
-// TODO(T-20): rate limit this route (Vercel Firewall rule on /api/*, ADR-10). Until then the
-// body cap and the vertex limit are its only protection.
+// Protection (T-20): the Vercel Firewall rate limit on /api/* (docs/api-protection.md), a strict
+// input schema (unknown fields → 400), the body cap and the vertex limit; GET accepts only `a`.
 
-import { connection, type NextRequest } from 'next/server';
+import { connection } from 'next/server';
+import { z } from 'zod';
 
+import { logCause, withRoute } from '@/lib/api/log';
+import { NO_QUERY, parseQuery } from '@/lib/api/query';
 import { decodeShareParam, MAX_INPUT_BYTES, parseAssessmentInput, type InputCheck } from '@/lib/assessment';
 import { loadActiveConfig } from '@/lib/config';
 import { assessInput } from '@/lib/geo/queries/assess';
@@ -22,6 +25,7 @@ import { getDb } from '@/lib/geo/queries/db';
 import { msg } from '@/lib/i18n/msg';
 import type { Msg } from '@/types';
 
+const ROUTE = '/api/assess';
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
 const errors = (status: number, list: Msg[]): Response => Response.json({ errors: list }, { status, headers: NO_STORE });
@@ -33,12 +37,14 @@ async function respond(check: InputCheck): Promise<Response> {
     if (!outcome.ok) return errors(400, outcome.errors);
     return Response.json(outcome.result, { headers: NO_STORE });
   } catch (e) {
-    console.error('/api/assess: assessment failed', e instanceof Error ? e.name : 'unknown error');
+    logCause(ROUTE, 'assessment_failed', e);
     return errors(503, [msg('assessment.unavailable')]);
   }
 }
 
-export async function POST(request: Request): Promise<Response> {
+export const POST = withRoute(ROUTE, async (request: Request): Promise<Response> => {
+  const query = parseQuery(new URL(request.url).searchParams, NO_QUERY);
+  if (!query.ok) return errors(400, [query.error]);
   const body = await readJsonBody(request, MAX_INPUT_BYTES);
   if (!body.ok) {
     return body.reason === 'too_large'
@@ -46,9 +52,13 @@ export async function POST(request: Request): Promise<Response> {
       : errors(400, [msg('assessment.input.invalid')]);
   }
   return respond(parseAssessmentInput(body.value));
-}
+});
 
-export async function GET(request: NextRequest): Promise<Response> {
+const SHARE_QUERY = z.strictObject({ a: z.string().optional() });
+
+export const GET = withRoute(ROUTE, async (request: Request): Promise<Response> => {
   await connection();
-  return respond(decodeShareParam(request.nextUrl.searchParams.get('a')));
-}
+  const query = parseQuery(new URL(request.url).searchParams, SHARE_QUERY);
+  if (!query.ok) return errors(400, [query.error]);
+  return respond(decodeShareParam(query.value.a ?? null));
+});

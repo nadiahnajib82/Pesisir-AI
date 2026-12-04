@@ -27,7 +27,7 @@ const dbRow = {
 describe('GET /api/data', () => {
   it('returns the pinned datasets, missing layers, config versions and open items', async () => {
     execute.mockResolvedValueOnce({ rows: [dbRow] });
-    const res = await GET();
+    const res = await GET(new Request('http://localhost/api/data'));
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toMatch(/s-maxage/);
     const body = await res.json();
@@ -57,14 +57,14 @@ describe('GET /api/data', () => {
 
   it('keeps a not-recorded format as null', async () => {
     execute.mockResolvedValueOnce({ rows: [{ ...dbRow, source_format: null, published: null }] });
-    const body = await (await GET()).json();
+    const body = await (await GET(new Request('http://localhost/api/data'))).json();
     expect(body.datasets[0]).toMatchObject({ format: null, published: null });
   });
 
   it('still serves config and open items when the database fails, uncached', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     execute.mockRejectedValueOnce(new Error('connection refused to secret-host'));
-    const res = await GET();
+    const res = await GET(new Request('http://localhost/api/data'));
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
     const body = await res.json();

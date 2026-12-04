@@ -8,6 +8,7 @@ import { useEffect, useId, useState } from "react";
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { StatusPill, Tag } from "@/components/ui";
+import { apiErrorMessage } from "@/lib/api/client";
 import { isSelectable, parseSearchQuery, searchUrl, type SearchResponse, type SearchResult } from "@/lib/geo/search";
 import type { Msg } from "@/types";
 
@@ -37,8 +38,13 @@ export function PlaceLotSearch({ onSelect }: { onSelect: (result: SearchResult) 
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(searchUrl(q), { signal: controller.signal });
-        const body = await res.json();
-        setAnswer(res.ok ? { query: q, response: body as SearchResponse } : { query: q, error: (body as { error: Msg }).error });
+        // A 429 from the edge rate limit has Vercel's own body, which may not be JSON (T-20).
+        const body: unknown = await res.json().catch(() => null);
+        setAnswer(
+          res.ok
+            ? { query: q, response: body as SearchResponse }
+            : { query: q, error: apiErrorMessage(res.status, body) ?? { key: "search.unavailable" } },
+        );
       } catch {
         if (!controller.signal.aborted) setAnswer({ query: q, error: { key: "search.unavailable" } });
       }

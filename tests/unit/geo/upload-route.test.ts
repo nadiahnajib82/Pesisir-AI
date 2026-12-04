@@ -75,4 +75,19 @@ describe('POST /api/upload', () => {
     );
     expect(streamed.status).toBe(413);
   });
+
+  it('refuses form fields other than `file` and any query parameter (T-20)', async () => {
+    const bytes = readFileSync(join(FIXTURES, 'demo-site-a.kml'));
+    const form = formWith(new File([bytes], 'demo-site-a.kml'));
+    form.append('notes', 'my name and phone number');
+    const extra = await post(form);
+    expect(extra.status).toBe(400);
+    expect(await extra.json()).toEqual({ errors: [{ key: 'api.request.unknown_fields' }] });
+
+    const query = await POST(
+      new Request('http://localhost/api/upload?debug=1', { method: 'POST', body: formWith(new File([bytes], 'demo-site-a.kml')) }),
+    );
+    expect(query.status).toBe(400);
+    expect(await query.json()).toEqual({ errors: [{ key: 'api.query.invalid' }] });
+  });
 });

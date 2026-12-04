@@ -8,11 +8,14 @@
 // the CDN), so identical queries are served from the CDN; that keeps typing-as-you-search
 // fast and spares the database.
 //
-// TODO(T-20): rate limit this route (Vercel Firewall rule on /api/*, ADR-10). Until then the
-// query length cap and the result limit in lib/geo/search are its only protection.
+// Protection (T-20): the Vercel Firewall rate limit on /api/* (docs/api-protection.md), only the
+// `q` parameter accepted (anything else → 400), the query length cap and the result limit.
 
-import { connection, type NextRequest } from 'next/server';
+import { connection } from 'next/server';
+import { z } from 'zod';
 
+import { logCause, withRoute } from '@/lib/api/log';
+import { parseQuery } from '@/lib/api/query';
 import { loadActiveConfig } from '@/lib/config';
 import { parseSearchQuery } from '@/lib/geo/search';
 import { getDb } from '@/lib/geo/queries/db';
@@ -20,16 +23,21 @@ import { errorResponse, LAYER_CACHE_HEADERS } from '@/lib/geo/queries/http';
 import { searchPlacesAndLots } from '@/lib/geo/queries/search';
 import { msg } from '@/lib/i18n/msg';
 
-export async function GET(request: NextRequest): Promise<Response> {
+const ROUTE = '/api/search';
+const QUERY = z.strictObject({ q: z.string().optional() });
+
+export const GET = withRoute(ROUTE, async (request: Request): Promise<Response> => {
   await connection();
-  const parsed = parseSearchQuery(request.nextUrl.searchParams.get('q'));
+  const query = parseQuery(new URL(request.url).searchParams, QUERY);
+  if (!query.ok) return errorResponse(400, query.error);
+  const parsed = parseSearchQuery(query.value.q ?? null);
   if (!parsed.ok) return errorResponse(400, parsed.error);
 
   try {
     const response = await searchPlacesAndLots(getDb(), parsed.q, loadActiveConfig().datasets);
     return Response.json(response, { headers: LAYER_CACHE_HEADERS });
   } catch (e) {
-    console.error('/api/search: search query failed', e instanceof Error ? e.name : 'unknown error');
+    logCause(ROUTE, 'search_query_failed', e);
     return errorResponse(503, msg('search.unavailable'));
   }
-}
+});

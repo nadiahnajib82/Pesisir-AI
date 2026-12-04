@@ -627,5 +627,17 @@
       "validated_mapping": "Kelas daripada pemetaan skor-ke-kelas DSI yang disahkan, bersama dapatan peraturan.",
       "no_validated_mapping": "Belum ada pemetaan skor-ke-kelas yang disahkan: DSI hanyalah angka awal, dipaparkan bersama dapatan peraturan."
     }
+  },
+  "api": {
+    "rate_limited": "Terlalu banyak permintaan daripada sambungan anda. Tunggu seminit, kemudian cuba lagi.",
+    "query": { "invalid": "Permintaan ini mempunyai parameter yang tidak diterima oleh perkhidmatan ini." },
+    "request": { "unknown_fields": "Permintaan ini mempunyai medan yang tidak diterima oleh perkhidmatan ini." },
+    "unexpected_error": "Berlaku ralat di pihak kami. Cuba lagi sebentar nanti."
+  },
+  "ai": {
+    "notice": {
+      "limit_reached": "Had penerangan AI untuk hari ini telah dicapai, jadi penerangan standard dipaparkan.",
+      "unavailable": "Penerangan AI tidak tersedia buat masa ini, jadi penerangan standard dipaparkan."
+    }
   }
 }

@@ -8,6 +8,7 @@
 import { connection } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 
+import { logCause, withRoute } from '@/lib/api/log';
 import { deleteExpiredAssessments } from '@/lib/geo/queries/assessments';
 import { getDb } from '@/lib/geo/queries/db';
 import { errorResponse } from '@/lib/geo/queries/http';
@@ -19,7 +20,10 @@ function authorised(header: string | null, secret: string): boolean {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-export async function GET(request: Request): Promise<Response> {
+const ROUTE = '/api/cron/cleanup-assessments';
+
+// Monitored like the public routes (T-20), so a failed clean-up shows in the error logs.
+export const GET = withRoute(ROUTE, async (request: Request): Promise<Response> => {
   await connection();
   const secret = process.env.CRON_SECRET;
   if (!secret) return errorResponse(503, msg('assessment.cleanup.not_configured'));
@@ -30,7 +34,7 @@ export async function GET(request: Request): Promise<Response> {
     console.info('/api/cron/cleanup-assessments: expired saved assessments deleted', deleted);
     return Response.json({ deleted }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
-    console.error('/api/cron/cleanup-assessments: clean-up failed', e instanceof Error ? e.name : 'unknown error');
+    logCause(ROUTE, 'cleanup_failed', e);
     return errorResponse(503, msg('assessment.save.unavailable'));
   }
-}
+});

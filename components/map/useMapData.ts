@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { apiErrorMessage } from "@/lib/api/client";
 import { MAP_ENDPOINTS, type LayerFeatures, type LayerList, type OverviewCollection } from "@/lib/map/api";
 import type { Msg } from "@/types";
 
@@ -27,10 +28,8 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<{ ok: true
   try {
     const res = await fetch(url, { signal });
     const body: unknown = await res.json().catch(() => null);
-    if (!res.ok) {
-      const reason = body && typeof body === "object" && "error" in body ? ((body as { error: Msg }).error ?? null) : null;
-      return { ok: false, reason };
-    }
+    // apiErrorMessage turns an edge rate-limit 429 into `api.rate_limited` (T-20).
+    if (!res.ok) return { ok: false, reason: apiErrorMessage(res.status, body) };
     return { ok: true, data: body as T };
   } catch {
     return { ok: false, reason: null };
