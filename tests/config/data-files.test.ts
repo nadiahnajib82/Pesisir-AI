@@ -59,6 +59,20 @@ describe('every JSON file in data/', () => {
   });
 });
 
+describe('validation register in data/open-items.json (T-21)', () => {
+  const register = loadOpenItems();
+
+  it('lists the items', () => {
+    expect(register.items.length).toBeGreaterThan(0);
+  });
+
+  it.each(register.items.map((i) => [i.id, i] as const))('%s has an owner, an agency and a target date', (_id, item) => {
+    expect(item.owner).not.toBeNull();
+    expect(item.agency).not.toBeNull();
+    expect(item.targetDate).not.toBeNull();
+  });
+});
+
 describe('live config pinned by data/active.json', () => {
   const config = loadActiveConfig();
 
