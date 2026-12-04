@@ -18,7 +18,9 @@ import { isLayerLoaded, layerCollection } from '@/lib/geo/queries/layers';
 const ROUTE = '/api/layers/[layerId]';
 const QUERY = z.strictObject({ bbox: z.string().optional() });
 
-export const GET = withRoute(ROUTE, async (request: Request, ctx: RouteContext<'/api/layers/[layerId]'>): Promise<Response> => {
+// The context is typed by hand (Next 16's async params), like /api/assessments/[id], so tests can
+// import this file under Vitest's type check, where the generated RouteContext does not exist.
+export const GET = withRoute(ROUTE, async (request: Request, ctx: { params: Promise<{ layerId: string }> }): Promise<Response> => {
   await connection();
   const { layerId } = await ctx.params;
   if (!isLayerId(layerId)) return errorResponse(400, msg('geo.layers.invalid_id'));

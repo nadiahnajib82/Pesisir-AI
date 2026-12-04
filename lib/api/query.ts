@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { msg } from '@/lib/i18n/msg';
 import type { Msg } from '@/types';
 
-/** Longest value any query parameter may have. Routes set tighter limits in their own schema. */
+/** Longest value a query parameter may have, unless the route passes its own `limits`. */
 export const MAX_QUERY_VALUE_CHARS = 256;
 
 /** Longest whole query string accepted (all parameters together). */
@@ -42,18 +42,27 @@ const invalid = (): { ok: false; error: Msg } => ({ ok: false, error: msg('api.q
  * refinements (lengths, formats) still produce the route's specific message keys: pass
  * `onSchemaError` to map them; otherwise `api.query.invalid` is returned.
  */
+export interface QueryLimits {
+  /** Longest single value (default MAX_QUERY_VALUE_CHARS). */
+  maxValueChars?: number;
+  /** Longest whole query string (default MAX_QUERY_CHARS). */
+  maxQueryChars?: number;
+}
+
 export function parseQuery<S extends z.ZodType>(
   params: URLSearchParams,
   schema: S,
   onSchemaError?: (issues: z.ZodError['issues']) => Msg | null,
+  limits: QueryLimits = {},
 ): QueryCheck<z.output<S>> {
-  if (params.toString().length > MAX_QUERY_CHARS) return invalid();
+  const maxValue = limits.maxValueChars ?? MAX_QUERY_VALUE_CHARS;
+  if (params.toString().length > (limits.maxQueryChars ?? MAX_QUERY_CHARS)) return invalid();
   const raw: Record<string, string> = {};
   const seen = new Set<string>();
   for (const [key, value] of params) {
     if (isVercelParam(key)) continue;
     if (seen.has(key)) return invalid(); // the same parameter twice
-    if (value.length > MAX_QUERY_VALUE_CHARS) return invalid();
+    if (value.length > maxValue) return invalid();
     seen.add(key);
     raw[key] = value;
   }

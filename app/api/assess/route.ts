@@ -17,7 +17,7 @@ import { z } from 'zod';
 
 import { logCause, withRoute } from '@/lib/api/log';
 import { NO_QUERY, parseQuery } from '@/lib/api/query';
-import { decodeShareParam, MAX_INPUT_BYTES, parseAssessmentInput, type InputCheck } from '@/lib/assessment';
+import { decodeShareParam, MAX_INPUT_BYTES, MAX_SHARE_PARAM_CHARS, parseAssessmentInput, type InputCheck } from '@/lib/assessment';
 import { loadActiveConfig } from '@/lib/config';
 import { assessInput } from '@/lib/geo/queries/assess';
 import { readJsonBody } from '@/lib/geo/queries/body';
@@ -55,10 +55,13 @@ export const POST = withRoute(ROUTE, async (request: Request): Promise<Response>
 });
 
 const SHARE_QUERY = z.strictObject({ a: z.string().optional() });
+// A share link carries the whole canonical input; decodeShareParam gives the precise message when
+// it is too long, so the query check only refuses what is far past that limit.
+const SHARE_LIMITS = { maxValueChars: MAX_SHARE_PARAM_CHARS * 2, maxQueryChars: MAX_SHARE_PARAM_CHARS * 2 + 64 };
 
 export const GET = withRoute(ROUTE, async (request: Request): Promise<Response> => {
   await connection();
-  const query = parseQuery(new URL(request.url).searchParams, SHARE_QUERY);
+  const query = parseQuery(new URL(request.url).searchParams, SHARE_QUERY, undefined, SHARE_LIMITS);
   if (!query.ok) return errors(400, [query.error]);
   return respond(decodeShareParam(query.value.a ?? null));
 });

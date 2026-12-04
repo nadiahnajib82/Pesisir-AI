@@ -48,12 +48,14 @@ describe('public API routes', () => {
 
   it('logs a database failure as an api_error line with no connection details', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    execute.mockRejectedValue(Object.assign(new Error('timeout talking to ep-secret.neon.tech'), { name: 'TimeoutError' }));
-    const res = await routes.layers(req('/api/layers'));
+    execute.mockImplementation(async () => {
+      throw new DOMException('timeout talking to ep-secret.neon.tech', 'TimeoutError');
+    });
+    const res = await routes.search(req('/api/search?q=pekan'));
     expect(res.status).toBe(503);
-    const logged = error.mock.calls.map((c) => JSON.parse(String(c[0])) as Record<string, unknown>);
-    expect(logged).toContainEqual(expect.objectContaining({ event: 'api_error', route: '/api/layers', status: 503 }));
-    expect(logged).toContainEqual(expect.objectContaining({ event: 'api_cause', route: '/api/layers', error: 'TimeoutError' }));
+    const logged = error.mock.calls.map((c) => String(c[0]));
+    expect(logged).toContainEqual(expect.stringContaining('"event":"api_error","route":"/api/search"'));
+    expect(logged).toContainEqual(expect.stringContaining('"reason":"search_query_failed","error":"TimeoutError"'));
     expect(JSON.stringify(error.mock.calls)).not.toContain('ep-secret');
   });
 });

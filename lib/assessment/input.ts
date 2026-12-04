@@ -41,6 +41,8 @@ export const AssessmentInputSchema = z.strictObject({
     .max(MAX_ACTIVITIES)
     .optional(),
   notes: z.string().max(MAX_NOTES_CHARS).optional(),
+  /** JSON comment, as in the demo site files. Accepted and dropped, like notes. */
+  $comment: z.string().max(MAX_NOTES_CHARS).optional(),
 });
 
 export type InputCheck = { ok: true; input: AssessmentInput } | { ok: false; errors: Msg[] };

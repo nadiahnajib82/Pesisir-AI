@@ -34,8 +34,13 @@ describe('parseAssessmentInput', () => {
 
   it('refuses unknown keys, at the top level and in the site (T-20)', () => {
     const unknown = { ok: false, errors: [{ key: 'api.request.unknown_fields' }] };
-    expect(parseAssessmentInput({ ...site, $comment: 'x', isAdmin: true })).toEqual(unknown);
+    expect(parseAssessmentInput({ ...site, isAdmin: true })).toEqual(unknown);
     expect(parseAssessmentInput({ ...site, site: { ...site.site, crs: 'EPSG:3857' } })).toEqual(unknown);
+  });
+
+  it('accepts a $comment (as in the demo files) and drops it', () => {
+    const r = parseAssessmentInput({ ...site, $comment: 'Demo Site A' });
+    expect(r.ok && r.input).not.toHaveProperty('$comment');
   });
 
   it('refuses a body without a location', () => {

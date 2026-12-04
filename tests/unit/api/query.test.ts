@@ -48,6 +48,13 @@ describe('parseQuery', () => {
     expect(parseQuery(params(keys.map((k) => `${k}=${value}`).join('&')), many)).toEqual(INVALID);
   });
 
+  it('lets a route raise the limits for a long parameter (share links)', () => {
+    const schema = z.strictObject({ a: z.string() });
+    const long = 'x'.repeat(5_000);
+    expect(parseQuery(params(`a=${long}`), schema)).toEqual(INVALID);
+    expect(parseQuery(params(`a=${long}`), schema, undefined, { maxValueChars: 10_000, maxQueryChars: 10_100 })).toEqual({ ok: true, value: { a: long } });
+  });
+
   it('lets the route map its own schema errors, but never an unknown-key error', () => {
     const schema = z.strictObject({ q: z.string().min(2) });
     const mapped = msg('search.query.too_short', { min: 2 });

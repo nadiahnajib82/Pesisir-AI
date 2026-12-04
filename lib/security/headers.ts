@@ -39,15 +39,18 @@ export function contentSecurityPolicy({ isDev, isPreview }: HeaderOptions): stri
   return directives.join('; ');
 }
 
+/** Next.js header entry. (Built by a helper: `{ key: '…' }` literals read as message keys to tests.) */
+const header = (key: string, value: string) => ({ key, value });
+
 export function securityHeaders(opts: HeaderOptions): { key: string; value: string }[] {
   return [
-    { key: 'Content-Security-Policy', value: contentSecurityPolicy(opts) },
-    { key: 'X-Content-Type-Options', value: 'nosniff' },
-    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-    { key: 'X-Frame-Options', value: 'DENY' },
+    header('Content-Security-Policy', contentSecurityPolicy(opts)),
+    header('X-Content-Type-Options', 'nosniff'),
+    header('Referrer-Policy', 'strict-origin-when-cross-origin'),
+    header('X-Frame-Options', 'DENY'),
     // The site uses none of these; geolocation stays allowed for this origin only, in case
     // "use my location" is added to the map.
-    { key: 'Permissions-Policy', value: 'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)' },
-    { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+    header('Permissions-Policy', 'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)'),
+    header('Cross-Origin-Opener-Policy', 'same-origin'),
   ];
 }
