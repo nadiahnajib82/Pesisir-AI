@@ -55,4 +55,14 @@ describe('parseQuery', () => {
     expect(parseQuery(params('q=a'), schema)).toEqual(INVALID);
     expect(parseQuery(params('q=ab&z=1'), schema, () => mapped)).toEqual(INVALID);
   });
+
+  it('lets a route widen the caps for one long parameter (the share link), and still enforces them', () => {
+    const schema = z.strictObject({ a: z.string() });
+    const long = 'x'.repeat(5000);
+    expect(parseQuery(params(`a=${long}`), schema)).toEqual(INVALID);
+    expect(parseQuery(params(`a=${long}`), schema, undefined, { maxValueChars: 8000, maxQueryChars: 8016 })).toEqual({ ok: true, value: { a: long } });
+    expect(parseQuery(params(`a=${'x'.repeat(8001)}`), schema, undefined, { maxValueChars: 8000, maxQueryChars: 8016 })).toEqual(INVALID);
+    // Widened caps never let unknown parameters through.
+    expect(parseQuery(params('a=1&x=2'), schema, undefined, { maxValueChars: 8000, maxQueryChars: 8016 })).toEqual(INVALID);
+  });
 });

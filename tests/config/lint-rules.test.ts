@@ -59,6 +59,18 @@ describe('engine purity lint rules', () => {
   });
 });
 
+describe('AI explanation purity (T-16)', () => {
+  it('keeps templates, payload and output check pure', async () => {
+    expect(await ruleIds('lib/ai/check.ts', "export const p = fetch('https://example.com');\n")).toContain('no-restricted-globals');
+    expect(await ruleIds('lib/ai/fallback.ts', 'export const k = process.env.AI_PROVIDER_API_KEY;\n')).toContain('no-restricted-globals');
+  });
+
+  it('allows the network call and the key only in the provider module', async () => {
+    expect(await ruleIds('lib/ai/provider.ts', "export const p = () => fetch('https://example.com', { headers: { k: process.env.K ?? '' } });\n"))
+      .not.toContain('no-restricted-globals');
+  });
+});
+
 describe('server-only database access (T-2)', () => {
   it('rejects database clients and queries in interface components', async () => {
     expect(await ruleIds('components/Map.tsx', "import { getDb } from '@/lib/geo/queries/db';\nexport const x = getDb;\n"))

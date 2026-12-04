@@ -14,6 +14,7 @@ export const ENGINE_FOLDERS = [
   "lib/matrix/**",
   "lib/assessment/**",
   "lib/geo/**",
+  "lib/ai/**",
 ];
 
 const UI_IMPORTS = [
@@ -70,7 +71,8 @@ const eslintConfig = defineConfig([
   },
   {
     files: ENGINE_FOLDERS,
-    ignores: ["lib/geo/queries/**"],
+    // Server-only I/O: database queries (T-2) and the AI provider call (T-16).
+    ignores: ["lib/geo/queries/**", "lib/ai/provider.ts"],
     rules: {
       "no-restricted-imports": [
         "error",

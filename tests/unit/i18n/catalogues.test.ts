@@ -24,6 +24,8 @@ function engineKeysInSource(): string[] {
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir)) {
       const path = join(dir, entry);
+      // lib/security builds HTTP headers ({ key: 'Content-Security-Policy', … }), not messages.
+      if (path === join(process.cwd(), 'lib', 'security')) continue;
       if (statSync(path).isDirectory()) walk(path);
       else if (path.endsWith('.ts')) {
         const text = readFileSync(path, 'utf8');

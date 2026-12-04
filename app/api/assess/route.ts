@@ -17,7 +17,7 @@ import { z } from 'zod';
 
 import { logCause, withRoute } from '@/lib/api/log';
 import { NO_QUERY, parseQuery } from '@/lib/api/query';
-import { decodeShareParam, MAX_INPUT_BYTES, parseAssessmentInput, type InputCheck } from '@/lib/assessment';
+import { decodeShareParam, MAX_INPUT_BYTES, MAX_SHARE_PARAM_CHARS, parseAssessmentInput, type InputCheck } from '@/lib/assessment';
 import { loadActiveConfig } from '@/lib/config';
 import { assessInput } from '@/lib/geo/queries/assess';
 import { readJsonBody } from '@/lib/geo/queries/body';
@@ -55,10 +55,13 @@ export const POST = withRoute(ROUTE, async (request: Request): Promise<Response>
 });
 
 const SHARE_QUERY = z.strictObject({ a: z.string().optional() });
+// A share link carries the whole input (polygon included), so `a` may be far longer than the
+// 256-character default; it is still capped, and decodeShareParam checks it again.
+const SHARE_LIMITS = { maxValueChars: MAX_SHARE_PARAM_CHARS, maxQueryChars: MAX_SHARE_PARAM_CHARS + 16 };
 
 export const GET = withRoute(ROUTE, async (request: Request): Promise<Response> => {
   await connection();
-  const query = parseQuery(new URL(request.url).searchParams, SHARE_QUERY);
+  const query = parseQuery(new URL(request.url).searchParams, SHARE_QUERY, undefined, SHARE_LIMITS);
   if (!query.ok) return errors(400, [query.error]);
   return respond(decodeShareParam(query.value.a ?? null));
 });

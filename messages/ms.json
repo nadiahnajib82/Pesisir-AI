@@ -170,7 +170,11 @@
       "standard_pill": "Teks standard · berfungsi tanpa AI",
       "ai_sample": "Tapak pelancongan ini terletak di pantai yang sedang terhakis, dan sebahagiannya berada di dalam anjakan yang dicadangkan dari pantai. Skor kesesuaian ini ialah keputusan awal dan separa kerana maklumat geologi dan bahaya tiada. Sebelum memohon, berbincang dengan JPS tentang hakisan dan anjakan, dan jangkakan kajian hidraulik pantai bagi jeti yang dirancang.",
       "standard_sample": "DSI 56.7% (awal) dengan liputan 78.9%. 1 kriteria tidak memenuhi keperluan: anjakan pantai. 3 kriteria bersyarat. 2 kriteria kekurangan maklumat: geologi, pendedahan kepada bahaya. Tiada larangan disahkan yang terpakai. 3 peraturan belum diputuskan.",
-      "footnote": "Penerangan tidak pernah mengubah skor, menambah keperluan atau mengisi data yang tiada."
+      "footnote": "Penerangan tidak pernah mengubah skor, menambah keperluan atau mengisi data yang tiada.",
+      "ai_loading": "Menyediakan penerangan AI…",
+      "ai_unavailable": "Penerangan AI tidak tersedia, jadi teks standard dipaparkan.",
+      "loading": "Memuatkan penerangan…",
+      "result_unavailable": "Penerangan tidak tersedia kerana keputusan ini tidak dapat dimuatkan."
     },
     "scorecard": {
       "page_title": "Kad skor DSI",
@@ -638,6 +642,59 @@
     "notice": {
       "limit_reached": "Had penerangan AI untuk hari ini telah dicapai, jadi penerangan standard dipaparkan.",
       "unavailable": "Penerangan AI tidak tersedia buat masa ini, jadi penerangan standard dipaparkan."
+    },
+    "fallback": {
+      "outcome": {
+        "not_run": "Hanya modul kerentanan pantai dijalankan, jadi tiada keputusan kesesuaian.",
+        "class": "Keputusan saringan keseluruhan: {outcome|screening.outcome}.",
+        "no_class": "Tiada kelas kesesuaian keseluruhan diberikan."
+      },
+      "vulnerability": {
+        "unknown": "Indeks kerentanan pantai tidak dapat ditentukan daripada data yang tersedia.",
+        "index": "Indeks kerentanan pantai: {index} ({source|ai.fallback.vulnerability.source}).",
+        "source": {
+          "published": "NCVI terbitan bagi unit perancangan, bukan penilaian peringkat lot",
+          "calculated": "dikira untuk tapak ini"
+        },
+        "class": "Kelas kerentanan:",
+        "unclassified": "Belum ada sempadan kelas yang disahkan, jadi indeks ini tidak dikelaskan.",
+        "limitations": "Batasan ({count}):"
+      },
+      "dsi": {
+        "score": "Indeks Kesesuaian Pembangunan (DSI): {dsi}%, dengan liputan maklumat {coverage}%.",
+        "preliminary": "DSI ini ialah keputusan awal kerana tidak semua kriteria berkenaan dapat diskor.",
+        "insufficient": "Tiada kriteria berkenaan yang dapat diskor, jadi tiada DSI. Ini bukan skor 0%.",
+        "no_applicable": "Tiada kriteria DSI yang berkenaan bagi pembangunan ini.",
+        "meets": "Kriteria yang memenuhi keperluan: {count}.",
+        "criterion": "{name}: {outcome|dsi.outcome}.",
+        "criterion_unnamed": "{outcome|dsi.outcome}.",
+        "unknown_applicability": "Kriteria yang tidak diketahui sama ada berkenaan: {count}."
+      },
+      "compliance": {
+        "verified_prohibition": "Peraturan yang disahkan melarang pembangunan ini: {name}.",
+        "verified_prohibition_unnamed": "Peraturan yang disahkan ini melarang pembangunan ini.",
+        "no_verified_prohibition": "Tiada larangan disahkan yang terpakai.",
+        "potential": "{name}: {level|compliance.restriction}.",
+        "potential_unnamed": "{level|compliance.restriction}.",
+        "triggered": "{name} terpakai ({severity|compliance.severity}).",
+        "triggered_unnamed": "Peraturan ini terpakai ({severity|compliance.severity}).",
+        "unresolved": "Peraturan yang belum diputuskan kerana data tiada: {count}.",
+        "unresolved_mandatory": "Semakan wajib yang belum dapat diselesaikan: {count}."
+      },
+      "checklist": {
+        "none": "Tiada dokumen penyerahan dikenal pasti daripada peraturan yang berkenaan.",
+        "counts": "Senarai semak penyerahan — wajib: {required}, bersyarat: {conditional}, perlu disahkan: {to_confirm}.",
+        "required_item": "Wajib: {name} ({agency}).",
+        "required_item_unnamed": "Wajib ({agency})."
+      },
+      "action": {
+        "named": "Tindakan disyorkan ({referral}): {name}",
+        "unnamed": "Tindakan disyorkan ({referral}):"
+      },
+      "notes": {
+        "demo": "Keputusan ini menggunakan data demo atau draf dan hanya untuk tujuan demonstrasi.",
+        "screening_only": "Ini hanya penerangan saringan. Ia tidak mengubah sebarang skor, menambah keperluan atau membayangkan kelulusan."
+      }
     }
   }
 }

@@ -32,7 +32,10 @@ const calls: [string, () => Promise<Response>][] = [
   ],
 ];
 
-beforeEach(() => execute.mockReset());
+// Braces matter: a function returned from beforeEach runs as a teardown, which would call the mock.
+beforeEach(() => {
+  execute.mockReset();
+});
 afterEach(() => vi.restoreAllMocks());
 
 describe('public API routes', () => {

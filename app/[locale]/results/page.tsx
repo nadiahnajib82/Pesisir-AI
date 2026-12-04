@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
-import { ExplanationToggle } from "@/components/results/ExplanationToggle";
+import { ExplanationToggle, type ExplainRequest } from "@/components/results/ExplanationToggle";
 import { Card, CheckIcon, Eyebrow, Meter, SectionTitle, StatCard, StatusPill, type StatusKind } from "@/components/ui";
+import { buildFallback, type FallbackExplanation } from "@/lib/ai/fallback";
+import { aiConfigured } from "@/lib/ai/provider";
+import { resultForPage } from "@/lib/geo/queries/page-result";
 import { getTranslator } from "@/lib/i18n/catalogues";
 import { localePath } from "@/lib/i18n/locales";
 import { pageMetadata } from "@/lib/i18n/metadata";
@@ -18,7 +22,33 @@ const ISSUES: { status: StatusKind; text: string; href: string; agency: string }
   { status: "unknown", text: "issue_missing", href: "/data", agency: "JMG" },
 ];
 
-export default async function ResultsSummaryPage({ params }: PageProps<"/[locale]/results">) {
+type ExplanationProps =
+  | { fallback: FallbackExplanation; request: ExplainRequest | null; placeholder?: undefined }
+  | { placeholder: "failed"; fallback?: undefined; request?: undefined }
+  | null;
+
+/**
+ * The explanation for the result in the URL (T-16): its template text, and the reference the card
+ * sends to /api/explain for the AI version (only when an AI key is configured, so no request is
+ * made otherwise). No result in the URL → `null`: the card shows its sample texts until T-17
+ * renders the rest of this page from the result. A result that cannot be loaded → "failed".
+ */
+async function explanationFor(searchParams: Record<string, string | string[] | undefined>): Promise<ExplanationProps> {
+  const ref: ExplainRequest | null =
+    typeof searchParams.saved === "string" ? { saved: searchParams.saved } : typeof searchParams.a === "string" ? { a: searchParams.a } : null;
+  if (!ref) return null;
+  const page = await resultForPage(searchParams);
+  if (!page.ok) return { placeholder: "failed" };
+  return { fallback: buildFallback(page.result), request: aiConfigured() ? ref : null };
+}
+
+/** Reads the URL, so it renders inside a Suspense boundary (Next.js 16 Cache Components). */
+async function Explanation({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const explanation = await explanationFor(await searchParams);
+  return <ExplanationToggle {...(explanation ?? {})} />;
+}
+
+export default async function ResultsSummaryPage({ params, searchParams }: PageProps<"/[locale]/results">) {
   const locale = await localeParam(params);
   if (!locale) notFound();
   const t = getTranslator(locale);
@@ -61,7 +91,9 @@ export default async function ResultsSummaryPage({ params }: PageProps<"/[locale
             </div>
           ))}
         </Card>
-        <ExplanationToggle />
+        <Suspense fallback={<ExplanationToggle placeholder="loading" />}>
+          <Explanation searchParams={searchParams} />
+        </Suspense>
       </div>
     </>
   );
