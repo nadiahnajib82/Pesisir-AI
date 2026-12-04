@@ -527,6 +527,19 @@ flowchart LR
 - **Secrets:** API key in a Vercel environment variable, read only in the route handler.
 - **Fallback:** template text built from the same result, so every screen is complete without AI. AI text is labelled as AI-generated and never appears in place of the scorecard.
 
+**As built (T-16):**
+
+| Piece | File | Notes |
+|---|---|---|
+| Templates | `lib/ai/fallback.ts` | Pure. `AssessmentResult` → message keys under `ai.fallback.*`, rendered by the page in EN or BM. Unknown is named as unknown. |
+| Payload and prompt | `lib/ai/prompt.ts` | Pure. Finished results only, already worded in the reader's language; no geometry, layers, notes, ids or timestamps. The prompt names the reply language. |
+| Number check | `lib/ai/check.ts` | Pure. Every number in the reply must be in the payload, after normalising formats (`56.7` = `56,7` = `56.70`; `57%` matches `56.7` as a rounding; `1,234.5` = `1.234,5`). Counting words up to ten are allowed; larger spelled-out numbers are rejected. |
+| Provider call | `lib/ai/provider.ts` | Server only. Vercel AI Gateway (OpenAI-compatible chat completions, plain `fetch`), model `AI_MODEL` (default `anthropic/claude-haiku-5.5`), 8 s timeout, 600-token cap. Key: `AI_PROVIDER_API_KEY`; the deployment's OIDC token is not used, so AI is off wherever the key is not set. |
+| Route | `app/api/explain/route.ts` | POST `{ locale, a }` or `{ locale, saved }`. Recomputes the result on the server (`resultForPage`), never trusts a result from the browser. Always 200 with the template, plus the AI text when it passed the check. |
+| Card | `components/results/ExplanationToggle.tsx` | Shows the template at once; switches to the AI text, labelled "AI-generated", if it arrives. |
+
+Rate limiting and the daily spend cap for `/api/explain` come with T-20; until then the key is set for Preview only.
+
 ---
 
 ## 11. Presentation and reporting

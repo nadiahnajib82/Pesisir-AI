@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ExplanationToggle } from "@/components/results/ExplanationToggle";
+import { ExplanationToggle, type ExplainRequest } from "@/components/results/ExplanationToggle";
 import { Card, CheckIcon, Eyebrow, Meter, SectionTitle, StatCard, StatusPill, type StatusKind } from "@/components/ui";
+import { buildFallback, type FallbackExplanation } from "@/lib/ai/fallback";
+import { resultForPage } from "@/lib/geo/queries/page-result";
 import { getTranslator } from "@/lib/i18n/catalogues";
 import { localePath } from "@/lib/i18n/locales";
 import { pageMetadata } from "@/lib/i18n/metadata";
@@ -18,10 +20,24 @@ const ISSUES: { status: StatusKind; text: string; href: string; agency: string }
   { status: "unknown", text: "issue_missing", href: "/data", agency: "JMG" },
 ];
 
-export default async function ResultsSummaryPage({ params }: PageProps<"/[locale]/results">) {
+/**
+ * The explanation for the result in the URL (T-16): its template text, and the reference the card
+ * sends to /api/explain for the AI version. Without a result (or if it cannot be loaded), the card
+ * shows its sample texts until T-17 renders the rest of this page from the result.
+ */
+async function explanationFor(searchParams: Record<string, string | string[] | undefined>): Promise<{ fallback: FallbackExplanation; request: ExplainRequest } | null> {
+  const request: ExplainRequest | null =
+    typeof searchParams.saved === "string" ? { saved: searchParams.saved } : typeof searchParams.a === "string" ? { a: searchParams.a } : null;
+  if (!request) return null;
+  const page = await resultForPage(searchParams);
+  return page.ok ? { fallback: buildFallback(page.result), request } : null;
+}
+
+export default async function ResultsSummaryPage({ params, searchParams }: PageProps<"/[locale]/results">) {
   const locale = await localeParam(params);
   if (!locale) notFound();
   const t = getTranslator(locale);
+  const explanation = await explanationFor(await searchParams);
   return (
     <>
       <section aria-label={t("ui.results.key_results")} className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
@@ -61,7 +77,7 @@ export default async function ResultsSummaryPage({ params }: PageProps<"/[locale
             </div>
           ))}
         </Card>
-        <ExplanationToggle />
+        <ExplanationToggle fallback={explanation?.fallback} request={explanation?.request} />
       </div>
     </>
   );

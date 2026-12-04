@@ -170,7 +170,9 @@
       "standard_pill": "Standard text · works without AI",
       "ai_sample": "This tourism site sits on a shoreline that is already eroding, and part of it falls inside the proposed setback from the coast. The suitability score is a partial, early result because geology and hazard information is missing. Before applying, talk to JPS about erosion and the setback, and expect a coastal hydraulic study for the planned jetty.",
       "standard_sample": "DSI 56.7% (preliminary) with 78.9% coverage. 1 criterion does not meet requirements: coastal setback. 3 criteria are conditional. 2 criteria lack information: geology, hazard exposure. No verified prohibition applies. 3 rules are unresolved.",
-      "footnote": "Explanations never change scores, add requirements or fill missing data."
+      "footnote": "Explanations never change scores, add requirements or fill missing data.",
+      "ai_loading": "Preparing the AI explanation…",
+      "ai_unavailable": "The AI explanation is not available, so the standard text is shown."
     },
     "scorecard": {
       "page_title": "DSI scorecard",
@@ -626,6 +628,61 @@
       "unresolved_mandatory": "{count} mandatory check(s) could not be completed, so no definitive suitability outcome is given.",
       "validated_mapping": "Class from the validated DSI score-to-class mapping, together with the rule findings.",
       "no_validated_mapping": "No validated score-to-class mapping exists yet: the DSI is a preliminary number only, shown with the rule findings."
+    }
+  },
+  "ai": {
+    "fallback": {
+      "outcome": {
+        "not_run": "Only the coastal vulnerability module was run, so there is no suitability outcome.",
+        "class": "Overall screening outcome: {outcome|screening.outcome}.",
+        "no_class": "No overall suitability class is given."
+      },
+      "vulnerability": {
+        "unknown": "The coastal vulnerability index could not be worked out from the available data.",
+        "index": "Coastal vulnerability index: {index} ({source|ai.fallback.vulnerability.source}).",
+        "source": {
+          "published": "the published NCVI for the planning unit, not a lot-level assessment",
+          "calculated": "calculated for this site"
+        },
+        "class": "Vulnerability class:",
+        "unclassified": "No verified class boundaries exist yet, so the index is unclassified.",
+        "limitations": "Limitations ({count}):"
+      },
+      "dsi": {
+        "score": "Development Suitability Index (DSI): {dsi}%, with information coverage of {coverage}%.",
+        "preliminary": "The DSI is preliminary because not every applicable criterion could be scored.",
+        "insufficient": "No applicable criterion could be scored, so there is no DSI. This is not a score of 0%.",
+        "no_applicable": "No DSI criterion applies to this development.",
+        "meets": "Criteria that meet the requirements: {count}.",
+        "criterion": "{name}: {outcome|dsi.outcome}.",
+        "criterion_unnamed": "{outcome|dsi.outcome}.",
+        "unknown_applicability": "Criteria whose applicability is unknown: {count}."
+      },
+      "compliance": {
+        "verified_prohibition": "A verified rule prohibits this development: {name}.",
+        "verified_prohibition_unnamed": "This verified rule prohibits this development.",
+        "no_verified_prohibition": "No verified prohibition applies.",
+        "potential": "{name}: {level|compliance.restriction}.",
+        "potential_unnamed": "{level|compliance.restriction}.",
+        "triggered": "{name} applies ({severity|compliance.severity}).",
+        "triggered_unnamed": "This rule applies ({severity|compliance.severity}).",
+        "unresolved": "Rules that could not be decided because data is missing: {count}.",
+        "unresolved_mandatory": "Mandatory checks that could not be completed: {count}."
+      },
+      "checklist": {
+        "none": "No submission documents were identified from the applicable rules.",
+        "counts": "Submission checklist — required: {required}, conditional: {conditional}, to confirm: {to_confirm}.",
+        "required_item": "Required: {name} ({agency}).",
+        "required_item_unnamed": "Required ({agency})."
+      },
+      "action": {
+        "named": "Suggested action ({referral}): {name}",
+        "unnamed": "Suggested action ({referral}):"
+      },
+      "notes": {
+        "demo": "These results use demo or draft data and are for demonstration only.",
+        "screening_only": "This is a screening explanation only. It does not change any score, add requirements or imply approval."
+      }
     }
   }
 }
