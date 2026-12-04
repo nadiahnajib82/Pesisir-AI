@@ -18,9 +18,17 @@ export const MAX_QUERY_CHARS = 1024;
 
 /**
  * Parameters Vercel itself adds to preview URLs (share links, deployment-protection bypass).
- * Vercel's edge consumes them before our code; they are ignored here, never refused.
+ * They are ignored here, never refused. Exact names only: a prefix match would let callers
+ * add `?_vercelX=<random>` to get past the CDN cache.
  */
-export const isVercelParam = (key: string): boolean => key.startsWith('_vercel') || key.startsWith('x-vercel-');
+export const VERCEL_PARAMS: ReadonlySet<string> = new Set([
+  '_vercel_share',
+  '_vercel_jwt',
+  'x-vercel-protection-bypass',
+  'x-vercel-set-bypass-cookie',
+]);
+
+export const isVercelParam = (key: string): boolean => VERCEL_PARAMS.has(key);
 
 export type QueryCheck<T> = { ok: true; value: T } | { ok: false; error: Msg };
 

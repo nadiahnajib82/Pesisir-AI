@@ -30,6 +30,10 @@ describe('parseQuery', () => {
     expect(parseQuery(params('_vercel_share=abc'), NO_QUERY)).toEqual({ ok: true, value: {} });
   });
 
+  it('refuses look-alike names, so they cannot be used to get past the CDN cache', () => {
+    for (const q of ['_vercelX=1', '_vercel_share2=1', 'x-vercel-anything=1']) expect(parseQuery(params(q), NO_QUERY), q).toEqual(INVALID);
+  });
+
   it('refuses a parameter given twice', () => {
     expect(parseQuery(params('q=a&q=b'), z.strictObject({ q: z.string() }))).toEqual(INVALID);
   });
