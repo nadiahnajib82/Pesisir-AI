@@ -70,7 +70,7 @@ export function ScorecardView() {
       {dsi.missingInformation.length > 0 && (
         <Notice>
           <strong>{t("ui.scorecard.missing_label")}</strong>
-          <ul className="m-0 mt-1 list-disc pl-5">{dsi.missingInformation.map((m, i) => <li key={i}>{t.msg(m)}</li>)}</ul>
+          <ul data-fact="missing" className="m-0 mt-1 list-disc pl-5">{dsi.missingInformation.map((m, i) => <li key={i}>{t.msg(m)}</li>)}</ul>
         </Notice>
       )}
 
@@ -130,7 +130,7 @@ function CriterionRow({ c }: { c: CriterionResult }) {
   const n = (v: number, d = 1) => formatNumber(v, t.locale, d);
   const applies = c.applicability === "yes" ? "ui.scorecard.yes" : c.applicability === "no" ? "ui.scorecard.no" : "ui.scorecard.unknown";
   return (
-    <tr className={c.outcome === "not_applicable" ? "text-[#4B5862]" : ""}>
+    <tr data-fact={`criterion:${c.criterionId}`} data-value={c.outcome} className={c.outcome === "not_applicable" ? "text-[#4B5862]" : ""}>
       <td><strong>{t.msg(c.name)}</strong><div className="text-[11px] font-semibold text-muted">{t(`dsi.category.${c.category}`)}</div></td>
       <td>{c.applicability === "unknown" ? <StatusPill status="unknown">{t(applies)}</StatusPill> : t(applies)}</td>
       <td>

@@ -58,11 +58,11 @@
       "skip_to_content": "Langkau ke kandungan utama"
     },
     "site": {
-      "assessed": "dinilai pada {date}",
       "title_type": "{type} · {district}",
       "title_place": "Lokasi di {district}",
       "area": "{ha} ha",
-      "upzp": "UPZP {code}"
+      "upzp": "UPZP {code}",
+      "assessed_label": "dinilai"
     },
     "home": {
       "title": "Mulakan penilaian pantai",
@@ -187,7 +187,8 @@
         "conditional": "Bersyarat",
         "unknown": "Maklumat tiada"
       },
-      "none_open": "Belum ada penilaian dibuka. Pilih lokasi di skrin utama untuk memulakannya."
+      "none_open": "Belum ada penilaian dibuka. Pilih lokasi di skrin utama untuk memulakannya.",
+      "limitations": "Batasan"
     },
     "explanation": {
       "title": "Penerangan dalam bahasa mudah",
@@ -288,9 +289,65 @@
     },
     "report": {
       "page_title": "Laporan A4",
-      "preview": "Pratonton laporan A4 · Tapak Demo A",
-      "preview_note": "2 halaman · keputusan sama seperti di skrin · gunakan pelayar anda untuk menyimpan sebagai PDF",
-      "language_note": "Laporan bercetak akan diterjemahkan dalam bahagian kerja yang seterusnya; halamannya dipaparkan dalam bahasa Inggeris buat masa ini."
+      "preview": "Pratonton laporan A4 · {site}",
+      "preview_note": "Keputusan yang sama seperti di skrin, dalam bahasa ini. Gunakan Cetak untuk menyimpannya sebagai PDF.",
+      "title": "Penilaian Pembangunan Pantai",
+      "subtitle": "Sokongan keputusan awal PesisirAI · {date} · Ruj. {ref}",
+      "footer": "Sokongan keputusan awal sahaja. Bukan kelulusan perancangan dan bukan penilaian pematuhan rasmi.",
+      "s_site": "1. Tapak",
+      "s_map": "2. Peta lokasi dan kekangan",
+      "s_vulnerability": "3. Kerentanan pantai",
+      "s_dsi": "4. Indeks Kesesuaian Pembangunan",
+      "s_coverage": "5. Liputan, maklumat yang tiada dan batasan",
+      "s_outcome": "6. Keputusan saringan keseluruhan",
+      "s_compliance": "7. Dapatan pematuhan",
+      "s_actions": "8. Isu · tindakan · agensi",
+      "s_checklist": "9. Kajian teknikal dan senarai semak penyerahan",
+      "s_explanation": "10. Penerangan ringkas (teks standard)",
+      "s_sources": "11. Sumber dan versi",
+      "s_statement": "12. Kenyataan",
+      "location": "Lokasi",
+      "coordinates": "Koordinat",
+      "area": "Keluasan",
+      "area_value": "{ha} ha ({m2} m²)",
+      "development": "Pembangunan",
+      "activities": "Aktiviti",
+      "spatial_unit": "Unit ruangan",
+      "supported_area": "Di dalam kawasan perintis",
+      "assessed": "Dinilai",
+      "not_given": "tidak dinyatakan",
+      "none": "tiada",
+      "scale": {
+        "national": "kebangsaan",
+        "state": "negeri",
+        "upzp": "UPZP",
+        "site": "tapak"
+      },
+      "tri": {
+        "yes": "ya",
+        "no": "tidak",
+        "unknown": "tidak diketahui"
+      },
+      "map_label": "Lokasi tapak dengan lapisan kekangan",
+      "map_caption": "Sempadan atau titik tapak, dengan lapisan ini jika dimuatkan: {layers}. Bentuk paparan sahaja; keputusan menggunakan data resolusi penuh.",
+      "map_unavailable": "Peta tidak dapat dilukis dalam pelayar ini, jadi ia tidak dimasukkan dalam cetakan.",
+      "index": "Indeks",
+      "class": "Kelas",
+      "source": "Sumber",
+      "publication": "Penerbitan",
+      "col_w": "W",
+      "col_r": "R",
+      "col_wr": "W×R",
+      "dsi_note": "Pemberat daripada {config} ({status}).",
+      "limitations": "Batasan:",
+      "col_item": "Item",
+      "col_group": "Status",
+      "col_agency": "Agensi",
+      "checklist_note": "Item hanya wajib apabila peraturan yang disahkan bagi bidang kuasa ini terpakai. Sahkan dengan senarai semak OSC tempatan.",
+      "matrix": "Matriks isu-tindakan",
+      "dataset": "Set data {id} v{version} · {status}",
+      "result_id": "Rujukan keputusan: {id}",
+      "statement": "Laporan ini memberikan sokongan keputusan awal sahaja. Ia tidak memberikan kelulusan perancangan dan bukan penilaian pematuhan rasmi PLANMalaysia. Maklumat yang tidak diketahui atau tiada ditunjukkan sedemikian dan tidak sekali-kali diskor sebagai lulus. Data demonstrasi dan peraturan draf digunakan jika ditanda."
     },
     "data": {
       "page_title": "Data & metodologi",

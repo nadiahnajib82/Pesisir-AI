@@ -34,6 +34,8 @@ The shared rules every ticket follows are in [docs/tickets/README.md](docs/ticke
 | `scripts/` | Database migrate/seed/import scripts and the client-bundle check |
 | `tests/unit`, `tests/config`, `tests/reference` | Vitest tests (`npm test`) |
 | `tests/db` | Database integration tests (`npm run test:db`, disposable Neon branch only) |
+| `tests/components` | Component tests in jsdom, part of `npm test` (the report/results agreement snapshot lives here) |
+| `tests/e2e` | Playwright journey (`npm run test:e2e`), run in CI on each pull request's Vercel preview ([`tests/e2e/README.md`](tests/e2e/README.md)) |
 | `tests/e2e` | Playwright journey tests (T-17) |
 | `docs/` | Tickets and the review process |
 

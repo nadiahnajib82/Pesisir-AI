@@ -1,0 +1,90 @@
+name: E2E on Vercel preview
+
+# T-17: the Playwright journey (select site → draw polygon → run → results → report) against the
+# Vercel preview of the pull request's head commit, with the demo seed that vercel-build loads.
+# Vercel publishes no GitHub Deployments here, only a "Vercel" commit status and a PR comment, so
+# the job waits for that status and reads the preview URL from the comment (falling back to the
+# branch alias). Previews have no Deployment Protection; if it is turned on, add the repository
+# secret VERCEL_AUTOMATION_BYPASS_SECRET and Playwright sends it.
+
+on:
+  pull_request:
+    # Documentation-only changes need no browser journey.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  statuses: read
+  pull-requests: read
+
+jobs:
+  journey:
+    name: playwright journey (preview)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Wait for the Vercel preview of this commit
+        id: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.head_ref }}
+          TEAM: ${{ vars.VERCEL_TEAM_SLUG }}
+        run: |
+          for i in $(seq 1 90); do
+            state=$(gh api "repos/$REPO/commits/$SHA/statuses" --jq '[.[] | select(.context == "Vercel")][0].state // "missing"')
+            echo "Vercel status: $state"
+            [ "$state" = "success" ] && break
+            [ "$state" = "failure" ] || [ "$state" = "error" ] && { echo "::error::The Vercel preview failed to deploy."; exit 1; }
+            sleep 10
+          done
+          [ "$state" = "success" ] || { echo "::error::No Vercel preview within 15 minutes."; exit 1; }
+          # The Vercel bot comment carries base64 JSON with the preview URL.
+          url=$(gh api "repos/$REPO/issues/$PR/comments" --jq '[.[] | select(.user.login | test("vercel"; "i")) | .body][-1] // ""' \
+            | sed -n 's/^\[vc\]: #[^:]*:\(.*\)$/\1/p' | head -1 | base64 -d 2>/dev/null \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const p=JSON.parse(s).projects.find(x=>x.name==="pesisir-ai");process.stdout.write(p?.previewUrl??"")}catch{}})')
+          if [ -z "$url" ]; then
+            # Branch alias; the Vercel team slug comes from the repository variable VERCEL_TEAM_SLUG.
+            [ -n "$TEAM" ] || { echo "::error::No preview URL in the Vercel comment and no VERCEL_TEAM_SLUG variable for the branch alias."; exit 1; }
+            slug=$(echo "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g')
+            url="pesisir-ai-git-${slug}-${TEAM}.vercel.app"
+          fi
+          echo "url=https://${url#https://}" >> "$GITHUB_OUTPUT"
+          echo "Preview: https://${url#https://}"
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright journey
+        env:
+          CI: "true"
+          E2E_BASE_URL: ${{ steps.preview.outputs.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: npm run test:e2e
+
+      - name: Keep the report and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

@@ -37,7 +37,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <I18nProvider locale={locale} catalogue={getCatalogue(locale)}>
           <a href="#content" className="skip-link no-print">{t("ui.common.skip_to_content")}</a>
           <Header />
-          <DemoBanner badge={t("ui.demo.badge")} text={t("ui.demo.banner")} />
+          {/* Not printed: the A4 report repeats its own demo banner on every page. */}
+          <DemoBanner badge={t("ui.demo.badge")} text={t("ui.demo.banner")} className="no-print" />
           <div id="content" className="flex flex-1 flex-col">{children}</div>
         </I18nProvider>
       </body>

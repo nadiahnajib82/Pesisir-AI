@@ -51,7 +51,7 @@ function ItemRow({ item }: { item: ChecklistItem }) {
   const statusKey = item.group === "to_confirm" ? "ui.status.unresolved" : item.verification === "verified" ? "ui.status.verified_rule" : "ui.status.draft_rule";
   const source = item.source.section ? `${item.source.document} · ${item.source.section}` : item.source.document;
   return (
-    <label className="flex items-start gap-3.5 border-t border-hair py-4">
+    <label data-fact={`item:${item.id}`} data-value={item.group} className="flex items-start gap-3.5 border-t border-hair py-4">
       <input type="checkbox" className="mt-0.5 h-5 w-5 flex-none accent-teal" aria-label={t("ui.checklist.mark_done", { item: t.msg(item.title) })} />
       <span className="flex-1">
         <span className="flex flex-wrap items-center gap-2">

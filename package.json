@@ -16,6 +16,7 @@
     "start": "next start",
     "test": "vitest run",
     "test:db": "vitest run --config vitest.db.config.mts",
+    "test:e2e": "playwright test",
     "test:watch": "vitest",
     "typecheck": "next typegen && tsc --noEmit",
     "vercel-build": "npm run db:setup && next build && npm run check:bundle"
@@ -35,6 +36,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
