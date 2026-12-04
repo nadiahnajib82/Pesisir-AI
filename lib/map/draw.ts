@@ -22,7 +22,9 @@ export type DrawAction =
   | { type: 'edit' }
   | { type: 'move'; index: number; to: LonLat }
   | { type: 'done' }
-  | { type: 'clear' };
+  | { type: 'clear' }
+  /** Put an existing single-ring polygon (a chosen lot, an upload, a share link) in, ready to edit. */
+  | { type: 'load'; site: SitePolygon };
 
 /** A polygon needs at least three distinct corners. */
 export const MIN_CORNERS = 3;
@@ -61,6 +63,10 @@ export function drawReducer(state: DrawState, action: DrawAction): DrawState {
       return state.mode === 'editing' ? { ...state, mode: 'idle' } : state;
     case 'clear':
       return initialDraw;
+    case 'load': {
+      const vertices = editableRing(action.site);
+      return vertices ? { mode: 'idle', vertices, closed: true } : state;
+    }
   }
 }
 
@@ -74,4 +80,15 @@ export function sitePolygon(state: DrawState): SitePolygon | null {
 export function previewPolygon(state: DrawState): SitePolygon | null {
   if (state.vertices.length < MIN_CORNERS) return null;
   return { type: 'Polygon', coordinates: [[...state.vertices, state.vertices[0]!]] };
+}
+
+/**
+ * The corners of a polygon the drawing tool can edit: one ring (no holes), without its closing
+ * corner. Null for a polygon with holes, which is shown as it is instead of being changed.
+ */
+export function editableRing(site: SitePolygon): LonLat[] | null {
+  if (site.coordinates.length !== 1) return null;
+  const ring = site.coordinates[0]!;
+  const open = ring.length > 1 && same(ring[0]!, ring.at(-1)!) ? ring.slice(0, -1) : ring.slice();
+  return open.length >= MIN_CORNERS ? open : null;
 }

@@ -73,6 +73,7 @@ The English and Bahasa Melayu wording is added with the message catalogues (T-17
 | `GET /api/layers` | the overlay layers the map can toggle (pinned, sealed), with dataset version, demo flag and attribute meanings; layers the config reads but that have no pinned version are listed in `unavailable` |
 | `GET /api/layers/{layerId}?bbox=w,s,e,n` | one layer as GeoJSON, simplified for display (about 1 m), at most 5000 features (`truncated` if more); 404 when the layer has no pinned version, with reason `geo.layer.not_loaded` or `geo.layer.not_pinned` |
 | `GET /api/overview` | every pinned UPZP with its published NCVI (`source: 'published'`) and `ncviClass`, which stays `null` until the methodology has verified class boundaries |
+| `GET /api/admin-areas` | the pinned states with their districts, by name, for the location form (T-17); no geometry. The chosen names become `AssessmentInput.state` / `district` |
 
 Responses carry `isDemo` and the dataset versions so the map can show the demo banner.
 They are cached by the CDN for an hour; a pin change is a new deployment, which clears it.

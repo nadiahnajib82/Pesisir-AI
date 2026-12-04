@@ -4,7 +4,7 @@ import { useT } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui";
 import { MIN_CORNERS, type DrawAction, type DrawState } from "@/lib/map/draw";
 
-/** Draw / finish, edit / done, undo, clear. Every map gesture also has a button here. */
+/** Draw / finish, edit / done, undo, clear. Every map gesture also has a button here. Upload sits in the form beside the map. */
 export function DrawToolbar({ state, dispatch }: { state: DrawState; dispatch: (a: DrawAction) => void }) {
   const t = useT();
   const drawing = state.mode === "drawing";
@@ -25,8 +25,6 @@ export function DrawToolbar({ state, dispatch }: { state: DrawState; dispatch: (
         </>
       )}
       <Button onClick={() => dispatch({ type: "clear" })} disabled={state.vertices.length === 0}>{t("ui.map.clear")}</Button>
-      <Button disabled title={t("ui.map.upload_soon")} aria-describedby="upload-soon">{t("ui.map.upload")}</Button>
-      <span id="upload-soon" className="sr-only">{t("ui.map.upload_soon")}</span>
     </div>
   );
 }

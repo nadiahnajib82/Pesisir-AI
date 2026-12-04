@@ -28,7 +28,7 @@ describe('fetchWithTimeout', () => {
   });
 
   it('passes the request through when it is fast enough', async () => {
-    const fast = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('ok'));
+    const fast = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => new Response('ok'));
     const res = await fetchWithTimeout(1_000, fast)('https://db.example/sql', { method: 'POST', body: 'x' });
     expect(await res.text()).toBe('ok');
     expect(fast).toHaveBeenCalledWith('https://db.example/sql', expect.objectContaining({ method: 'POST', body: 'x' }));

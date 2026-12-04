@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   canonicalInput,
+  decodeDraftParam,
   decodeShareParam,
   encodeShareParam,
   MAX_SHARE_PARAM_CHARS,
@@ -90,5 +91,23 @@ describe('stableStringify', () => {
   it('serialises equal objects identically whatever the key order', () => {
     expect(stableStringify({ b: 1, a: { d: [2, { y: 1, x: 2 }], c: 3 } })).toBe(stableStringify({ a: { c: 3, d: [2, { x: 2, y: 1 }] }, b: 1 }));
     expect(stableStringify({ a: undefined, b: 1 })).toBe('{"b":1}');
+  });
+});
+
+describe('form drafts (T-17)', () => {
+  it('reads a link with only a state and district: the form adds the site', () => {
+    const draft = encodeShareParam({ state: 'Negeri Demo', district: 'Daerah Demo Timur' });
+    expect(draft.ok && decodeDraftParam(draft.param)).toEqual({ state: 'Negeri Demo', district: 'Daerah Demo Timur' });
+  });
+
+  it('reads back the full inputs of a result being edited', () => {
+    const full = encodeShareParam(site);
+    expect(full.ok && decodeDraftParam(full.param)).toEqual(canonicalInput(site));
+  });
+
+  it('ignores unreadable or unexpected drafts instead of failing the form', () => {
+    expect(decodeDraftParam(null)).toBeNull();
+    expect(decodeDraftParam('***')).toBeNull();
+    expect(decodeDraftParam(btoa(JSON.stringify({ state: 'X', result: { id: 'forged' } })).replace(/=+$/, ''))).toBeNull();
   });
 });

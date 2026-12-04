@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { polygonAreaM2, ringAreaM2 } from '@/lib/map/area';
 import { boundsOf } from '@/lib/map/bounds';
-import { drawReducer, initialDraw, previewPolygon, sitePolygon, type DrawAction, type DrawState } from '@/lib/map/draw';
+import { drawReducer, editableRing, initialDraw, previewPolygon, sitePolygon, type DrawAction, type DrawState } from '@/lib/map/draw';
 import { CLASS_COLOURS, layerColour, overviewColour, UNCLASSIFIED_COLOUR } from '@/lib/map/style';
 import type { LonLat } from '@/types';
 
@@ -12,6 +12,22 @@ const add = (at: LonLat): DrawAction => ({ type: 'add', at });
 const square: LonLat[] = [[105, 6.5], [105.001, 6.5], [105.001, 6.501], [105, 6.501]];
 
 describe('drawReducer', () => {
+  it('loads a single-ring polygon ready to edit, and gives it back unchanged (T-17)', () => {
+    const site = { type: 'Polygon' as const, coordinates: [[[105, 6], [105.01, 6], [105.01, 6.01], [105, 6]] as [number, number][]] };
+    const state = run([{ type: 'load', site }]);
+    expect(state).toEqual({ mode: 'idle', closed: true, vertices: [[105, 6], [105.01, 6], [105.01, 6.01]] });
+    expect(sitePolygon(state)).toEqual(site);
+    expect(run([{ type: 'load', site }, { type: 'edit' }]).mode).toBe('editing');
+  });
+
+  it('leaves a polygon with holes out of the drawing tool (T-17)', () => {
+    const outer: [number, number][] = [[105, 6], [105.02, 6], [105.02, 6.02], [105, 6]];
+    const hole: [number, number][] = [[105.005, 6.005], [105.01, 6.005], [105.01, 6.01], [105.005, 6.005]];
+    const withHole = { type: 'Polygon' as const, coordinates: [outer, hole] };
+    expect(editableRing(withHole)).toBeNull();
+    expect(run([{ type: 'load', site: withHole }])).toEqual(initialDraw);
+  });
+
   it('draws, finishes and produces a closed polygon', () => {
     const s = run([{ type: 'start' }, ...square.map(add), { type: 'finish' }]);
     expect(s).toMatchObject({ mode: 'idle', closed: true });

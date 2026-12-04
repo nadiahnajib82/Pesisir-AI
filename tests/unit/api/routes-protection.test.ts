@@ -8,6 +8,7 @@ vi.mock('@/lib/geo/queries/db', () => ({ getDb: () => ({ execute }) }));
 
 const routes = {
   data: (await import('@/app/api/data/route')).GET,
+  adminAreas: (await import('@/app/api/admin-areas/route')).GET,
   layers: (await import('@/app/api/layers/route')).GET,
   overview: (await import('@/app/api/overview/route')).GET,
   search: (await import('@/app/api/search/route')).GET,
@@ -21,6 +22,7 @@ const ctx = (layerId: string) => ({ params: Promise.resolve({ layerId }) });
 
 const calls: [string, () => Promise<Response>][] = [
   ['/api/data', () => routes.data(req('/api/data?x=1'))],
+  ['/api/admin-areas', () => routes.adminAreas(req('/api/admin-areas?x=1'))],
   ['/api/layers', () => routes.layers(req('/api/layers?x=1'))],
   ['/api/overview', () => routes.overview(req('/api/overview?x=1'))],
   ['/api/search', () => routes.search(req('/api/search?q=pekan&x=1'))],

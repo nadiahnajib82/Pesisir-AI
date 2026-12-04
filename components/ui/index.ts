@@ -7,4 +7,3 @@ export { Meter } from "./Meter";
 export { Notice } from "./Notice";
 export { STATUS_KINDS, STATUS_STYLE, StatusPill, Tag, type StatusKind } from "./StatusPill";
 export * from "./icons";
-export { SampleRowsNote } from "./SampleRows";

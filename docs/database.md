@@ -12,6 +12,7 @@ Postgres with PostGIS**. Methodology and rules stay as versioned JSON in git (`d
 | Active-version filter | [`lib/geo/queries/pins.ts`](../lib/geo/queries/pins.ts), [`features.ts`](../lib/geo/queries/features.ts) |
 | Demo seed for previews (T-5) | [`scripts/db-seed-demo.ts`](../scripts/db-seed-demo.ts), data in [`scripts/seed/demo/`](../scripts/seed/demo) · what it holds in [`docs/demo-data.md`](demo-data.md) |
 | Site context and map layers (T-6) | queries in [`lib/geo/queries/site.ts`](../lib/geo/queries/site.ts), [`layers.ts`](../lib/geo/queries/layers.ts) · pure builder in [`lib/geo/`](../lib/geo) · routes `/api/layers`, `/api/layers/{layerId}`, `/api/overview` · see [`docs/geo.md`](geo.md) |
+| State and district list (T-17) | query in [`lib/geo/queries/admin.ts`](../lib/geo/queries/admin.ts), grouping in [`lib/geo/admin.ts`](../lib/geo/admin.ts) · route `/api/admin-areas` |
 | Place and lot search (T-8) | query in [`lib/geo/queries/search.ts`](../lib/geo/queries/search.ts) (`pg_trgm`) · route `/api/search` · see [`docs/geo.md`](geo.md#place-and-lot-search-t-8) |
 | Import pipeline (T-4) | [`scripts/db-import.ts`](../scripts/db-import.ts), [`scripts/import/`](../scripts/import) · how-to in [`docs/data-import.md`](data-import.md) |
 

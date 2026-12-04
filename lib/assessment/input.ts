@@ -136,3 +136,23 @@ export function decodeShareParam(param: string | null): InputCheck {
   }
   return parseAssessmentInput(raw);
 }
+
+/**
+ * Reads a `?a=` value as a draft for the input form (T-17): the same encoding as a share link, but a
+ * location is not required yet, since the form is where the site gets drawn. Null when unreadable.
+ */
+export function decodeDraftParam(param: string | null): Partial<AssessmentInput> | null {
+  if (!param || param.length > MAX_SHARE_PARAM_CHARS) return null;
+  const text = fromBase64Url(param);
+  if (text === null) return null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const parsed = AssessmentInputSchema.partial().safeParse(raw);
+  if (!parsed.success) return null;
+  const draft = parsed.data as Partial<AssessmentInput>;
+  return canonicalInput({ ...draft, state: draft.state ?? '', district: draft.district ?? '' });
+}
