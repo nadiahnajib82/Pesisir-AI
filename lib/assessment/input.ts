@@ -24,13 +24,13 @@ export const MAX_NOTES_CHARS = 2000;
 const position = z.tuple([z.number().finite(), z.number().finite()]);
 const name = z.string().trim().min(1).max(120);
 
-/** The request body. Unknown keys are dropped; geometry is checked in depth by lib/geo. */
-export const AssessmentInputSchema = z.object({
+/** The request body. Unknown keys are refused (T-20); geometry is checked in depth by lib/geo. */
+export const AssessmentInputSchema = z.strictObject({
   state: name,
   district: name,
   point: position.optional(),
   site: z
-    .object({ type: z.literal('Polygon'), coordinates: z.array(z.array(position).min(1)).min(1) })
+    .strictObject({ type: z.literal('Polygon'), coordinates: z.array(z.array(position).min(1)).min(1) })
     .optional()
     .refine((s) => s === undefined || s.coordinates.reduce((n, r) => n + r.length, 0) <= MAX_VERTICES, {
       message: 'too_many_vertices',
@@ -73,7 +73,9 @@ export function canonicalInput(input: AssessmentInput): AssessmentInput {
 export function parseAssessmentInput(raw: unknown): InputCheck {
   const parsed = AssessmentInputSchema.safeParse(raw);
   if (!parsed.success) {
-    const tooMany = parsed.error.issues.some((i) => i.message === 'too_many_vertices');
+    const issues = parsed.error.issues;
+    if (issues.some((i) => i.code === 'unrecognized_keys')) return { ok: false, errors: [msg('api.request.unknown_fields')] };
+    const tooMany = issues.some((i) => i.message === 'too_many_vertices');
     return { ok: false, errors: [tooMany ? msg('assessment.input.too_many_vertices', { max: MAX_VERTICES }) : msg('assessment.input.invalid')] };
   }
   const input = parsed.data as AssessmentInput;

@@ -66,10 +66,10 @@ characters or a query string over 1,024 characters is refused with 400 and
 keep working. Refusing unknown parameters also stops
 callers getting past the CDN cache with random `?x=…` values.
 
-`/api/upload` also refuses any form field other than `file` (`api.request.unknown_fields`).
-`/api/assess` and `/api/assessments` (T-14, PR #38) validate their JSON bodies with Zod; they are
-switched to strict objects that reject unknown fields when T-14 merges (follow-up in this PR's
-description).
+`/api/upload` also refuses any form field other than `file`, and `/api/assess` and
+`/api/assessments` validate their JSON bodies with a strict Zod schema
+(`lib/assessment/input.ts`): an unknown field anywhere, such as a forged `result`, is refused with
+`api.request.unknown_fields`. `GET /api/assess` accepts only the share parameter `a`.
 
 ## Size limits
 
@@ -80,8 +80,8 @@ description).
 | Polygon vertices (upload and assessment) | 5,000 | `lib/geo/upload/limits.ts` |
 | Search query | 2 to 64 characters, 8 results | `lib/geo/search.ts` |
 | Any query parameter / query string | 256 / 1,024 characters | `lib/api/query.ts` |
-| Assessment JSON body | 512 KB | `lib/assessment/input.ts` (T-14) |
-| Notes | 2,000 characters, never stored or logged | `lib/assessment/input.ts` (T-14) |
+| Assessment JSON body | 512 KB | `lib/assessment/input.ts` |
+| Notes | 2,000 characters, never stored or logged | `lib/assessment/input.ts` |
 
 ## AI spend protection
 

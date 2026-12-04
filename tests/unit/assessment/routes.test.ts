@@ -109,13 +109,20 @@ describe('GET /api/assess?a= (share link)', () => {
 describe('POST /api/assessments (save)', () => {
   it('recomputes on the server and saves without notes', async () => {
     saveAssessment.mockResolvedValue({ ok: true, saved: { id: '0b8f1c2e-1d3a-4b5c-9d6e-7f8091a2b3c4', createdAt: 'c', expiresAt: 'e' } });
-    const res = await save.POST(post('http://localhost/api/assessments', JSON.stringify({ ...input, result: { forged: true } })));
+    const res = await save.POST(post('http://localhost/api/assessments', JSON.stringify(input)));
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ id: '0b8f1c2e-1d3a-4b5c-9d6e-7f8091a2b3c4', createdAt: 'c', expiresAt: 'e', resultId: fakeResult.id });
     const [, storedInput, storedResult] = saveAssessment.mock.calls[0]!;
     expect(storedInput).not.toHaveProperty('notes');
     expect(storedInput).not.toHaveProperty('result');
     expect(storedResult).toBe(fakeResult);
+  });
+
+  it('refuses a body that carries a result or any other unknown field (T-20)', async () => {
+    const res = await save.POST(post('http://localhost/api/assessments', JSON.stringify({ ...input, result: { forged: true } })));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ errors: [{ key: 'api.request.unknown_fields' }] });
+    expect(saveAssessment).not.toHaveBeenCalled();
   });
 
   it('answers 413 when the result is too large to store', async () => {

@@ -1,4 +1,4 @@
-// Every public API route on main (T-20): unknown query parameters are refused with a message key
+// Every public API route (T-20): unknown query parameters are refused with a message key
 // before the database is touched, and a database failure is logged without details.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,6 +12,8 @@ const routes = {
   overview: (await import('@/app/api/overview/route')).GET,
   search: (await import('@/app/api/search/route')).GET,
   layer: (await import('@/app/api/layers/[layerId]/route')).GET,
+  assess: (await import('@/app/api/assess/route')).GET,
+  saved: (await import('@/app/api/assessments/[id]/route')).GET,
 };
 
 const req = (path: string) => new Request(`http://localhost${path}`);
@@ -23,6 +25,11 @@ const calls: [string, () => Promise<Response>][] = [
   ['/api/overview', () => routes.overview(req('/api/overview?x=1'))],
   ['/api/search', () => routes.search(req('/api/search?q=pekan&x=1'))],
   ['/api/layers/[layerId]', () => routes.layer(req('/api/layers/erosion?bbox=1,2,3,4&x=1'), ctx('erosion'))],
+  ['/api/assess (share link)', () => routes.assess(req('/api/assess?a=abc&x=1'))],
+  [
+    '/api/assessments/[id]',
+    () => routes.saved(req('/api/assessments/0b8f1c2e-1d3a-4b5c-9d6e-7f8091a2b3c4?x=1'), { params: Promise.resolve({ id: '0b8f1c2e-1d3a-4b5c-9d6e-7f8091a2b3c4' }) }),
+  ],
 ];
 
 beforeEach(() => execute.mockReset());
@@ -33,7 +40,9 @@ describe('public API routes', () => {
     const res = await call();
     expect(res.status).toBe(400);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    expect(await res.json()).toEqual({ error: { key: 'api.query.invalid' } });
+    // The map routes answer { error }, the assessment routes { errors: [...] } (their existing shapes).
+    const body = (await res.json()) as { error?: { key: string }; errors?: { key: string }[] };
+    expect(body.error ?? body.errors?.[0]).toEqual({ key: 'api.query.invalid' });
     expect(execute).not.toHaveBeenCalled();
   });
 

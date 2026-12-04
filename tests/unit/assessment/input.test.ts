@@ -32,9 +32,10 @@ describe('parseAssessmentInput', () => {
     expect(r.input.site!.coordinates[0]![0]).toEqual([105.003616, 6.499637]);
   });
 
-  it('drops unknown keys', () => {
-    const r = parseAssessmentInput({ ...site, $comment: 'x', isAdmin: true });
-    expect(r.ok && Object.keys(r.input).sort()).toEqual(['activities', 'developmentType', 'district', 'site', 'state']);
+  it('refuses unknown keys, at the top level and in the site (T-20)', () => {
+    const unknown = { ok: false, errors: [{ key: 'api.request.unknown_fields' }] };
+    expect(parseAssessmentInput({ ...site, $comment: 'x', isAdmin: true })).toEqual(unknown);
+    expect(parseAssessmentInput({ ...site, site: { ...site.site, crs: 'EPSG:3857' } })).toEqual(unknown);
   });
 
   it('refuses a body without a location', () => {
