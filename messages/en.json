@@ -526,6 +526,26 @@
     "verification": { "draft": "Draft rule", "verified": "Verified rule" }
   },
 
+  "checklist": {
+    "group": {
+      "required": "Required",
+      "conditional": "Conditional",
+      "to_confirm": "To confirm"
+    }
+  },
+
+  "matrix": {
+    "issue": {
+      "setback_conflict": "Setback conflict",
+      "erosion_exposure": "Erosion exposure",
+      "ecosystem_overlap": "Sensitive ecosystem overlap",
+      "land_use_incompatibility": "Land-use incompatibility",
+      "geological_instability": "Geological instability",
+      "missing_information": "Missing information",
+      "verified_prohibition": "Verified prohibition"
+    }
+  },
+
   "dsi": {
     "evidence": { "not_evaluated": "Not evaluated yet: no evidence for this criterion." },
     "missing": {

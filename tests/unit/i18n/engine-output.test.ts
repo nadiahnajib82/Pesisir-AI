@@ -4,12 +4,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { buildChecklist } from '@/lib/checklist';
 import { screenCompliance } from '@/lib/compliance';
 import { loadActiveConfig } from '@/lib/config';
 import { calculateCvi } from '@/lib/cvi';
 import { getTranslator } from '@/lib/i18n/catalogues';
 import { LOCALES } from '@/lib/i18n/locales';
+import { buildMatrix } from '@/lib/matrix';
 import { publishedNcvi } from '@/lib/ncvi';
+import { assessSuitability } from '@/lib/suitability';
 import { DEMO_DIR } from '@/scripts/seed/demo-seed';
 import type { AssessmentInput, Msg } from '@/types';
 import { factsToContext } from '../../reference/demo-site-a/context';
@@ -32,10 +35,16 @@ function collectMsgs(value: unknown, out: Msg[] = []): Msg[] {
   return out;
 }
 
+const compliance = screenCompliance(config.rules.config, context);
+const ncvi = publishedNcvi(config.methodology.config, context);
+const dsi = assessSuitability(config.dsiConfig.config, { context, vulnerability: ncvi });
+
 const results = {
-  compliance: screenCompliance(config.rules.config, context),
+  compliance,
   cvi: calculateCvi(config.methodology.config, context),
-  ncvi: publishedNcvi(config.methodology.config, context),
+  ncvi,
+  checklist: buildChecklist(config.rules.config, compliance),
+  matrix: buildMatrix(config.matrix.config, { dsi, compliance }),
 };
 
 describe.each(LOCALES)('Demo Site A engine output in %s', (locale) => {

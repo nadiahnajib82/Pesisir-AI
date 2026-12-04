@@ -7,7 +7,9 @@ import { describe, expect, it } from 'vitest';
 import en from '@/messages/en.json';
 import ms from '@/messages/ms.json';
 import { COMPLIANCE_MESSAGE_KEYS } from '@/lib/compliance/triggers';
-import { BANDED_OUTCOMES, VULNERABILITY_COMPONENTS, loadActiveConfig } from '@/lib/config';
+import { BANDED_OUTCOMES, MATRIX_ISSUE_TYPES, VULNERABILITY_COMPONENTS, loadActiveConfig } from '@/lib/config';
+import { CHECKLIST_GROUPS, CHECKLIST_GROUP_KEY_PREFIX } from '@/lib/checklist';
+import { MATRIX_ISSUE_KEY_PREFIX } from '@/lib/matrix';
 import { CVI_MESSAGE_KEYS, PARAMETER_MISSING_REASONS } from '@/lib/cvi';
 import { flattenMessages, placeholders } from '@/lib/i18n/format';
 import { DSI_MESSAGE_KEYS, SCREENING_OUTCOME_KEY_PREFIX } from '@/lib/suitability';
@@ -73,6 +75,8 @@ describe('message catalogues', () => {
       ...['verified_prohibition', 'potential_restriction_unverified', 'potential_restriction_unresolved'].map((r) => `compliance.restriction.${r}`),
       ...['triggered', 'not_triggered', 'unresolved'].map((s) => `compliance.status.${s}`),
       ...['meets', 'conditional', 'does_not_meet', 'insufficient_information', 'not_applicable'].map((o) => `dsi.outcome.${o}`),
+      ...CHECKLIST_GROUPS.map((g) => `${CHECKLIST_GROUP_KEY_PREFIX}.${g}`),
+      ...MATRIX_ISSUE_TYPES.map((i) => `${MATRIX_ISSUE_KEY_PREFIX}.${i}`),
     ];
     expect(expected.filter((k) => EN[k] === undefined)).toEqual([]);
   });

@@ -82,6 +82,15 @@ describe('live config pinned by data/active.json', () => {
     expect(config.isDraft).toBe(anyDraft);
   });
 
+  it('names in the matrix only criteria and rules that the pinned DSI config and rule set hold (T-13)', () => {
+    const criteria = new Set(config.dsiConfig.config.criteria.map((c) => c.id));
+    const rules = new Set(config.rules.config.rules.map((r) => r.id));
+    for (const row of config.matrix.config.rows) {
+      for (const s of row.raisedBy.criteria) if (s.id !== undefined) expect(criteria.has(s.id), `${row.issue}: ${s.id}`).toBe(true);
+      for (const s of row.raisedBy.rules) if (s.id !== undefined) expect(rules.has(s.id), `${row.issue}: ${s.id}`).toBe(true);
+    }
+  });
+
   it('loads the validation register', () => {
     expect(loadOpenItems().items.length).toBeGreaterThan(0);
   });

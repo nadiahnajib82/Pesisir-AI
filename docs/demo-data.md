@@ -61,7 +61,7 @@ information*, and R-10 stays *unresolved*.
 | `data/cvi/methodology-0.1.0.json` | Published NCVI from the `upzp` dataset; CVIp with the draft `cvi.physical.rfzppn2` formula and illustrative scores; no class boundaries |
 | `data/dsi/criteria-0.1.0.json` | The mockup's 9 criteria and illustrative weights (total 100); no bands |
 | `data/rules/rules-0.1.0.json` | R-01 to R-10, all draft, sources to be confirmed |
-| `data/matrix/issue-actions-0.1.0.json` | The brief §9 pathways for the seven issue types |
+| `data/matrix/issue-actions-0.1.0.json` | The brief §9 pathways for the seven issue types, and which criterion outcomes and rule findings raise each (`raisedBy`) |
 
 ### Rules and the checklist
 
@@ -95,7 +95,8 @@ tourism, with building near the shoreline, coastal engineering works and a drain
 | Nearest mangrove | 180 m | `tests/db/demo-seed.test.ts`, `tests/db/site-context.test.ts` |
 | UPZP and published NCVI | DEMO-UPZP-04, 2.84 | `tests/db/demo-seed.test.ts`, `tests/db/site-context.test.ts` |
 | DSI · coverage | 56.7% · 78.9% (preliminary, no class) | `tests/reference/demo-site-a.test.ts` |
-| Checklist | Required 0 · Conditional 4 · To confirm 3 | `tests/reference/demo-site-a.test.ts` |
+| Checklist | Required 0 · Conditional 4 · To confirm 3 | `tests/reference/demo-site-a.test.ts`, `tests/reference/demo-site-a-checklist-matrix.test.ts` (engine) |
+| Decision matrix | Setback conflict · erosion exposure · ecosystem overlap · missing information | `tests/reference/demo-site-a-checklist-matrix.test.ts` |
 
 The database test measures the site through `lib/geo` (`loadSiteContext`, the app's own code path, T-6) after a real seed and compares the result with
 [`tests/reference/demo-site-a/facts.json`](../tests/reference/demo-site-a/facts.json). The

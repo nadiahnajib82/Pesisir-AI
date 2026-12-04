@@ -8,7 +8,10 @@ import { z } from 'zod';
 import {
   DEVELOPMENT_TYPES,
   type CriterionCategory,
+  type CriterionOutcome,
   type MatrixIssueType,
+  type RestrictionLevel,
+  type RuleStatus,
   type ScreeningOutcome,
   type Severity,
   type VulnerabilityComponentId,
@@ -47,6 +50,19 @@ export const MATRIX_ISSUE_TYPES = [
   'missing_information',
   'verified_prohibition',
 ] as const satisfies readonly MatrixIssueType[];
+export const CRITERION_OUTCOMES = [
+  'meets',
+  'conditional',
+  'does_not_meet',
+  'insufficient_information',
+  'not_applicable',
+] as const satisfies readonly CriterionOutcome[];
+export const RULE_STATUSES = ['triggered', 'not_triggered', 'unresolved'] as const satisfies readonly RuleStatus[];
+export const RESTRICTION_LEVELS = [
+  'verified_prohibition',
+  'potential_restriction_unverified',
+  'potential_restriction_unresolved',
+] as const satisfies readonly RestrictionLevel[];
 /** Screening classes a validated DSI band may map to (prohibited and insufficient are never bands). */
 export const BANDED_OUTCOMES = [
   'potentially_suitable',
@@ -297,17 +313,67 @@ export type RuleSet = z.infer<typeof RuleSetSchema>;
 
 // ---------- Decision matrix: data/matrix/issue-actions-<v>.json ----------
 
+/**
+ * Which DSI criterion results raise an issue (T-13). Without `id` it matches every criterion,
+ * e.g. any `insufficient_information` raises missing information.
+ */
+export const MatrixCriterionSelectorSchema = z.strictObject({
+  id: ItemIdSchema.optional(),
+  outcomes: z.array(z.enum(CRITERION_OUTCOMES)).min(1),
+});
+
+/**
+ * Which compliance findings raise an issue (T-13). Without `id` it matches every rule. A rule
+ * that was not triggered never raises an issue, so `not_triggered` is not allowed here.
+ */
+export const MatrixRuleSelectorSchema = z
+  .strictObject({
+    id: ItemIdSchema.optional(),
+    statuses: z.array(z.enum(['triggered', 'unresolved'])).min(1).optional(),
+    restrictions: z.array(z.enum(RESTRICTION_LEVELS)).min(1).optional(),
+  })
+  .refine((s) => s.statuses !== undefined || s.restrictions !== undefined, {
+    message: 'a rule selector needs statuses or restrictions',
+  });
+
+export const MatrixRowSchema = z
+  .strictObject({
+    issue: z.enum(MATRIX_ISSUE_TYPES),
+    action: LocalizedTextSchema,
+    /** Indicative referral, e.g. `PBT / JPS`. */
+    referral: z.string().trim().min(1),
+    /** The criterion results and rule findings that raise this issue. The engine holds no mapping. */
+    raisedBy: z.strictObject({
+      criteria: z.array(MatrixCriterionSelectorSchema).default([]),
+      rules: z.array(MatrixRuleSelectorSchema).default([]),
+    }),
+  })
+  .superRefine((row, ctx) => {
+    const { criteria, rules } = row.raisedBy;
+    if (criteria.length + rules.length === 0) {
+      ctx.addIssue({ code: 'custom', message: 'an issue must be raised by at least one criterion or rule selector', path: ['raisedBy'] });
+    }
+    // Only a verified, triggered, prohibited rule is a definitive prohibition (§8.4).
+    if (row.issue === 'verified_prohibition') {
+      if (criteria.length > 0) {
+        ctx.addIssue({ code: 'custom', message: 'a verified prohibition is raised by rules only', path: ['raisedBy', 'criteria'] });
+      }
+      rules.forEach((r, i) => {
+        if (r.statuses !== undefined || r.restrictions?.some((x) => x !== 'verified_prohibition') !== false) {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'a verified prohibition is raised only by restrictions ["verified_prohibition"]',
+            path: ['raisedBy', 'rules', i],
+          });
+        }
+      });
+    }
+  });
+
 export const MatrixSchema = z
   .strictObject({
     ...versionedFileShape('issue-actions'),
-    rows: z.array(
-      z.strictObject({
-        issue: z.enum(MATRIX_ISSUE_TYPES),
-        action: LocalizedTextSchema,
-        /** Indicative referral, e.g. `PBT / JPS`. */
-        referral: z.string().trim().min(1),
-      }),
-    ),
+    rows: z.array(MatrixRowSchema),
   })
   .superRefine((m, ctx) => {
     const seen = new Set<string>();
