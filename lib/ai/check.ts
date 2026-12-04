@@ -122,7 +122,7 @@ const NUMBER_WORDS = new RegExp(
     '\\b(?:sebelas|seratus|seribu|sejuta|juta|bilion)\\b',
     '\\b(?:dua|tiga|empat|lima|enam|tujuh|lapan|sembilan)\\s+(?:belas|puluh|ratus|ribu)\\b',
     // Quantifiers that imply a calculation.
-    '\\b(?:half|halves|halved|double[sd]?|twice|triple[sd]?|thrice|quadruple[sd]?|separuh|ganda)\\b',
+    '\\b(?:half|halves|halved|double[sd]?(?!-)|twice|triple[sd]?|thrice|quadruple[sd]?|separuh|ganda)\\b',
   ].join('|'),
   'i',
 );
@@ -133,18 +133,27 @@ const OTHER_DIGITS = new RegExp('\\p{Nd}', 'u');
 /** Mentions of demo or draft data, in English and Bahasa Melayu. */
 const DEMO_NOTE = /\b(?:demo\w*|draft?\w*)\b/i;
 
-/** Statements that the development is, or will be, approved (English and Bahasa Melayu). */
+/**
+ * Statements that the development is, or will be, approved (English and Bahasa Melayu).
+ * "Approved" is caught on its own; "permitted" and "granted" only with the development as the
+ * subject, because rule texts restated by the AI use them too ("an exemption could be granted").
+ */
 const IMPLIES_APPROVAL = new RegExp(
   [
-    '\\b(?:is|are|will be|would be|can be|could be|has been|have been|should be|likely to be)\\s+(?:approved|permitted|granted)\\b',
-    '\\bapproval\\s+(?:is|will be)\\s+(?:likely|expected|guaranteed|assured|certain)\\b',
-    '\\b(?:akan|telah|sudah|boleh|dijangka|mungkin)\\s+(?:diluluskan|dibenarkan)\\b',
+    '\\b(?:is|are|will be|would be|can be|could be|has been|have been|should be|likely to be)\\s+approved\\b',
+    '\\b(?:development|project|proposal|application|site|it)\\s+(?:is|will be|would be|can be|could be|has been|should be|is likely to be)\\s+(?:permitted|granted)\\b',
+    '\\bapproval\\s+(?:is|will be)\\s+(?:guaranteed|assured|certain)\\b',
+    '\\b(?:akan|telah|sudah|boleh|dijangka|mungkin)\\s+diluluskan\\b',
   ].join('|'),
   'gi',
 );
 
-/** A negation shortly before a phrase ("does not mean … is approved", "tidak akan diluluskan"). */
-const NEGATION_BEFORE = /\b(?:not|no|never|nor|without|cannot|bukan|tidak|belum|tanpa)\b/i;
+/**
+ * A negation shortly before a phrase ("does not mean … is approved", "tidak akan diluluskan").
+ * "No doubt" is not a negation. This is a heuristic: the prompt rule, the "AI-generated" label and
+ * the scorecard remain the reference.
+ */
+const NEGATION_BEFORE = /\b(?:not|never|nor|without|cannot|bukan|tidak|belum|tanpa)\b|\bno\b(?!\s+doubt)/i;
 const NEGATION_WINDOW = 40;
 
 /** The first statement of approval that is not negated just before it, or `null`. */

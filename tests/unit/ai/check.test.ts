@@ -99,6 +99,14 @@ describe('checkExplanation', () => {
     rejected('Pembangunan ini akan diluluskan.', 'implies_approval');
     ok('This is a screening result only and does not mean the development is approved.');
     ok('Keputusan saringan ini tidak bermakna pembangunan akan diluluskan.');
+    rejected('There is no doubt the development is approved.', 'implies_approval');
+  });
+
+  it('does not reject harmless wording that only looks like approval or a quantifier', () => {
+    ok('Planning approval is likely required before any works start.');
+    ok('Under the rule, an exemption could be granted by the authority.');
+    ok('Building is permitted only with consent from the authority.');
+    ok('Please double-check the site boundary with the local authority.');
   });
 
   it('rejects empty and overlong replies', () => {
