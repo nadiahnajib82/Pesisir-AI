@@ -44,6 +44,8 @@ export interface MapViewProps {
   site?: SitePolygon | null;
   /** Zoom to this geometry whenever a new one is passed (e.g. a search result). */
   zoomTo?: SitePolygon | { type: "Point"; coordinates: LonLat } | null;
+  /** Draw mode: put this polygon in the drawing tool, ready to edit, whenever a new one is passed. */
+  loadSite?: SitePolygon | null;
 }
 
 // MapLibre 6 looks for its worker next to its own module file, which the bundler does not
@@ -68,7 +70,7 @@ function fit(map: MlMap, b: Bounds | null) {
 
 const fmt = (n: number, locale: string, digits: number) => n.toLocaleString(locale === "ms" ? "ms-MY" : "en-MY", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-export function MapView({ label, mode = "view", overview: showOverviewProp = false, defaultLayers = [], point = null, onPointChange, onSiteChange, site = null, zoomTo = null }: MapViewProps) {
+export function MapView({ label, mode = "view", overview: showOverviewProp = false, defaultLayers = [], point = null, onPointChange, onSiteChange, site = null, zoomTo = null, loadSite = null }: MapViewProps) {
   const t = useT();
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
@@ -242,6 +244,11 @@ export function MapView({ label, mode = "view", overview: showOverviewProp = fal
     setData(map, "draw", { type: "FeatureCollection", features });
     map.getCanvas().style.cursor = draw.mode === "drawing" || mode === "point" ? "crosshair" : "";
   }, [ready, draw, finished, preview, mode]);
+
+  // A polygon handed in from outside (lot, upload, share link) becomes the drawing, so it can be edited.
+  useEffect(() => {
+    if (mode === "draw" && loadSite) dispatch({ type: "load", site: loadSite });
+  }, [mode, loadSite]);
 
   const notifySite = useEffectEvent((site: SitePolygon | null) => onSiteChange?.(site));
   useEffect(() => notifySite(finished), [finished]);

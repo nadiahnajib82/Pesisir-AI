@@ -36,12 +36,12 @@ describe('Legend', () => {
 });
 
 describe('DrawToolbar', () => {
-  it('starts drawing and keeps upload disabled until T-7', () => {
+  it('starts drawing; upload is in the site form, not the toolbar (T-17)', () => {
     const dispatch = vi.fn();
     renderIn('en', <DrawToolbar state={initialDraw} dispatch={dispatch} />);
     fireEvent.click(screen.getByText('Draw site'));
     expect(dispatch).toHaveBeenCalledWith({ type: 'start' });
     expect((screen.getByText('Clear') as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByText('Upload boundary') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByText('Upload boundary')).toBeNull();
   });
 });

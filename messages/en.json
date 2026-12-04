@@ -55,13 +55,14 @@
       "back": "Back",
       "back_to_results": "Back to results",
       "not_available": "Not available",
-      "sample_rows": "Sample rows are shown in English until they come from the assessment engine.",
       "skip_to_content": "Skip to main content"
     },
     "site": {
-      "name": "Demo Site A · Tourism",
-      "line": "[Pilot district], [Pilot state] · 0.0000, 0.0000 · 4.62 ha · UPZP [ID]",
-      "assessed": "assessed {date}"
+      "assessed": "assessed {date}",
+      "title_type": "{type} · {district}",
+      "title_place": "Location in {district}",
+      "area": "{ha} ha",
+      "upzp": "UPZP {code}"
     },
     "home": {
       "title": "Start a coastal assessment",
@@ -69,8 +70,6 @@
       "step1": "Step 1 · Location",
       "state": "State",
       "district": "District",
-      "pilot_state": "[Pilot state]",
-      "pilot_district": "[Pilot district]",
       "search": "Search place or lot",
       "search_placeholder": "e.g. town, road, lot number",
       "search_hint": "Type at least two letters or digits of a place name or lot number.",
@@ -91,30 +90,33 @@
       "suitability_title": "Development suitability",
       "suitability_desc": "Draw a site, choose a development type and get the DSI, compliance screening and submission checklist.",
       "coverage_label": "Pilot coverage:",
-      "coverage_text": "[pilot area to be confirmed]. Locations outside the outlined area show a coverage limitation instead of results."
+      "coverage_text": "results are available inside the pilot area outlined on the map. Locations outside it show a coverage limitation instead of results.",
+      "choose_state": "Choose a state",
+      "choose_district": "Choose a district",
+      "loading_areas": "Loading…",
+      "need_area": "Choose the state and district first.",
+      "need_location": "Choose a location: search, type coordinates or click the map.",
+      "running": "Running the assessment…"
     },
     "vulnerability": {
       "page_title": "Coastal vulnerability",
       "published_ncvi": "Published NCVI",
       "upzp_scale": "UPZP scale, not lot level",
-      "heading": "UPZP [ID] · [Pilot district]",
-      "source": "Source: RFZPPN-2 published assessment · methodology draft v0.1",
+      "heading": "UPZP {upzp} · {district}",
+      "source": "Source: {source} · methodology {method}",
       "index": "Vulnerability index",
       "classification": "Classification",
       "unclassified": "Unclassified · draft method",
       "unclassified_note": "Shown once class boundaries are verified",
       "components": "Components",
-      "note_physical": "Geology, geomorphology, erosion, tidal range · 1 input missing",
-      "note_biodiversity": "Mangroves, seagrass, protected areas",
-      "note_socio": "Population and infrastructure data not loaded. Not estimated.",
       "factors": "Contributing factors",
-      "factor_erosion": "Active erosion along two shoreline segments",
-      "factor_geology": "Low-lying soft geology (alluvial)",
-      "missing_label": "Missing:",
-      "factor_missing": "sea-level rise layer (NAHRIM) · socio-economic inputs",
-      "limitation_label": "Limitation.",
-      "limitation": "This is the published score for the whole UPZP unit. It is not an independent assessment of any individual lot.",
-      "assess_site": "Assess development on a site"
+      "limitation_label": "Limitations",
+      "assess_site": "Assess development on a site",
+      "calculated_cvi": "Calculated CVI",
+      "calculated_here": "calculated for this site",
+      "missing_inputs": "{count} input(s) without data · not estimated",
+      "no_components": "No component could be calculated from the available data.",
+      "no_components_published": "Component values are not published for this planning unit; only the overall NCVI is."
     },
     "suitability": {
       "page_title": "Development site setup",
@@ -128,8 +130,18 @@
       "activities": "Development activities",
       "notes": "Additional information (optional)",
       "notes_placeholder": "e.g. number of units, building height, phasing",
-      "reuse_notice": "Vulnerability results for UPZP [ID] will be reused automatically. You do not need to run Module 1 again.",
-      "run": "Run assessment"
+      "reuse_notice": "The coastal vulnerability for the site's planning unit (UPZP) is included in the results automatically. You do not need to run Module 1 again.",
+      "run": "Run assessment",
+      "holes_note": "This boundary has holes, so it is used as uploaded and cannot be edited on the map. Remove it to draw a new one.",
+      "need_area": "Choose the state and district.",
+      "need_site": "Draw or upload the site boundary.",
+      "need_type": "Choose the development type.",
+      "no_district": "No district chosen",
+      "remove_boundary": "Remove boundary",
+      "running": "Running the assessment…",
+      "upload_done": "Boundary loaded from {format} (read in {crs}). You can edit it on the map.",
+      "upload_hint": "GeoJSON, KML or a zipped shapefile with one polygon.",
+      "uploading": "Reading the file…"
     },
     "results": {
       "page_title": "Results summary",
@@ -153,13 +165,27 @@
       "rules_unresolved": "{count} rules unresolved",
       "draft_cannot_prohibit": "Draft rules cannot assert a prohibition",
       "overall": "Overall screening outcome",
-      "overall_value": "Preliminary result · no class assigned",
-      "overall_reason": "DSI classification bands are not yet validated, so the numeric DSI and rule findings are shown without a suitability label.",
       "key_issues": "Key issues",
-      "issue_setback": "Part of the site lies inside the draft coastal setback zone.",
-      "issue_erosion": "Erosion exposure on the adjacent shoreline segment. Site-specific assessment advised.",
-      "issue_works": "Coastal engineering works proposed. Hydraulic study may be required.",
-      "issue_missing": "Geology and hazard layers are not loaded. These criteria are unscored, not passed."
+      "cvi_calculated": "Calculated for this site under the configured method",
+      "demo_inputs": "Demo or draft data · for demonstration only",
+      "dsi_insufficient": "No applicable criterion could be scored · not 0%",
+      "dsi_no_applicable": "No DSI criterion applies",
+      "index_unknown": "Could not be worked out from the available data",
+      "loading": "Loading the assessment…",
+      "module1_only": "Only the coastal vulnerability module was run for this location. Draw a site and choose a development type to get the DSI, compliance screening and checklist.",
+      "no_class": "No suitability class assigned",
+      "no_issues": "No issues were raised for this site.",
+      "potential_restrictions": "{count} potential restriction(s) · not verified",
+      "see_scorecard": "See the DSI scorecard",
+      "see_checklist": "See the submission checklist",
+      "start_again": "Start a new assessment",
+      "unknown_applicability": "{count} criteria with unknown applicability",
+      "issue_status": {
+        "prohibited": "Prohibited",
+        "does_not_meet": "Does not meet",
+        "conditional": "Conditional",
+        "unknown": "Information missing"
+      }
     },
     "explanation": {
       "title": "Plain-language explanation",
@@ -168,13 +194,9 @@
       "standard": "Standard text",
       "ai_pill": "AI-generated from the results above",
       "standard_pill": "Standard text · works without AI",
-      "ai_sample": "This tourism site sits on a shoreline that is already eroding, and part of it falls inside the proposed setback from the coast. The suitability score is a partial, early result because geology and hazard information is missing. Before applying, talk to JPS about erosion and the setback, and expect a coastal hydraulic study for the planned jetty.",
-      "standard_sample": "DSI 56.7% (preliminary) with 78.9% coverage. 1 criterion does not meet requirements: coastal setback. 3 criteria are conditional. 2 criteria lack information: geology, hazard exposure. No verified prohibition applies. 3 rules are unresolved.",
       "footnote": "Explanations never change scores, add requirements or fill missing data.",
       "ai_loading": "Preparing the AI explanation…",
-      "ai_unavailable": "The AI explanation is not available, so the standard text is shown.",
-      "loading": "Loading the explanation…",
-      "result_unavailable": "The explanation is not available because this result could not be loaded."
+      "ai_unavailable": "The AI explanation is not available, so the standard text is shown."
     },
     "scorecard": {
       "page_title": "DSI scorecard",
@@ -186,7 +208,7 @@
       "insufficient": "{count} insufficient info",
       "na": "{count} not applicable",
       "configuration": "Configuration",
-      "config_version": "DSI criteria draft v0.1",
+      "config_version": "{id} v{version}",
       "weights_warning": "Weights illustrative, not agreed",
       "show": "Show",
       "filter_all": "All {count}",
@@ -203,19 +225,18 @@
       "no": "No",
       "total_label": "Assessed applicable criteria",
       "total_summary": "DSI = {dsi} · coverage {coverage}",
-      "footnote": "Insufficient information is never scored as zero: it stays in the coverage denominator. Not-applicable criteria are left out of both DSI and coverage. A high DSI never cancels a verified prohibition."
+      "footnote": "Insufficient information is never scored as zero: it stays in the coverage denominator. Not-applicable criteria are left out of both DSI and coverage. A high DSI never cancels a verified prohibition.",
+      "dsi_final": "DSI",
+      "filter_outcome": "{outcome} ({count})",
+      "missing_label": "Information needed to score more criteria:",
+      "none_in_filter": "No criterion has this outcome.",
+      "unknown": "Unknown",
+      "unknown_applicability": "{count} applicability unknown"
     },
     "compliance": {
       "page_title": "Compliance & actions",
       "status_label": "Prohibition status · this site",
       "none_verified": "No verified prohibition applies",
-      "status_detail": "1 draft prohibition rule was checked and not triggered. 3 rules are unresolved because their input data is missing.",
-      "example_label": "State example · how a verified prohibition is shown",
-      "example_title": "Prohibited under applicable criteria",
-      "example_detail": "[Verified rule title] · [Source document, section] · Authority: [approving authority]",
-      "example_dsi": "The DSI stays visible beside it:",
-      "example_dsi_value": "DSI 82.0% (preliminary)",
-      "example_dsi_note": "A high DSI never cancels a verified prohibition.",
       "screening": "Statutory compliance screening",
       "col_rule": "Rule",
       "col_type": "Type",
@@ -229,7 +250,16 @@
       "col_issue": "Issue",
       "col_raised_by": "Raised by",
       "col_action": "Potential action",
-      "col_referral": "Indicative referral"
+      "col_referral": "Indicative referral",
+      "authority": "Authority: {authority}",
+      "dsi_beside": "The DSI ({dsi}) is shown for information only. A high DSI never cancels a verified prohibition.",
+      "potential_title": "Potential restrictions",
+      "potential_note": "These prohibition rules are draft or could not be decided. They are not a prohibition, but they were not ruled out either.",
+      "raised_dsi": "DSI · {name}",
+      "rule_count": "{count} rules checked",
+      "status_counts": "Draft prohibition rules checked: {draft}. Rules unresolved because input data is missing: {unresolved}.",
+      "unresolved_mandatory": "{count} verified mandatory check(s) could not be completed because data is missing. Confirm them with the agency before relying on this result.",
+      "why": "Why this result"
     },
     "checklist": {
       "page_title": "Submission checklist",
@@ -245,7 +275,12 @@
       "to_confirm_pill": "{count} items · missing data or unresolved rule",
       "trigger": "Trigger:",
       "applies": "Applies:",
-      "source": "Source:"
+      "source": "Source:",
+      "mark_done": "Mark “{item}” as done",
+      "none": "No items in this group for this site.",
+      "applies_yes": "yes",
+      "applies_no": "no",
+      "applies_unknown": "unknown · confirm with the agency"
     },
     "report": {
       "page_title": "A4 report",
@@ -258,14 +293,8 @@
       "title": "Data & methodology",
       "intro": "Every result in PesisirAI traces back to the datasets, methods and rules listed here. Nothing is estimated when data is missing.",
       "methodology": "CVI / NCVI methodology",
-      "methodology_version": "RFZPPN-2 reference · v0.1",
-      "methodology_status": "Draft · formulas and classes to verify",
       "dsi": "DSI configuration",
-      "dsi_version": "WMCA criteria · v0.1",
-      "dsi_status": "Draft · weights and bands not agreed",
       "rules": "Planning rules",
-      "rules_version": "Rule set · v0.1 · 10 rules",
-      "rules_status": "Draft · 0 verified",
       "datasets": "Datasets",
       "col_dataset": "Dataset",
       "col_custodian": "Custodian",
@@ -277,7 +306,22 @@
       "col_status": "Status",
       "open_items": "Open validation items",
       "references": "References",
-      "muo_note": "PesisirAI complements the Malaysia Urban Observatory (MUO). Full integration is planned for a later phase."
+      "muo_note": "PesisirAI complements the Malaysia Urban Observatory (MUO). Full integration is planned for a later phase.",
+      "jps_guidance": "JPS coastal engineering guidance",
+      "loading": "Loading datasets…",
+      "no_owner": "Owner not assigned yet",
+      "not_recorded": "Not recorded",
+      "open_items_updated": "updated {date}",
+      "format": {
+        "shapefile": "Shapefile",
+        "geojson": "GeoJSON",
+        "csv": "CSV"
+      },
+      "open_state": {
+        "open": "Open",
+        "in_progress": "In progress",
+        "resolved": "Resolved"
+      }
     },
     "map": {
       "label": "Map",
@@ -311,7 +355,6 @@
       "undo": "Undo corner",
       "clear": "Clear",
       "upload": "Upload boundary",
-      "upload_soon": "Boundary upload is not available yet.",
       "draw_hint": "Click the map to add corners. Double-click, or press Finish, to close the shape. Esc cancels, Backspace removes the last corner.",
       "edit_hint": "Drag a corner to move it. Press Done when finished.",
       "vertices": "{count} corners",
@@ -321,6 +364,16 @@
       "invalid": "Not a valid polygon",
       "preview_note": "Area is an instant preview; results use the server's measurement.",
       "zoom_to_data": "Zoom to data"
+    },
+    "share": {
+      "copy_link": "Copy link",
+      "copied": "Link copied. Opening it recomputes this assessment from the same inputs; nothing is stored.",
+      "copied_saved": "Link copied. It opens this saved assessment until it expires.",
+      "copy_manually": "Copy this link:",
+      "save": "Save for sharing",
+      "saving": "Saving…",
+      "save_note": "Saving keeps the inputs and result (not the notes) for 100 days and gives a short link.",
+      "saved_until": "Saved · link works until {date}"
     }
   },
 
@@ -334,12 +387,12 @@
     "reclamation": "Reclamation"
   },
   "activity": {
-    "shoreline_building": "Building within 100 m of shoreline",
     "coastal_engineering_works": "Coastal engineering works (revetment, jetty)",
     "land_reclamation": "Land reclamation",
     "dredging": "Dredging",
     "drainage_outfall": "Drainage outfall to sea",
-    "mangrove_clearing": "Mangrove clearing"
+    "mangrove_clearing": "Mangrove clearing",
+    "building_near_shoreline": "Building within 100 m of shoreline"
   },
   "layer": {
     "erosion": "Erosion",
@@ -417,7 +470,10 @@
       "self_intersection": "{ring|geo.ring} crosses itself.",
       "too_few_vertices": "{ring|geo.ring} needs at least {min} corners."
     },
-    "site": { "missing": "Choose a point or draw a site first." }
+    "site": { "missing": "Choose a point or draw a site first." },
+    "admin": {
+      "unavailable": "The list of states and districts is unavailable right now. Please try again shortly."
+    }
   },
 
   "search": {

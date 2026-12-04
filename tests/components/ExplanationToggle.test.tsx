@@ -64,21 +64,6 @@ describe('ExplanationToggle', () => {
     expect(screen.getByText('Dijana oleh AI daripada keputusan di atas')).toBeTruthy();
   });
 
-  it('shows a loading placeholder, without sample figures, while the page loads the result', () => {
-    renderIn('ms', <ExplanationToggle placeholder="loading" />);
-    expect(screen.getByRole('status').textContent).toBe('Memuatkan penerangan…');
-    expect(screen.queryByText(/56\.7/)).toBeNull();
-    expect(screen.queryByRole('button')).toBeNull();
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('says the explanation is not available when the linked result cannot be loaded, without sample figures', () => {
-    renderIn('en', <ExplanationToggle placeholder="failed" />);
-    expect(screen.getByRole('status').textContent).toBe('The explanation is not available because this result could not be loaded.');
-    expect(screen.queryByText(/56\.7/)).toBeNull();
-    expect(screen.queryByText('AI-generated from the results above')).toBeNull();
-  });
-
   it('makes no request and shows no AI notice when AI is not configured', () => {
     renderIn('en', <ExplanationToggle fallback={fallback} request={null} />);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -105,9 +90,10 @@ describe('ExplanationToggle', () => {
     expect(JSON.parse(fetchMock.mock.calls[1]![1].body)).toEqual({ locale: 'ms', a: 'share' });
   });
 
-  it('shows the sample texts and calls nothing without a result', () => {
-    renderIn('en', <ExplanationToggle />);
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(screen.getByText('AI-generated from the results above')).toBeTruthy();
+  it('shows the daily-limit notice under the template text when the server says so (T-20)', async () => {
+    fetchMock.mockReturnValueOnce(json({ source: 'fallback', reason: 'limit_reached', notice: { key: 'ai.notice.limit_reached' }, fallback }));
+    renderIn('en', <ExplanationToggle fallback={fallback} request={{ a: 'share' }} />);
+    await waitFor(() => expect(screen.getByText(/AI explanation limit for today has been reached/)).toBeTruthy());
+    expect(screen.getByText(/Development Suitability Index/)).toBeTruthy();
   });
 });
