@@ -640,25 +640,25 @@
         "no_class": "Tiada kelas kesesuaian keseluruhan diberikan."
       },
       "vulnerability": {
-        "unknown": "Indeks kerentanan pantai tidak dapat ditentukan daripada data yang ada.",
+        "unknown": "Indeks kerentanan pantai tidak dapat ditentukan daripada data yang tersedia.",
         "index": "Indeks kerentanan pantai: {index} ({source|ai.fallback.vulnerability.source}).",
         "source": {
           "published": "NCVI terbitan bagi unit perancangan, bukan penilaian peringkat lot",
           "calculated": "dikira untuk tapak ini"
         },
         "class": "Kelas kerentanan:",
-        "unclassified": "Sempadan kelas yang disahkan belum wujud, jadi indeks ini tidak dikelaskan.",
+        "unclassified": "Belum ada sempadan kelas yang disahkan, jadi indeks ini tidak dikelaskan.",
         "limitations": "Batasan ({count}):"
       },
       "dsi": {
         "score": "Indeks Kesesuaian Pembangunan (DSI): {dsi}%, dengan liputan maklumat {coverage}%.",
-        "preliminary": "DSI ini ialah keputusan awal kerana tidak semua kriteria yang terpakai dapat diberi skor.",
-        "insufficient": "Tiada kriteria terpakai yang dapat diberi skor, jadi tiada DSI. Ini bukan skor 0%.",
-        "no_applicable": "Tiada kriteria DSI yang terpakai bagi pembangunan ini.",
+        "preliminary": "DSI ini ialah keputusan awal kerana tidak semua kriteria berkenaan dapat diskor.",
+        "insufficient": "Tiada kriteria berkenaan yang dapat diskor, jadi tiada DSI. Ini bukan skor 0%.",
+        "no_applicable": "Tiada kriteria DSI yang berkenaan bagi pembangunan ini.",
         "meets": "Kriteria yang memenuhi keperluan: {count}.",
         "criterion": "{name}: {outcome|dsi.outcome}.",
         "criterion_unnamed": "{outcome|dsi.outcome}.",
-        "unknown_applicability": "Kriteria yang kebolehgunaannya tidak diketahui: {count}."
+        "unknown_applicability": "Kriteria yang tidak diketahui sama ada berkenaan: {count}."
       },
       "compliance": {
         "verified_prohibition": "Peraturan yang disahkan melarang pembangunan ini: {name}.",
@@ -668,18 +668,18 @@
         "potential_unnamed": "{level|compliance.restriction}.",
         "triggered": "{name} terpakai ({severity|compliance.severity}).",
         "triggered_unnamed": "Peraturan ini terpakai ({severity|compliance.severity}).",
-        "unresolved": "Peraturan yang tidak dapat diputuskan kerana data tiada: {count}.",
-        "unresolved_mandatory": "Semakan wajib yang tidak dapat diselesaikan: {count}."
+        "unresolved": "Peraturan yang belum diputuskan kerana data tiada: {count}.",
+        "unresolved_mandatory": "Semakan wajib yang belum dapat diselesaikan: {count}."
       },
       "checklist": {
-        "none": "Tiada dokumen penyerahan dikenal pasti daripada peraturan yang terpakai.",
+        "none": "Tiada dokumen penyerahan dikenal pasti daripada peraturan yang berkenaan.",
         "counts": "Senarai semak penyerahan — wajib: {required}, bersyarat: {conditional}, perlu disahkan: {to_confirm}.",
         "required_item": "Wajib: {name} ({agency}).",
         "required_item_unnamed": "Wajib ({agency})."
       },
       "action": {
-        "named": "Tindakan dicadangkan ({referral}): {name}",
-        "unnamed": "Tindakan dicadangkan ({referral}):"
+        "named": "Tindakan disyorkan ({referral}): {name}",
+        "unnamed": "Tindakan disyorkan ({referral}):"
       },
       "notes": {
         "demo": "Keputusan ini menggunakan data demo atau draf dan hanya untuk tujuan demonstrasi.",
