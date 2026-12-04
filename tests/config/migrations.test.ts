@@ -47,4 +47,9 @@ describe('migrations', () => {
     const defaults = [...allSql.matchAll(/"expires_at"[^\n]*?DEFAULT now\(\) \+ interval '(\d+) days'/g)].map((m) => m[1]);
     expect(defaults.at(-1)).toBe('100');
   });
+
+  it('keep AI usage counters without raw IP addresses (T-20)', () => {
+    expect(allSql).toMatch(/CREATE TABLE "ai_usage"/);
+    expect(allSql).toContain(`CHECK ("ai_usage"."scope" ~ '^(global|ip:[0-9a-f]{64})$')`);
+  });
 });

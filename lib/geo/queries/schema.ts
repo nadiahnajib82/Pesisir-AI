@@ -21,6 +21,7 @@ import {
   date,
   foreignKey,
   index,
+  integer,
   jsonb,
   numeric,
   pgEnum,
@@ -223,5 +224,28 @@ export const assessments = pgTable(
     check('assessments_no_notes', sql`NOT jsonb_path_exists(${t.inputs}, 'strict $.**.notes')`),
     check('assessments_expiry_after_creation', sql`${t.expiresAt} > ${t.createdAt}`),
     index('assessments_expires_at_idx').on(t.expiresAt),
+  ],
+);
+
+/**
+ * AI explanation usage per day (T-20): one `global` row counting every AI call that day, and
+ * one `ip:<hash>` row per caller. The IP is stored only as a salted SHA-256 hash, and rows older
+ * than yesterday are deleted as new ones are written, so no raw addresses are ever kept.
+ * Counters are reserved atomically before the provider is called (./ai-usage.ts), so the daily
+ * cap cannot be passed however many requests arrive at once.
+ */
+export const aiUsage = pgTable(
+  'ai_usage',
+  {
+    /** Calendar day in Malaysia time (UTC+8), set by the database, not the app clock. */
+    day: date('day').notNull(),
+    /** `global`, or `ip:` followed by 64 hex characters. */
+    scope: text('scope').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ name: 'ai_usage_pk', columns: [t.day, t.scope] }),
+    check('ai_usage_count_non_negative', sql`${t.count} >= 0`),
+    check('ai_usage_scope_format', sql`${t.scope} ~ '^(global|ip:[0-9a-f]{64})$'`),
   ],
 );

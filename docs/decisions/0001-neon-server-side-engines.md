@@ -74,7 +74,7 @@ The site is public with no login, and the API routes reach the database or a pai
 - Serverless functions keep no shared memory, so an in-app limiter would need an extra store (another service, or a write to Neon on every request).
 - Where a route needs its own limit (for example `/api/explain`), it calls `checkRateLimit` from `@vercel/firewall` with a rule id set in the Vercel dashboard.
 - The AI daily spend cap, request size limits, input validation and query timeouts stay in the app (T-20).
-- Which rules the current Vercel plan includes is checked in T-20. If the plan does not include enough rules, T-20 records the fallback it uses.
+- Which rules the current Vercel plan includes is checked in T-20. If the plan does not include enough rules, T-20 records the fallback it uses. **Checked in T-20:** Hobby allows one rate-limit rule per project, Pro 40. T-20 uses one rule on `/api/*`; the per-IP AI limit uses the `ai_usage` counters in Neon instead of a second rule ([`docs/api-protection.md`](../api-protection.md)).
 
 ## Cost
 

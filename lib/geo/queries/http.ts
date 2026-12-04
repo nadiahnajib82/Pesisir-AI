@@ -2,6 +2,7 @@
 
 import 'server-only';
 
+import { logCause } from '@/lib/api/log';
 import type { Msg } from '@/types';
 
 /**
@@ -17,6 +18,6 @@ export function errorResponse(status: number, error: Msg): Response {
 
 /** Logs the failure server-side and answers 503 without leaking the cause (it may name the database). */
 export function unavailableResponse(route: string, e: unknown): Response {
-  console.error(`${route}: layer query failed`, e instanceof Error ? e.name : 'unknown error');
+  logCause(route, 'layer_query_failed', e);
   return errorResponse(503, { key: 'geo.layers.unavailable' });
 }

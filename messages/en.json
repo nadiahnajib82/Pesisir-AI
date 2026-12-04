@@ -592,5 +592,17 @@
       "prohibited_under_applicable_criteria": "Prohibited under applicable criteria",
       "insufficient_information": "Insufficient information"
     }
+  },
+  "api": {
+    "rate_limited": "Too many requests from your connection. Wait a minute, then try again.",
+    "query": { "invalid": "The request has parameters this service does not accept." },
+    "request": { "unknown_fields": "The request has fields this service does not accept." },
+    "unexpected_error": "Something went wrong on our side. Try again in a moment."
+  },
+  "ai": {
+    "notice": {
+      "limit_reached": "The AI explanation limit for today has been reached, so the standard explanation is shown.",
+      "unavailable": "The AI explanation is not available right now, so the standard explanation is shown."
+    }
   }
 }

@@ -162,7 +162,9 @@ pesisir-ai/
 │   ├── matrix/                       # Issue → action → agency
 │   ├── config/                       # Loaders + Zod schemas for data/
 │   ├── i18n/
-│   └── ai/                           # Prompt builder, deterministic fallback text
+│   ├── ai/                           # Prompt builder, deterministic fallback text, AI spend limits (T-20)
+│   ├── api/                          # Server only: strict query validation, route monitoring, AI spend guard (T-20)
+│   └── security/                     # Security headers and CSP (T-20)
 ├── data/                             # Versioned JSON in git (no spatial layers: those are in Neon)
 │   ├── active.json                   # Pins: live config versions + live version of each dataset id
 │   ├── open-items.json               # Validation register shown on /data
@@ -604,6 +606,7 @@ Environment variables (server only; never `NEXT_PUBLIC_` for anything secret):
 | `DATABASE_URL_UNPOOLED` | Neon–Vercel integration | Direct connection for migrations and seeding |
 | `PRODUCTION_DATABASE_HOST` | Project owner, **Preview only** | Guard: a preview refuses to connect to the production host, and the seed refuses to write demo data there |
 | `AI_PROVIDER_API_KEY` | Project owner (optional) | `/api/explain` |
+| `AI_DAILY_CAP`, `AI_PER_IP_DAILY_LIMIT`, `AI_TIMEOUT_MS`, `AI_MAX_OUTPUT_TOKENS`, `AI_USAGE_SALT` | Project owner (optional; safe defaults) | AI spend limits ([`docs/api-protection.md`](docs/api-protection.md), T-20) |
 | `NEXT_PUBLIC_DEFAULT_LOCALE` | Project owner | Default UI language |
 
 - A build fails if a connection string appears in the browser bundle (`npm run check:bundle`).
@@ -625,7 +628,7 @@ Environment variables (server only; never `NEXT_PUBLIC_` for anything secret):
 | ADR-07 | AI behind one server route with deterministic fallback | Keeps keys server-side; core works with AI off |
 | ADR-08 | URL-encoded inputs by default, no accounts; optional saved results with retention | Shareable, reproducible results without auth. A save stores inputs, versions and result in `assessments`, never free-text notes, with `expires_at` (default **100 days**, agreed by the project owner on 2 December 2026); a scheduled clean-up deletes expired rows |
 | ADR-09 | Active dataset pins: sealed, immutable dataset versions; `data/active.json` pins the live version of each dataset id and every query filters by it | Same inputs + same pins → same features; a new import changes nothing until a reviewed PR moves the pin |
-| ADR-10 | Rate limiting with Vercel Firewall rate-limit rules per IP on `/api/*` (plus `checkRateLimit` from `@vercel/firewall` where a route needs its own limit), not an in-app limiter in `proxy.ts` | Stops abuse at the edge before a function or the database wakes up; serverless functions share no memory, so an in-app limiter would need an extra store. Plan allowance checked in T-20 |
+| ADR-10 | Rate limiting with Vercel Firewall rate-limit rules per IP on `/api/*` (plus `checkRateLimit` from `@vercel/firewall` where a route needs its own limit), not an in-app limiter in `proxy.ts` | Stops abuse at the edge before a function or the database wakes up; serverless functions share no memory, so an in-app limiter would need an extra store. T-20: one rule on `/api/*` (60 requests / 60 s per IP), which fits the Hobby plan's one-rule allowance; per-route limits for AI use the `ai_usage` counters instead ([`docs/api-protection.md`](docs/api-protection.md)) |
 
 ---
 

@@ -6,24 +6,30 @@
 
 import { connection } from 'next/server';
 
+import { logCause, withRoute } from '@/lib/api/log';
+import { NO_QUERY, parseQuery } from '@/lib/api/query';
 import { loadActiveConfig, loadOpenItems } from '@/lib/config';
 import { buildDataCatalogue, type PinnedDatasetRow } from '@/lib/geo/catalogue';
 import { listPinnedDatasets } from '@/lib/geo/queries/datasets';
 import { getDb } from '@/lib/geo/queries/db';
-import { LAYER_CACHE_HEADERS } from '@/lib/geo/queries/http';
+import { errorResponse, LAYER_CACHE_HEADERS } from '@/lib/geo/queries/http';
 
-export async function GET(): Promise<Response> {
+const ROUTE = '/api/data';
+
+export const GET = withRoute(ROUTE, async (request: Request): Promise<Response> => {
   await connection();
+  const query = parseQuery(new URL(request.url).searchParams, NO_QUERY);
+  if (!query.ok) return errorResponse(400, query.error);
   const config = loadActiveConfig();
   let rows: PinnedDatasetRow[] | null = null;
   try {
     rows = await listPinnedDatasets(getDb(), config.datasets);
   } catch (e) {
     // Config and open items need no database, so they are still served; datasets read as unknown.
-    console.error('/api/data: dataset query failed', e instanceof Error ? e.name : 'unknown error');
+    logCause(ROUTE, 'dataset_query_failed', e);
   }
   const catalogue = buildDataCatalogue(rows, config, loadOpenItems());
   // Pins and open-items.json only change with a deployment, which clears the CDN cache.
   // A failed read must not be cached.
   return Response.json(catalogue, { headers: rows === null ? { 'Cache-Control': 'no-store' } : LAYER_CACHE_HEADERS });
-}
+});

@@ -61,4 +61,13 @@ describe('GET /api/search', () => {
     expect(JSON.stringify(error.mock.calls)).not.toContain('secret');
     error.mockRestore();
   });
+
+  it('refuses unknown or repeated query parameters without touching the database (T-20)', async () => {
+    for (const q of ['?q=pekan&cachebust=1', '?q=pekan&q=demo', `?q=pekan&x=${'y'.repeat(300)}`]) {
+      const res = await get(q);
+      expect(res.status, q).toBe(400);
+      expect(await res.json()).toEqual({ error: { key: 'api.query.invalid' } });
+    }
+    expect(execute).not.toHaveBeenCalled();
+  });
 });

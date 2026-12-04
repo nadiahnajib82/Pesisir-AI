@@ -592,5 +592,17 @@
       "prohibited_under_applicable_criteria": "Dilarang di bawah kriteria yang terpakai",
       "insufficient_information": "Maklumat tidak mencukupi"
     }
+  },
+  "api": {
+    "rate_limited": "Terlalu banyak permintaan daripada sambungan anda. Tunggu seminit, kemudian cuba lagi.",
+    "query": { "invalid": "Permintaan ini mempunyai parameter yang tidak diterima oleh perkhidmatan ini." },
+    "request": { "unknown_fields": "Permintaan ini mempunyai medan yang tidak diterima oleh perkhidmatan ini." },
+    "unexpected_error": "Berlaku ralat di pihak kami. Cuba lagi sebentar nanti."
+  },
+  "ai": {
+    "notice": {
+      "limit_reached": "Had penerangan AI untuk hari ini telah dicapai, jadi penerangan standard dipaparkan.",
+      "unavailable": "Penerangan AI tidak tersedia buat masa ini, jadi penerangan standard dipaparkan."
+    }
   }
 }

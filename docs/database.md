@@ -31,6 +31,11 @@ Postgres with PostGIS**. Methodology and rules stay as versioned JSON in git (`d
 - **Saved assessments** never contain free-text notes: the database rejects a `notes` key at
   any depth of `inputs`. They expire after 100 days by default (agreed in T-19) (`expires_at`); the save
   route (T-14) should still strip notes first and set `expires_at` from config.
+- **AI usage counters** (`ai_usage`, T-20) hold one row per day for the whole site and one per
+  caller, keyed by a salted hash of the IP, never the address. Rows older than yesterday are
+  deleted as new ones are written. See [`api-protection.md`](api-protection.md).
+- **Query deadline:** the app's connection abandons any query after 8 s (T-20). Imports,
+  migrations and seeding use the direct connection and are not limited.
 - **One dataset per layer id.** A layer id (e.g. `setback-zone`) belongs to a single dataset
   id across all its versions, so a pinned layer never mixes two datasets' features.
 
