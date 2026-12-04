@@ -77,7 +77,8 @@ test('select site → draw polygon → run → results → report', async ({ pag
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('[data-fact="dsi-value"]')).toHaveText(dsi);
   await expect(sheet.locator('thead [role=note]')).toContainText('DEMO');
-  await expect(sheet.getByText(/does not grant planning approval/)).toBeVisible();
+  await expect(sheet.getByText(/^This report gives preliminary decision support only/)).toBeVisible();
+  await expect(sheet.locator('tfoot')).toContainText('Not planning approval');
   // The map is captured as an image for printing.
   await expect(page.getByTestId('report-map-image')).toBeAttached({ timeout: 30_000 });
   expect(reran).toBe(false);
