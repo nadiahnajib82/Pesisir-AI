@@ -74,6 +74,33 @@ describe('checkExplanation', () => {
     rejected('Lima puluh tujuh peratus dinilai.', 'number_word');
   });
 
+  it('rejects quantifiers that imply a calculation', () => {
+    rejected('Coverage is about half of the weight.', 'number_word');
+    rejected('The setback would need to be twice as wide.', 'number_word');
+    rejected('Separuh daripada kriteria dinilai.', 'number_word');
+  });
+
+  it('rejects digits from other scripts, which cannot be checked', () => {
+    rejected('The DSI is \u0665\u0666.\u0667%.', 'other_digits');
+    rejected('Coverage is \uFF17\uFF18.\uFF19%.', 'other_digits');
+  });
+
+  it('requires a demo or draft note when the payload uses demo data', () => {
+    const demo = { ...payload, usesDemoOrDraftData: true };
+    expect(checkExplanation('The DSI is 56.7%.', demo)).toMatchObject({ ok: false, reason: 'missing_demo_note' });
+    expect(checkExplanation('The DSI is 56.7%. These results use demo data.', demo)).toEqual({ ok: true });
+    expect(checkExplanation('DSI ialah 56,7%. Keputusan ini menggunakan data draf.', demo)).toEqual({ ok: true });
+    expect(checkExplanation('The DSI is 56.7%.', { ...payload, usesDemoOrDraftData: false })).toEqual({ ok: true });
+  });
+
+  it('rejects replies that state or predict approval, in English and Bahasa Melayu', () => {
+    rejected('With these results the development will be approved.', 'implies_approval');
+    rejected('The project is likely to be approved.', 'implies_approval');
+    rejected('Pembangunan ini akan diluluskan.', 'implies_approval');
+    ok('This is a screening result only and does not mean the development is approved.');
+    ok('Keputusan saringan ini tidak bermakna pembangunan akan diluluskan.');
+  });
+
   it('rejects empty and overlong replies', () => {
     rejected('   ', 'empty');
     rejected('a'.repeat(MAX_EXPLANATION_CHARS + 1), 'too_long');

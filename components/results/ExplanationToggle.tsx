@@ -6,7 +6,8 @@
 // without AI. The card then asks /api/explain for an AI version in the reader's language; if one
 // passes the server's checks it is shown with an "AI-generated" label, and the reader can switch
 // back to the standard text. Any failure leaves the standard text in place.
-// Without a result in the URL (no `?a=` or `?saved=`), the card shows the sample texts.
+// Without a result in the URL (no `?a=` or `?saved=`), the card shows the sample texts. A link whose
+// result cannot be loaded gets a plain "not available" card, never the sample figures.
 
 import { useEffect, useState } from "react";
 
@@ -17,17 +18,19 @@ import type { ExplainResponse } from "@/lib/ai/response";
 
 export type ExplainRequest = { a: string } | { saved: string };
 
-type AiState = { status: "loading" } | { status: "ready"; text: string } | { status: "unavailable" };
+/** AI text is kept with the language and result it was made for, and shown only while both still match. */
+type AiState = { status: "loading" } | { status: "ready"; text: string; locale: string; key: string } | { status: "unavailable" };
 
 export function ExplanationToggle({
   fallback = null,
   request = null,
-  loading = false,
+  placeholder,
 }: {
   fallback?: FallbackExplanation | null;
+  /** Where to ask for the AI version. `null` when AI is not configured: no request is made. */
   request?: ExplainRequest | null;
-  /** Placeholder while the page loads the result: no sample figures, no toggle. */
-  loading?: boolean;
+  /** A card without sample figures or toggle: while the result loads, or when it could not be loaded. */
+  placeholder?: "loading" | "failed";
 }) {
   const t = useT();
   const sample = fallback === null;
@@ -48,7 +51,7 @@ export function ExplanationToggle({
       .then((res) => (res.ok ? (res.json() as Promise<ExplainResponse>) : null))
       .then((body) => {
         if (body?.source === "ai" && typeof body.text === "string" && body.text.trim()) {
-          setAi({ status: "ready", text: body.text.trim() });
+          setAi({ status: "ready", text: body.text.trim(), locale, key: requestKey });
           setMode("ai");
         } else setAi({ status: "unavailable" });
       })
@@ -58,16 +61,18 @@ export function ExplanationToggle({
     return () => controller.abort();
   }, [sample, requestKey, locale]);
 
-  if (loading) {
+  if (placeholder) {
     return (
       <Card as="section" className="flex flex-[1_1_360px] flex-col gap-3">
         <SectionTitle>{t("ui.explanation.title")}</SectionTitle>
-        <p role="status" className="m-0 text-sm text-muted">{t("ui.explanation.loading")}</p>
+        <p role="status" className="m-0 text-sm text-muted">{t(placeholder === "loading" ? "ui.explanation.loading" : "ui.explanation.result_unavailable")}</p>
       </Card>
     );
   }
 
-  const aiReady = sample || ai.status === "ready";
+  const aiCurrent = ai.status === "ready" && ai.locale === locale && ai.key === requestKey;
+  const aiPending = ai.status === "loading" || (ai.status === "ready" && !aiCurrent);
+  const aiReady = sample || aiCurrent;
   const showAi = mode === "ai" && aiReady;
   const btn = (on: boolean) => `min-h-9 px-3 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${on ? "bg-navy text-white" : "bg-white text-body"}`;
 
@@ -86,7 +91,7 @@ export function ExplanationToggle({
           {sample ? (
             <p className="m-0 text-sm leading-relaxed text-body">{t("ui.explanation.ai_sample")}</p>
           ) : (
-            ai.status === "ready" && ai.text.split(/\n\s*\n/).map((p, i) => <p key={i} className="m-0 text-sm leading-relaxed text-body">{p.trim()}</p>)
+            aiCurrent && ai.status === "ready" && ai.text.split(/\n\s*\n/).map((p, i) => <p key={i} className="m-0 text-sm leading-relaxed text-body">{p.trim()}</p>)
           )}
         </>
       ) : (
@@ -97,7 +102,7 @@ export function ExplanationToggle({
           ) : (
             renderFallback(fallback, t.msg).map((p, i) => <p key={i} className="m-0 text-sm leading-relaxed text-body">{p}</p>)
           )}
-          {!sample && ai.status === "loading" && <p role="status" className="m-0 text-xs text-muted">{t("ui.explanation.ai_loading")}</p>}
+          {!sample && aiPending && <p role="status" className="m-0 text-xs text-muted">{t("ui.explanation.ai_loading")}</p>}
           {!sample && request && ai.status === "unavailable" && <p role="status" className="m-0 text-xs text-muted">{t("ui.explanation.ai_unavailable")}</p>}
         </>
       )}

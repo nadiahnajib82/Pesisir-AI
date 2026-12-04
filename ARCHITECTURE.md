@@ -533,12 +533,12 @@ flowchart LR
 |---|---|---|
 | Templates | `lib/ai/fallback.ts` | Pure. `AssessmentResult` → message keys under `ai.fallback.*`, rendered by the page in EN or BM. Unknown is named as unknown. |
 | Payload and prompt | `lib/ai/prompt.ts` | Pure. Finished results only, already worded in the reader's language; no geometry, layers, notes, ids or timestamps. The prompt names the reply language. |
-| Number check | `lib/ai/check.ts` | Pure. Every number in the reply must be in the payload, after normalising formats (`56.7` = `56,7` = `56.70`; `57%` matches `56.7` as a rounding; `1,234.5` = `1.234,5`). Counting words up to ten are allowed; larger spelled-out numbers are rejected. |
+| Output check | `lib/ai/check.ts` | Pure. Every number in the reply must be in the payload, after normalising formats (`56.7` = `56,7` = `56.70`; `57%` matches `56.7` as a rounding; `1,234.5` = `1.234,5`). Counting words up to ten are allowed; larger spelled-out numbers, quantifiers such as "half" or "twice", and digits from other scripts are rejected. Wording guards: a reply on demo or draft data must say so, and a reply must not state or predict approval (negated phrases pass). **Limit:** a number that is in the payload is accepted wherever it appears, so the check cannot catch a real number put in the wrong place (78.9 given as the DSI); the prompt rule, the "AI-generated" label and the scorecard next to it cover that. |
 | Provider call | `lib/ai/provider.ts` | Server only. Vercel AI Gateway (OpenAI-compatible chat completions, plain `fetch`), model `AI_MODEL` (default `anthropic/claude-haiku-5.5`), 8 s timeout, 600-token cap. Key: `AI_PROVIDER_API_KEY`; the deployment's OIDC token is not used, so AI is off wherever the key is not set. |
-| Route | `app/api/explain/route.ts` | POST `{ locale, a }` or `{ locale, saved }`. Recomputes the result on the server (`resultForPage`), never trusts a result from the browser. Always 200 with the template, plus the AI text when it passed the check. |
-| Card | `components/results/ExplanationToggle.tsx` | Shows the template at once; switches to the AI text, labelled "AI-generated", if it arrives. |
+| Route | `app/api/explain/route.ts` | POST `{ locale, a }` or `{ locale, saved }`. With no key it answers `not_configured` at once, with no database work. Otherwise it recomputes the result on the server (`resultForPage`), never trusting a result from the browser, and answers 200 with the template, plus the AI text when it passed the check. |
+| Card | `components/results/ExplanationToggle.tsx` | Shows the template at once (rendered on the server by the results page). It asks for the AI text only when a key is configured, and shows that text, labelled "AI-generated", only in the language and for the result it was made for. A link whose result cannot be loaded gets a "not available" card, never sample figures. |
 
-Rate limiting and the daily spend cap for `/api/explain` come with T-20; until then the key is set for Preview only.
+Rate limiting and the daily spend cap for `/api/explain` come with T-20; until then the key is set for Preview only. With a key, each call recomputes the assessment before calling the provider, which makes it the costliest public route per request.
 
 ---
 

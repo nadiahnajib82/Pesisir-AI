@@ -173,7 +173,8 @@
       "footnote": "Penerangan tidak pernah mengubah skor, menambah keperluan atau mengisi data yang tiada.",
       "ai_loading": "Menyediakan penerangan AI…",
       "ai_unavailable": "Penerangan AI tidak tersedia, jadi teks standard dipaparkan.",
-      "loading": "Memuatkan penerangan…"
+      "loading": "Memuatkan penerangan…",
+      "result_unavailable": "Penerangan tidak tersedia kerana keputusan ini tidak dapat dimuatkan."
     },
     "scorecard": {
       "page_title": "Kad skor DSI",

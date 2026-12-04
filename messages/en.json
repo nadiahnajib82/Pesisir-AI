@@ -173,7 +173,8 @@
       "footnote": "Explanations never change scores, add requirements or fill missing data.",
       "ai_loading": "Preparing the AI explanation…",
       "ai_unavailable": "The AI explanation is not available, so the standard text is shown.",
-      "loading": "Loading the explanation…"
+      "loading": "Loading the explanation…",
+      "result_unavailable": "The explanation is not available because this result could not be loaded."
     },
     "scorecard": {
       "page_title": "DSI scorecard",

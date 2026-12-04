@@ -5,10 +5,18 @@
 //
 // Number formats are normalised before comparing, so these all match a payload value of 56.7:
 //   56.7 · 56,7 (Bahasa Melayu decimal comma) · 56.70 · 57% (rounded) · 1,234.5 / 1.234,5
-// Small counting words (one…ten, satu…sepuluh) are allowed; larger spelled-out numbers are not,
-// because they cannot be checked against the payload.
+// Small counting words (one…ten, satu…sepuluh) are allowed; larger spelled-out numbers and
+// quantifiers that imply a calculation ("half", "twice", "separuh") are not, because they cannot
+// be checked against the payload. Digits in other scripts are rejected for the same reason.
+//
+// Two wording guards back up the prompt rules: a reply about demo or draft data must say so, and
+// a reply must not state that the development is or will be approved.
+//
+// Limit (by design): a number is accepted if it appears anywhere in the payload, so the check
+// cannot tell if the AI put a real number in the wrong place (78.9 for the DSI). The prompt rule
+// and the "AI-generated" label cover that; the scorecard remains the reference.
 
-export type CheckFailure = 'empty' | 'too_long' | 'invented_number' | 'number_word';
+export type CheckFailure = 'empty' | 'too_long' | 'invented_number' | 'number_word' | 'other_digits' | 'missing_demo_note' | 'implies_approval';
 export type CheckResult = { ok: true } | { ok: false; reason: CheckFailure; detail: string };
 
 /** Longest reply accepted, in characters. The prompt asks for well under this. */
@@ -113,11 +121,46 @@ const NUMBER_WORDS = new RegExp(
     '\\b(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion)\\b',
     '\\b(?:sebelas|seratus|seribu|sejuta|juta|bilion)\\b',
     '\\b(?:dua|tiga|empat|lima|enam|tujuh|lapan|sembilan)\\s+(?:belas|puluh|ratus|ribu)\\b',
+    // Quantifiers that imply a calculation.
+    '\\b(?:half|halves|halved|double[sd]?|twice|triple[sd]?|thrice|quadruple[sd]?|separuh|ganda)\\b',
   ].join('|'),
   'i',
 );
 
-/** Accepts a reply only if every number in it is in the payload. */
+/** A decimal digit from any script other than 0–9 (Arabic-Indic, full-width, …). */
+const OTHER_DIGITS = new RegExp('\\p{Nd}', 'u');
+
+/** Mentions of demo or draft data, in English and Bahasa Melayu. */
+const DEMO_NOTE = /\b(?:demo\w*|draft?\w*)\b/i;
+
+/** Statements that the development is, or will be, approved (English and Bahasa Melayu). */
+const IMPLIES_APPROVAL = new RegExp(
+  [
+    '\\b(?:is|are|will be|would be|can be|could be|has been|have been|should be|likely to be)\\s+(?:approved|permitted|granted)\\b',
+    '\\bapproval\\s+(?:is|will be)\\s+(?:likely|expected|guaranteed|assured|certain)\\b',
+    '\\b(?:akan|telah|sudah|boleh|dijangka|mungkin)\\s+(?:diluluskan|dibenarkan)\\b',
+  ].join('|'),
+  'gi',
+);
+
+/** A negation shortly before a phrase ("does not mean … is approved", "tidak akan diluluskan"). */
+const NEGATION_BEFORE = /\b(?:not|no|never|nor|without|cannot|bukan|tidak|belum|tanpa)\b/i;
+const NEGATION_WINDOW = 40;
+
+/** The first statement of approval that is not negated just before it, or `null`. */
+function approvalClaim(reply: string): string | null {
+  for (const m of reply.matchAll(IMPLIES_APPROVAL)) {
+    const at = m.index ?? 0;
+    const before = reply.slice(Math.max(0, at - NEGATION_WINDOW), at);
+    if (!NEGATION_BEFORE.test(before)) return m[0];
+  }
+  return null;
+}
+
+const usesDemoData = (payload: unknown): boolean =>
+  payload !== null && typeof payload === 'object' && (payload as { usesDemoOrDraftData?: unknown }).usesDemoOrDraftData === true;
+
+/** Accepts a reply only if every number in it is in the payload and it passes the wording guards. */
 export function checkExplanation(text: string, payload: unknown): CheckResult {
   const reply = text.trim();
   if (reply.length === 0) return { ok: false, reason: 'empty', detail: '' };
@@ -125,6 +168,8 @@ export function checkExplanation(text: string, payload: unknown): CheckResult {
 
   const word = reply.match(NUMBER_WORDS);
   if (word) return { ok: false, reason: 'number_word', detail: word[0] };
+  const other = reply.replace(/[0-9]/g, '').match(OTHER_DIGITS);
+  if (other) return { ok: false, reason: 'other_digits', detail: other[0] };
 
   const allowed = allowedNumbers(payload);
   for (const token of numberTokens(reply)) {
@@ -133,5 +178,9 @@ export function checkExplanation(text: string, payload: unknown): CheckResult {
       : readings(token).some((r) => matchesAllowed(r, allowed));
     if (!ok) return { ok: false, reason: 'invented_number', detail: token };
   }
+
+  const approval = approvalClaim(reply);
+  if (approval) return { ok: false, reason: 'implies_approval', detail: approval };
+  if (usesDemoData(payload) && !DEMO_NOTE.test(reply)) return { ok: false, reason: 'missing_demo_note', detail: '' };
   return { ok: true };
 }

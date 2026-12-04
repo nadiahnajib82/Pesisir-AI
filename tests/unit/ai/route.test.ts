@@ -33,15 +33,14 @@ afterEach(() => {
 });
 
 describe('without AI (acceptance criterion: app works with no key or the endpoint down)', () => {
-  it('serves the template text and calls no provider when no key is set', async () => {
+  it('answers at once with no key: no provider call and no database work (the page shows the template)', async () => {
     vi.stubEnv('AI_PROVIDER_API_KEY', '');
     const res = await post({ locale: 'en', a: 'share' });
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    const body = await res.json();
-    expect(body).toMatchObject({ source: 'fallback', reason: 'not_configured' });
-    expect(body.fallback.sections.length).toBeGreaterThan(0);
+    expect(await res.json()).toEqual({ source: 'fallback', reason: 'not_configured' });
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(resultForPage).not.toHaveBeenCalled();
   });
 
   it('serves the template text when the provider errors', async () => {
@@ -65,7 +64,7 @@ describe('without AI (acceptance criterion: app works with no key or the endpoin
 
 describe('output check', () => {
   it('returns AI text whose numbers are all in the results', async () => {
-    fetchMock.mockResolvedValue(aiReply('The DSI is 56.7% with 78.9% information coverage. It is a preliminary screening result only.'));
+    fetchMock.mockResolvedValue(aiReply('The DSI is 56.7% with 78.9% information coverage. It uses demo data and is a preliminary screening result only.'));
     const body = await (await post({ locale: 'en', a: 'share' })).json();
     expect(body.source).toBe('ai');
     expect(body.text).toContain('56.7%');
@@ -81,10 +80,22 @@ describe('output check', () => {
   });
 
   it('does not reject a Bahasa Melayu reply that uses decimal commas (acceptance criterion)', async () => {
-    fetchMock.mockResolvedValue(aiReply('DSI tapak ini ialah 56,7% dengan liputan maklumat 78,9%. Ini hanya keputusan saringan awal.'));
+    fetchMock.mockResolvedValue(aiReply('DSI tapak ini ialah 56,7% dengan liputan maklumat 78,9%. Data demo digunakan; ini hanya keputusan saringan awal.'));
     const body = await (await post({ locale: 'ms', a: 'share' })).json();
     expect(body.source).toBe('ai');
     expect(body.text).toContain('56,7%');
+  });
+});
+
+describe('wording guards', () => {
+  it('rejects a reply about demo data that does not say so', async () => {
+    fetchMock.mockResolvedValue(aiReply('The DSI is 56.7% with 78.9% information coverage.'));
+    expect(await (await post({ locale: 'en', a: 'share' })).json()).toMatchObject({ source: 'fallback', reason: 'rejected' });
+  });
+
+  it('rejects a reply that implies approval', async () => {
+    fetchMock.mockResolvedValue(aiReply('Using demo data, the DSI is 56.7%, so the project will be approved.'));
+    expect(await (await post({ locale: 'en', a: 'share' })).json()).toMatchObject({ source: 'fallback', reason: 'rejected' });
   });
 });
 
@@ -134,7 +145,7 @@ describe('provider call', () => {
 
 describe('input', () => {
   it('recomputes the result from the share parameter or reads the saved one', async () => {
-    vi.stubEnv('AI_PROVIDER_API_KEY', '');
+    fetchMock.mockImplementation(async () => aiReply('Screening result only, demo data.'));
     await post({ locale: 'en', a: 'abc' });
     expect(resultForPage).toHaveBeenLastCalledWith({ a: 'abc' });
     await post({ locale: 'ms', saved: '0f8fad5b-d9cb-469f-a165-70867728950e' });
