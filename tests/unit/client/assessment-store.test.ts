@@ -3,6 +3,7 @@
 // (memory) and reloads (sessionStorage); a new run primes it; too-long inputs are saved instead.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { readRetry } from '@/lib/api/retry';
 import { encodeShareParam } from '@/lib/assessment/input';
 import {
   clearResultMemory,
@@ -22,6 +23,7 @@ const fetchMock = vi.fn();
 const ok = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status }));
 
 beforeEach(() => {
+  readRetry.retries = 0; // retries have their own tests (tests/unit/api/retry.test.ts)
   clearResultMemory();
   sessionStorage.clear();
   fetchMock.mockReset();
@@ -82,6 +84,14 @@ describe('loadResult', () => {
     fetchMock.mockReturnValueOnce(Promise.reject(new TypeError('offline')));
     expect(await loadResult({ a: 'bad' }, fetchMock)).toEqual({ ok: false, errors: [{ key: 'assessment.unavailable' }] });
     expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it('retries a 503 from a waking database before giving up', async () => {
+    readRetry.retries = 2;
+    readRetry.delayMs = 1;
+    fetchMock.mockReturnValueOnce(ok({ errors: [{ key: 'assessment.unavailable' }] }, 503)).mockImplementation(() => ok(result));
+    expect(await loadResult({ a: 'cold' }, fetchMock)).toMatchObject({ ok: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it(`keeps at most ${MAX_CACHED_RESULTS} results`, () => {

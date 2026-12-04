@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { useT } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui";
 import { apiErrorMessage } from "@/lib/api/client";
+import { getWithRetry } from "@/lib/api/retry";
 import type { AdminAreaList } from "@/lib/geo/admin";
 import type { Msg } from "@/types";
 
@@ -19,7 +20,7 @@ let request: Promise<Loaded> | null = null;
 
 /** The list, fetched once per page load and shared by every picker. */
 export function loadAdminAreas(fetchImpl: typeof fetch = fetch): Promise<Loaded> {
-  request ??= fetchImpl("/api/admin-areas")
+  request ??= getWithRetry("/api/admin-areas", {}, { fetchImpl })
     .then(async (res) => {
       const body: unknown = await res.json().catch(() => null);
       if (!res.ok) return { ok: false as const, error: apiErrorMessage(res.status, body) ?? { key: "geo.admin.unavailable" } };
@@ -38,24 +39,16 @@ export function resetAdminAreas(): void {
   request = null;
 }
 
-/** Automatic retries after a failure: a database waking from sleep can miss the first request. */
-export const AUTO_RETRIES = 2;
-export const RETRY_DELAY_MS = 2_000;
-
-export function AdminAreaSelect({ state, district, onChange, retryDelayMs = RETRY_DELAY_MS }: { state: string; district: string; onChange: (state: string, district: string) => void; retryDelayMs?: number }) {
+export function AdminAreaSelect({ state, district, onChange }: { state: string; district: string; onChange: (state: string, district: string) => void }) {
   const t = useT();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    // loadAdminAreas already retries a 503 (a waking database) before giving up.
     loadAdminAreas().then((r) => {
       if (!live) return;
-      if (!r.ok && attempt < AUTO_RETRIES) {
-        timer = setTimeout(() => live && setAttempt((n) => n + 1), retryDelayMs);
-        return;
-      }
       setLoaded(r);
       // One state (the pilot): choose it, and its district when there is only one.
       if (r.ok && !state && r.list.states.length === 1) {
@@ -65,7 +58,6 @@ export function AdminAreaSelect({ state, district, onChange, retryDelayMs = RETR
     });
     return () => {
       live = false;
-      clearTimeout(timer);
     };
     // Runs per attempt only: choosing the only state must not undo a later choice.
     // eslint-disable-next-line react-hooks/exhaustive-deps

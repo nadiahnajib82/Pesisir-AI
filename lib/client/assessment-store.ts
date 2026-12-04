@@ -14,6 +14,7 @@
 // every access is wrapped, and the memory copy is enough on its own.
 
 import { RATE_LIMITED } from '@/lib/api/client';
+import { getWithRetry } from '@/lib/api/retry';
 import { encodeShareParam } from '@/lib/assessment/input';
 import type { AssessmentInput, AssessmentResult, Msg } from '@/types';
 
@@ -151,7 +152,8 @@ async function fetchResult(ref: ResultRef, fetchImpl: typeof fetch): Promise<Loa
   const url = 'saved' in ref ? `/api/assessments/${encodeURIComponent(ref.saved)}` : `/api/assess?a=${encodeURIComponent(ref.a)}`;
   let res: Response;
   try {
-    res = await fetchImpl(url, { headers: { accept: 'application/json' } });
+    // A read (recompute or read back): retried after a 503, which a waking database can cause.
+    res = await getWithRetry(url, { headers: { accept: 'application/json' } }, { fetchImpl });
   } catch {
     return { ok: false, errors: [UNAVAILABLE] };
   }

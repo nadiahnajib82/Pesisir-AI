@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { apiErrorMessage } from "@/lib/api/client";
+import { getWithRetry } from "@/lib/api/retry";
 import { MAP_ENDPOINTS, type LayerFeatures, type LayerList, type OverviewCollection } from "@/lib/map/api";
 import type { Msg } from "@/types";
 
@@ -26,7 +27,8 @@ export interface MapData {
 
 async function getJson<T>(url: string, signal?: AbortSignal): Promise<{ ok: true; data: T } | { ok: false; reason: Msg | null }> {
   try {
-    const res = await fetch(url, { signal });
+    // Retried after a 503 or network error: the database may be waking up (lib/api/retry).
+    const res = await getWithRetry(url, { signal });
     const body: unknown = await res.json().catch(() => null);
     // apiErrorMessage turns an edge rate-limit 429 into `api.rate_limited` (T-20).
     if (!res.ok) return { ok: false, reason: apiErrorMessage(res.status, body) };
