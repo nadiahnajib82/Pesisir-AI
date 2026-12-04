@@ -100,7 +100,15 @@ export interface RawSearchRow {
 
 const tri = (v: unknown): Tri => (v === true ? 'yes' : v === false ? 'no' : 'unknown');
 const text = (v: unknown): string => (v === null || v === undefined ? '' : String(v));
-const geo = (v: unknown): unknown => (typeof v === 'string' ? JSON.parse(v) : v);
+/** Geometry from the row; malformed JSON text → null, so that one row is dropped, not the search. */
+function geo(v: unknown): unknown {
+  if (typeof v !== 'string') return v;
+  try {
+    return JSON.parse(v);
+  } catch {
+    return null;
+  }
+}
 
 /** A database row → a result. Returns null for a place whose point is not a valid coordinate. */
 export function toSearchResult(row: RawSearchRow): SearchResult | null {

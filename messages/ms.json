@@ -407,7 +407,6 @@
     "unavailable": "Carian tidak tersedia buat masa ini. Masukkan koordinat atau klik pada peta."
   },
 
-
   "upload": {
     "crs": {
       "missing": "Fail ini tidak menyatakan sistem koordinat yang digunakan, dan koordinatnya bukan longitud dan latitud. Eksport dalam WGS84 (EPSG:4326) atau sertakan fail .prj.",

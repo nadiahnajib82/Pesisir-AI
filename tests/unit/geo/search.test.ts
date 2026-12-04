@@ -95,6 +95,7 @@ describe('toSearchResult', () => {
   it('drops a place whose point is not a valid coordinate', () => {
     expect(toSearchResult(row({ geometry: { type: 'Point', coordinates: [200, 6.5] } }))).toBeNull();
     expect(toSearchResult(row({ geometry: null }))).toBeNull();
+    expect(toSearchResult(row({ geometry: '{not json' }))).toBeNull();
   });
 
   it('keeps coverage three-valued: true → yes, false → no, null → unknown', () => {

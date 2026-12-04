@@ -407,7 +407,6 @@
     "unavailable": "Search is unavailable right now. Enter coordinates or click the map instead."
   },
 
-
   "upload": {
     "crs": {
       "missing": "The file does not say which coordinate system it uses, and its coordinates are not longitude and latitude. Export it in WGS84 (EPSG:4326) or include the .prj file.",
