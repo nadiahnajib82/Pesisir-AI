@@ -96,7 +96,8 @@
       "loading_areas": "Loading…",
       "need_area": "Choose the state and district first.",
       "need_location": "Choose a location: search, type coordinates or click the map.",
-      "running": "Running the assessment…"
+      "running": "Running the assessment…",
+      "try_again": "Try again"
     },
     "vulnerability": {
       "page_title": "Coastal vulnerability",
@@ -185,7 +186,8 @@
         "does_not_meet": "Does not meet",
         "conditional": "Conditional",
         "unknown": "Information missing"
-      }
+      },
+      "none_open": "No assessment is open yet. Choose a location on the home screen to start one."
     },
     "explanation": {
       "title": "Plain-language explanation",

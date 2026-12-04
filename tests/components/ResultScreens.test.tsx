@@ -180,10 +180,17 @@ describe('keeping the assessment', () => {
     expect(screen.getByText('Start a new assessment')).toBeTruthy();
   });
 
-  it('says so when the URL names no result', () => {
+  it('opened with no result (e.g. from the header first), says none is open, without an error', () => {
     search = '';
     renderIn('ms', inProvider(<SummaryView aiEnabled={false} />));
-    expect(screen.getByRole('alert').textContent).toContain('Pautan ini');
+    expect(screen.getByText(/Belum ada penilaian dibuka/)).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('Mulakan penilaian baharu').closest('a')?.getAttribute('href')).toBe('/ms');
+  });
+
+  it('remembers the result on screen for the header links', async () => {
+    renderIn('en', inProvider(<SummaryView aiEnabled={false} />));
+    await waitFor(() => expect(sessionStorage.getItem('pesisir-current')).toBe('a=share-1'));
   });
 
   it('every tab keeps the result reference', () => {

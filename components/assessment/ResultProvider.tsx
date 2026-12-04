@@ -12,7 +12,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 import { useT } from "@/components/i18n/I18nProvider";
 import { ButtonLink, Card, Notice } from "@/components/ui";
-import { loadResult, peekResult, refFromSearch, refKey, type ResultRef, type SavedInfo } from "@/lib/client/assessment-store";
+import { loadResult, peekResult, refFromSearch, refKey, rememberCurrent, type ResultRef, type SavedInfo } from "@/lib/client/assessment-store";
 import { localePath } from "@/lib/i18n/locales";
 import type { AssessmentResult, Msg } from "@/types";
 
@@ -49,7 +49,7 @@ function initial(ref: ResultRef): State {
 export function ResultProvider({ children, fallbackHref = "/", standalone = false }: { children: React.ReactNode; fallbackHref?: string; standalone?: boolean }) {
   const params = useSearchParams();
   const ref = refFromSearch(params.toString());
-  if (!ref) return <Frame standalone={standalone}><ResultMessage errors={[{ key: "assessment.share.missing" }]} href={fallbackHref} /></Frame>;
+  if (!ref) return <Frame standalone={standalone}><NoResult /></Frame>;
   // Keyed by the reference: a new result in the URL starts a fresh load.
   return <LoadedResult key={refKey(ref)} initialRef={ref} fallbackHref={fallbackHref} standalone={standalone}>{children}</LoadedResult>;
 }
@@ -63,6 +63,11 @@ export function Frame({ standalone, children }: { standalone: boolean; children:
 function LoadedResult({ initialRef, fallbackHref, standalone, children }: { initialRef: ResultRef; fallbackHref: string; standalone: boolean; children: React.ReactNode }) {
   const [resultRef] = useState(initialRef);
   const [state, setState] = useState<State>(() => initial(resultRef));
+
+  // The header's result links follow the result on screen.
+  useEffect(() => {
+    if (state.status === "ready") rememberCurrent(resultRef);
+  }, [state.status, resultRef]);
 
   useEffect(() => {
     if (state.status === "ready") return;
@@ -102,6 +107,17 @@ function ResultMessage({ errors, href }: { errors: Msg[]; href: string }) {
         {errors.map((e, i) => <span key={i} className="block">{t.msg(e)}</span>)}
       </Notice>
       <ButtonLink href={localePath(t.locale, href)}>{t("ui.results.start_again")}</ButtonLink>
+    </Card>
+  );
+}
+
+/** Opened without a result (e.g. from the header before any assessment): say so, without an error. */
+function NoResult() {
+  const t = useT();
+  return (
+    <Card as="section" className="flex flex-col items-start gap-3">
+      <p className="m-0 text-sm text-body">{t("ui.results.none_open")}</p>
+      <ButtonLink variant="primary" href={localePath(t.locale, "/")}>{t("ui.results.start_again")}</ButtonLink>
     </Card>
   );
 }

@@ -96,7 +96,8 @@
       "loading_areas": "Memuatkan…",
       "need_area": "Pilih negeri dan daerah dahulu.",
       "need_location": "Pilih lokasi: cari, taip koordinat atau klik pada peta.",
-      "running": "Menjalankan penilaian…"
+      "running": "Menjalankan penilaian…",
+      "try_again": "Cuba lagi"
     },
     "vulnerability": {
       "page_title": "Kerentanan pantai",
@@ -185,7 +186,8 @@
         "does_not_meet": "Tidak memenuhi",
         "conditional": "Bersyarat",
         "unknown": "Maklumat tiada"
-      }
+      },
+      "none_open": "Belum ada penilaian dibuka. Pilih lokasi di skrin utama untuk memulakannya."
     },
     "explanation": {
       "title": "Penerangan dalam bahasa mudah",

@@ -238,6 +238,45 @@ export async function saveAssessment(input: AssessmentInput, fetchImpl: typeof f
   }
 }
 
+// ---- the result being worked on (header links) ----
+
+const CURRENT_KEY = 'pesisir-current';
+const CURRENT_EVENT = 'pesisir-current-change';
+
+/**
+ * Remembers the result last shown in this tab, so the header's Vulnerability, Results and Report
+ * links can open it again instead of a page with no result.
+ */
+export function rememberCurrent(ref: ResultRef): void {
+  const s = storage();
+  try {
+    s?.setItem(CURRENT_KEY, refQuery(ref));
+  } catch {
+    // Storage off: the header links then open the "no assessment yet" state.
+  }
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(CURRENT_EVENT));
+}
+
+/** The query (`a=…` or `saved=…`) of the result last shown in this tab, or null. */
+export function currentQuery(): string | null {
+  try {
+    return storage()?.getItem(CURRENT_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Calls `onChange` whenever the remembered result changes (in this tab or another). */
+export function subscribeCurrent(onChange: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener(CURRENT_EVENT, onChange);
+  window.addEventListener('storage', onChange);
+  return () => {
+    window.removeEventListener(CURRENT_EVENT, onChange);
+    window.removeEventListener('storage', onChange);
+  };
+}
+
 /** For tests: forget everything held in memory. */
 export function clearResultMemory(): void {
   memory.clear();

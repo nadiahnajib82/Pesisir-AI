@@ -8,6 +8,7 @@
 import { useEffect, useState } from "react";
 
 import { useT } from "@/components/i18n/I18nProvider";
+import { Button } from "@/components/ui";
 import { apiErrorMessage } from "@/lib/api/client";
 import type { AdminAreaList } from "@/lib/geo/admin";
 import type { Msg } from "@/types";
@@ -37,14 +38,24 @@ export function resetAdminAreas(): void {
   request = null;
 }
 
-export function AdminAreaSelect({ state, district, onChange }: { state: string; district: string; onChange: (state: string, district: string) => void }) {
+/** Automatic retries after a failure: a database waking from sleep can miss the first request. */
+export const AUTO_RETRIES = 2;
+export const RETRY_DELAY_MS = 2_000;
+
+export function AdminAreaSelect({ state, district, onChange, retryDelayMs = RETRY_DELAY_MS }: { state: string; district: string; onChange: (state: string, district: string) => void; retryDelayMs?: number }) {
   const t = useT();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     loadAdminAreas().then((r) => {
       if (!live) return;
+      if (!r.ok && attempt < AUTO_RETRIES) {
+        timer = setTimeout(() => live && setAttempt((n) => n + 1), retryDelayMs);
+        return;
+      }
       setLoaded(r);
       // One state (the pilot): choose it, and its district when there is only one.
       if (r.ok && !state && r.list.states.length === 1) {
@@ -54,10 +65,16 @@ export function AdminAreaSelect({ state, district, onChange }: { state: string; 
     });
     return () => {
       live = false;
+      clearTimeout(timer);
     };
-    // Runs once: choosing the only state must not undo a later choice.
+    // Runs per attempt only: choosing the only state must not undo a later choice.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [attempt]);
+
+  function retry() {
+    setLoaded(null);
+    setAttempt((n) => n + 1);
+  }
 
   const states = loaded?.ok ? loaded.list.states : [];
   const stateNames = states.map((s) => s.name);
@@ -83,7 +100,12 @@ export function AdminAreaSelect({ state, district, onChange }: { state: string; 
           </select>
         </label>
       </div>
-      {loaded && !loaded.ok && <p role="alert" className="m-0 text-xs text-[var(--color-no-fg)]">{t.msg(loaded.error)}</p>}
+      {loaded && !loaded.ok && (
+        <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-no-fg)]">
+          <span>{t.msg(loaded.error)}</span>
+          <Button onClick={retry}>{t("ui.home.try_again")}</Button>
+        </div>
+      )}
     </div>
   );
 }
