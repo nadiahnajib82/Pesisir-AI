@@ -474,6 +474,7 @@ Every spatial dataset **version** has one row in the `datasets` table (schema in
 | `id`, `version` | Primary key. A dataset id keeps its id across versions |
 | `title`, `custodian`, `published`, `coverage`, `scale`, `licence`, `limitations` | Brief §11 metadata |
 | `source_crs` | CRS of the source before reprojection; all stored geometry is **EPSG:4326** |
+| `source_format` | File format the version was imported from (`shapefile` / `geojson` / `csv`), shown on `/data`; null for versions imported before T-15 |
 | `status` | `draft` or `verified` |
 | `is_demo` | Demo data, labelled everywhere it appears |
 | `layer_id` | Stable id engines refer to (e.g. `setback-zone`); one dataset id per layer id |

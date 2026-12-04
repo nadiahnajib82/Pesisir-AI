@@ -133,12 +133,12 @@ async function insertDataset(db: Queryable, m: Manifest) {
   }
   await db.query(
     `INSERT INTO datasets (id, version, title, custodian, published, coverage, source_crs, scale, licence,
-       limitations, status, is_demo, layer_id, overlay_op, used_by, attribute_map)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13,$14,$15::jsonb,$16::jsonb)`,
+       limitations, status, is_demo, layer_id, overlay_op, used_by, attribute_map, source_format)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13,$14,$15::jsonb,$16::jsonb,$17)`,
     [
       d.id, d.version, d.title, d.custodian, d.published, d.coverage, d.sourceCrs, d.scale, d.licence,
       JSON.stringify(d.limitations), d.status, d.isDemo, d.layerId, d.overlayOp,
-      JSON.stringify(d.usedBy), JSON.stringify(d.attributeMap),
+      JSON.stringify(d.usedBy), JSON.stringify(d.attributeMap), m.source.format,
     ],
   );
 }

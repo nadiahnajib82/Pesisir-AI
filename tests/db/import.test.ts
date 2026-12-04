@@ -54,8 +54,8 @@ const featureCollection = (features: { geometry: unknown; properties: Json }[]) 
   JSON.stringify({ type: 'FeatureCollection', features: features.map((f) => ({ type: 'Feature', ...f })) });
 
 async function datasetRow(id: string, version: string) {
-  const { rows } = await client.query('SELECT source_crs, sealed_at FROM datasets WHERE id = $1 AND version = $2', [id, version]);
-  return rows[0] as { source_crs: string; sealed_at: Date | null } | undefined;
+  const { rows } = await client.query('SELECT source_crs, source_format, sealed_at FROM datasets WHERE id = $1 AND version = $2', [id, version]);
+  return rows[0] as { source_crs: string; source_format: string | null; sealed_at: Date | null } | undefined;
 }
 
 beforeAll(async () => {
@@ -97,6 +97,7 @@ describe('shapefile in a projected CRS', () => {
 
     const row = await datasetRow(id, '1');
     expect(row?.source_crs).toBe('EPSG:3375');
+    expect(row?.source_format).toBe('shapefile');
     expect(row?.sealed_at).not.toBeNull();
   });
 
