@@ -55,7 +55,7 @@ test('select site → draw polygon → run → results → report', async ({ pag
   const dsi = await page.locator('[data-fact="dsi-value"]').innerText();
   const query = new URL(page.url()).search;
   await page.getByRole('link', { name: 'DSI scorecard', exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/en/results/scorecard\\${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
+  await expect(page).toHaveURL((url) => url.pathname === '/en/results/scorecard' && url.search === query);
   await expect(page.locator('tbody tr').first()).toBeVisible();
 
   // Switching to Bahasa Melayu keeps the page and the result, without running it again.
