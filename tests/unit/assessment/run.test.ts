@@ -14,8 +14,9 @@ import type { SiteFacts } from '../../reference/demo-site-a/facts';
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
 const config: AssessmentConfig = loadActiveConfig();
 const facts = readJson(join(process.cwd(), 'tests/reference/demo-site-a/facts.json')) as SiteFacts;
-const { $comment: _c, ...rawInput } = readJson(join(DEMO_DIR, 'demo-site-a.json')) as AssessmentInput & { $comment?: string };
-const input = rawInput as AssessmentInput;
+const rawInput = readJson(join(DEMO_DIR, 'demo-site-a.json')) as AssessmentInput & { $comment?: string };
+delete rawInput.$comment;
+const input: AssessmentInput = rawInput;
 const upzp = facts.site.upzp!;
 /** Demo Site A with its UPZP, so Module 1 uses the published NCVI as the other engine tests do. */
 const context: SiteContext = {

@@ -127,7 +127,7 @@ describe('POST /api/assessments (save)', () => {
 });
 
 describe('GET /api/assessments/{id}', () => {
-  const ctx = (id: string) => ({ params: Promise.resolve({ id }) }) as RouteContext<'/api/assessments/[id]'>;
+  const ctx = (id: string) => ({ params: Promise.resolve({ id }) }) as unknown as Parameters<typeof saved.GET>[1];
 
   it('answers 404 for a malformed id without touching the database', async () => {
     const res = await saved.GET(new NextRequest('http://localhost/api/assessments/1'), ctx('1; drop table'));

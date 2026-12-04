@@ -25,6 +25,13 @@ export interface SavedAssessment {
   expiresAt: string;
 }
 
+/** A copy of an input without free-text notes. */
+function withoutNotes(input: AssessmentInput): AssessmentInput {
+  const copy = { ...input };
+  delete copy.notes;
+  return copy;
+}
+
 const iso = (v: unknown): string => (v instanceof Date ? v.toISOString() : new Date(String(v)).toISOString());
 
 export type SaveOutcome = { ok: true; saved: Omit<SavedAssessment, 'result'> } | { ok: false; reason: 'too_large' };
@@ -32,9 +39,8 @@ export type SaveOutcome = { ok: true; saved: Omit<SavedAssessment, 'result'> } |
 /** Stores a result. `input` must be canonical (lib/assessment `canonicalInput`), so it has no notes. */
 export async function saveAssessment(db: SqlExecutor, input: AssessmentInput, result: AssessmentResult): Promise<SaveOutcome> {
   // Defence in depth: the input is canonical already, and the database rejects `notes` anywhere.
-  const { notes: _notes, ...inputs } = input;
-  const { notes: _contextNotes, ...contextInput } = result.context.input;
-  const stored: AssessmentResult = { ...result, context: { ...result.context, input: contextInput } };
+  const inputs = withoutNotes(input);
+  const stored: AssessmentResult = { ...result, context: { ...result.context, input: withoutNotes(result.context.input) } };
   const resultJson = JSON.stringify(stored);
   if (new TextEncoder().encode(resultJson).byteLength > MAX_SAVED_RESULT_BYTES) return { ok: false, reason: 'too_large' };
 
