@@ -8,7 +8,9 @@
   },
   "notes": [
     "DEMO DRAFT. The illustrative pathways from brief §9; operational recommendations must follow verified, applicable rules (T-21).",
-    "The mockup's 'coastal engineering works' row is not an issue type in ARCHITECTURE.md §8.6; it reaches the user as the R-04 checklist item instead."
+    "The mockup's 'coastal engineering works' row is not an issue type in ARCHITECTURE.md §8.6; it reaches the user as the R-04 checklist item instead.",
+    "raisedBy (T-13) says which DSI criterion outcomes and which rule findings raise each issue; the engine in lib/matrix holds no mapping. A selector without id matches every criterion or rule: any insufficient_information criterion or unresolved rule raises missing information. Rule and criterion ids must exist in the pinned rule set and DSI config (tests/config/data-files.test.ts). Illustrative draft mapping (T-21).",
+    "Demo Site A: setback conflict (coastal_setback, R-01) · erosion exposure (coastal_vulnerability) · ecosystem overlap (environmental_sensitivity, R-07) · missing information (hazard_exposure, geological_stability, R-02, R-09, R-10). Checked in tests/reference/demo-site-a-checklist-matrix.test.ts."
   ],
   "rows": [
     {
@@ -17,7 +19,26 @@
         "en": "Review layout and development footprint",
         "ms": "Semak semula susun atur dan tapak binaan pembangunan"
       },
-      "referral": "PBT / JPS"
+      "referral": "PBT / JPS",
+      "raisedBy": {
+        "criteria": [
+          {
+            "id": "coastal_setback",
+            "outcomes": [
+              "does_not_meet",
+              "conditional"
+            ]
+          }
+        ],
+        "rules": [
+          {
+            "id": "R-01",
+            "statuses": [
+              "triggered"
+            ]
+          }
+        ]
+      }
     },
     {
       "issue": "erosion_exposure",
@@ -25,7 +46,26 @@
         "en": "Obtain a site-specific technical assessment",
         "ms": "Dapatkan penilaian teknikal khusus tapak"
       },
-      "referral": "JPS"
+      "referral": "JPS",
+      "raisedBy": {
+        "criteria": [
+          {
+            "id": "coastal_vulnerability",
+            "outcomes": [
+              "does_not_meet",
+              "conditional"
+            ]
+          }
+        ],
+        "rules": [
+          {
+            "id": "R-09",
+            "statuses": [
+              "triggered"
+            ]
+          }
+        ]
+      }
     },
     {
       "issue": "ecosystem_overlap",
@@ -33,7 +73,39 @@
         "en": "Review impacts and alternatives",
         "ms": "Kaji impak dan alternatif"
       },
-      "referral": "Relevant environmental agency"
+      "referral": "Relevant environmental agency",
+      "raisedBy": {
+        "criteria": [
+          {
+            "id": "environmental_sensitivity",
+            "outcomes": [
+              "does_not_meet",
+              "conditional"
+            ]
+          },
+          {
+            "id": "biodiversity",
+            "outcomes": [
+              "does_not_meet",
+              "conditional"
+            ]
+          }
+        ],
+        "rules": [
+          {
+            "id": "R-03",
+            "statuses": [
+              "triggered"
+            ]
+          },
+          {
+            "id": "R-07",
+            "statuses": [
+              "triggered"
+            ]
+          }
+        ]
+      }
     },
     {
       "issue": "land_use_incompatibility",
@@ -41,7 +113,19 @@
         "en": "Review the applicable plan and procedures",
         "ms": "Semak rancangan dan prosedur yang berkenaan"
       },
-      "referral": "PBT / PLANMalaysia"
+      "referral": "PBT / PLANMalaysia",
+      "raisedBy": {
+        "criteria": [
+          {
+            "id": "land_use_compatibility",
+            "outcomes": [
+              "does_not_meet",
+              "conditional"
+            ]
+          }
+        ],
+        "rules": []
+      }
     },
     {
       "issue": "geological_instability",
@@ -49,7 +133,26 @@
         "en": "Obtain a geological / geotechnical assessment",
         "ms": "Dapatkan penilaian geologi / geoteknikal"
       },
-      "referral": "JMG / relevant authority"
+      "referral": "JMG / relevant authority",
+      "raisedBy": {
+        "criteria": [
+          {
+            "id": "geological_stability",
+            "outcomes": [
+              "does_not_meet",
+              "conditional"
+            ]
+          }
+        ],
+        "rules": [
+          {
+            "id": "R-10",
+            "statuses": [
+              "triggered"
+            ]
+          }
+        ]
+      }
     },
     {
       "issue": "missing_information",
@@ -57,7 +160,23 @@
         "en": "Obtain the identified evidence",
         "ms": "Dapatkan bukti yang dikenal pasti"
       },
-      "referral": "Relevant data custodian"
+      "referral": "Relevant data custodian",
+      "raisedBy": {
+        "criteria": [
+          {
+            "outcomes": [
+              "insufficient_information"
+            ]
+          }
+        ],
+        "rules": [
+          {
+            "statuses": [
+              "unresolved"
+            ]
+          }
+        ]
+      }
     },
     {
       "issue": "verified_prohibition",
@@ -65,7 +184,17 @@
         "en": "Flag the restriction and its applicable source",
         "ms": "Tandakan sekatan dan sumber yang berkenaan"
       },
-      "referral": "Relevant approving authority"
+      "referral": "Relevant approving authority",
+      "raisedBy": {
+        "criteria": [],
+        "rules": [
+          {
+            "restrictions": [
+              "verified_prohibition"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

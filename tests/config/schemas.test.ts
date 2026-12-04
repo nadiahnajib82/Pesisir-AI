@@ -207,11 +207,41 @@ describe('CviMethodologySchema', () => {
 });
 
 describe('MatrixSchema and OpenItemsSchema', () => {
+  const raisedBy = { criteria: [{ id: 'coastal_setback', outcomes: ['does_not_meet'] }], rules: [{ id: 'R-01', statuses: ['triggered'] }] };
+  const row = { issue: 'setback_conflict', action: text, referral: 'PBT / JPS', raisedBy };
+  const matrix = (rows: unknown[]) => ({ ...head('issue-actions'), rows });
+
   it('accepts known issue types once each', () => {
-    const row = { issue: 'setback_conflict', action: text, referral: 'PBT / JPS' };
-    ok(MatrixSchema, { ...head('issue-actions'), rows: [row] });
-    bad(MatrixSchema, { ...head('issue-actions'), rows: [row, row] });
-    bad(MatrixSchema, { ...head('issue-actions'), rows: [{ ...row, issue: 'noise' }] });
+    ok(MatrixSchema, matrix([row]));
+    bad(MatrixSchema, matrix([row, row]));
+    bad(MatrixSchema, matrix([{ ...row, issue: 'noise' }]));
+  });
+
+  it('requires each row to say what raises it (T-13)', () => {
+    bad(MatrixSchema, matrix([{ issue: 'setback_conflict', action: text, referral: 'PBT / JPS' }]));
+    bad(MatrixSchema, matrix([{ ...row, raisedBy: { criteria: [], rules: [] } }]));
+    bad(MatrixSchema, matrix([{ ...row, raisedBy: {} }]));
+    ok(MatrixSchema, matrix([{ ...row, raisedBy: { criteria: [{ outcomes: ['insufficient_information'] }] } }]));
+    ok(MatrixSchema, matrix([{ ...row, raisedBy: { rules: [{ statuses: ['unresolved'] }] } }]));
+  });
+
+  it('rejects selectors that could never match or would match everything', () => {
+    bad(MatrixSchema, matrix([{ ...row, raisedBy: { criteria: [{ id: 'coastal_setback', outcomes: [] }] } }]));
+    bad(MatrixSchema, matrix([{ ...row, raisedBy: { criteria: [{ id: 'coastal_setback' }] } }]));
+    bad(MatrixSchema, matrix([{ ...row, raisedBy: { criteria: [{ outcomes: ['noise'] }] } }]));
+    bad(MatrixSchema, matrix([{ ...row, raisedBy: { rules: [{ id: 'R-01' }] } }]));
+    bad(MatrixSchema, matrix([{ ...row, raisedBy: { rules: [{ id: 'R-01', statuses: ['not_triggered'] }] } }]));
+    bad(MatrixSchema, matrix([{ ...row, raisedBy: { rules: [{ restrictions: ['noise'] }] } }]));
+  });
+
+  it('lets a verified prohibition be raised only by a verified_prohibition restriction', () => {
+    const prohibition = (raised: unknown) => matrix([{ ...row, issue: 'verified_prohibition', raisedBy: raised }]);
+    ok(MatrixSchema, prohibition({ rules: [{ restrictions: ['verified_prohibition'] }] }));
+    ok(MatrixSchema, prohibition({ rules: [{ id: 'R-03', restrictions: ['verified_prohibition'] }] }));
+    bad(MatrixSchema, prohibition({ rules: [{ statuses: ['triggered'] }] }));
+    bad(MatrixSchema, prohibition({ rules: [{ restrictions: ['verified_prohibition'], statuses: ['triggered'] }] }));
+    bad(MatrixSchema, prohibition({ rules: [{ restrictions: ['verified_prohibition', 'potential_restriction_unverified'] }] }));
+    bad(MatrixSchema, prohibition({ criteria: [{ outcomes: ['does_not_meet'] }], rules: [{ restrictions: ['verified_prohibition'] }] }));
   });
 
   it('requires resolvedBy exactly when an item is resolved', () => {

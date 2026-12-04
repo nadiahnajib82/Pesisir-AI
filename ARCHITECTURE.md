@@ -495,7 +495,7 @@ A version is **sealed** when its import completes; database triggers then reject
 | `data/cvi/methodology-<v>.json` | Parameters, scoring tables, formula ids, 5 class labels + boundaries, status | `CviMethodologySchema` |
 | `data/dsi/criteria-<v>.json` | Criteria, category, evaluator id, weight, agency, action, optional bands, status | `DsiConfigSchema` |
 | `data/rules/rules-<v>.json` | Rule records (brief §10): id, title, jurisdiction, dev types, triggers, documents, agencies, severity, source doc/section/URL, version, effective dates, status | `RuleSchema` |
-| `data/matrix/issue-actions-<v>.json` | Issue → action → referral | `MatrixSchema` |
+| `data/matrix/issue-actions-<v>.json` | Issue → action → referral, and the criterion outcomes and rule findings that raise each issue (`raisedBy`) | `MatrixSchema` |
 
 `data/active.json` pins which version of each is live (and, per §9.1a, which dataset versions). `data/open-items.json` holds the validation register shown on `/data`. Changing a methodology is a reviewed pull request that adds a new versioned file and updates `active.json`; old versions stay so past results remain reproducible.
 

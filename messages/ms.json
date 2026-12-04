@@ -508,6 +508,26 @@
     "verification": { "draft": "Peraturan draf", "verified": "Peraturan disahkan" }
   },
 
+  "checklist": {
+    "group": {
+      "required": "Wajib",
+      "conditional": "Bersyarat",
+      "to_confirm": "Perlu disahkan"
+    }
+  },
+
+  "matrix": {
+    "issue": {
+      "setback_conflict": "Konflik anjakan",
+      "erosion_exposure": "Pendedahan hakisan",
+      "ecosystem_overlap": "Pertindihan ekosistem sensitif",
+      "land_use_incompatibility": "Ketidakserasian guna tanah",
+      "geological_instability": "Ketidakstabilan geologi",
+      "missing_information": "Maklumat tidak mencukupi",
+      "verified_prohibition": "Larangan disahkan"
+    }
+  },
+
   "dsi": {
     "evidence": { "not_evaluated": "Belum dinilai: tiada bukti bagi kriteria ini." },
     "missing": {
